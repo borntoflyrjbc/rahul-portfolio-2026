@@ -981,7 +981,7 @@ const Hero3DCinemaRig = () => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="absolute inset-0 w-full h-full block pointer-events-none z-[1] opacity-70 md:opacity-100"
+      className="absolute inset-0 w-full h-full block pointer-events-none z-[1] opacity-50 lg:opacity-95"
     />
   );
 };
@@ -1410,7 +1410,7 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
                 type="button"
                 onClick={() => setActiveReelIdx(prevReelIdx)}
                 aria-label={`Previous cut: ${featuredHeroReels[prevReelIdx].title}`}
-                className="hidden sm:block absolute -left-8 top-5 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.14] opacity-60 hover:opacity-90 transition-all duration-300 -z-10 shadow-2xl"
+                className="hidden sm:block absolute -left-8 top-5 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.14] opacity-60 hover:opacity-90 transition-all duration-300 z-0 shadow-2xl"
                 style={{ transform: 'perspective(1100px) rotateY(24deg) translateZ(-36px) scale(0.88)' }}
               >
                 <img
@@ -1427,7 +1427,7 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
                 type="button"
                 onClick={() => setActiveReelIdx(nextReelIdx)}
                 aria-label={`Next cut: ${featuredHeroReels[nextReelIdx].title}`}
-                className="hidden sm:block absolute -right-8 top-5 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.14] opacity-60 hover:opacity-90 transition-all duration-300 -z-10 shadow-2xl"
+                className="hidden sm:block absolute -right-8 top-5 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.14] opacity-60 hover:opacity-90 transition-all duration-300 z-0 shadow-2xl"
                 style={{ transform: 'perspective(1100px) rotateY(-24deg) translateZ(-36px) scale(0.88)' }}
               >
                 <img
@@ -1443,7 +1443,7 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
               <div
                 ref={deckCardRef}
                 onPointerMove={handleDeckMove}
-                className="preserve-3d relative rounded-[22px] sm:rounded-[26px] bg-[#0b0c13]/95 border border-white/[0.13] p-2.5 sm:p-3 shadow-[0_38px_100px_-24px_rgba(0,0,0,0.95),0_0_40px_rgba(168,85,247,0.12),inset_0_1px_0_rgba(255,255,255,0.1)] transition-transform duration-300 ease-out will-change-transform"
+                className="preserve-3d relative z-10 rounded-[22px] sm:rounded-[26px] bg-[#0b0c13]/95 border border-white/[0.13] p-2.5 sm:p-3 shadow-[0_38px_100px_-24px_rgba(0,0,0,0.95),0_0_40px_rgba(168,85,247,0.12),inset_0_1px_0_rgba(255,255,255,0.1)] transition-transform duration-300 ease-out will-change-transform"
               >
                 {/* Top Monitor Header Bar */}
                 <div className="flex items-center justify-between px-2 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-white/50">
@@ -1682,10 +1682,10 @@ const About = () => {
         </div>
       </div>
 
-      {/* Readability overlays */}
+      {/* Readability overlays — masks YouTube HUD/title chrome cleanly */}
       <div className="absolute inset-0 bg-[#050508]/78 pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#050508] to-transparent pointer-events-none" />
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050508] to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#050508] via-[#050508]/85 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#050508] via-[#050508]/75 to-transparent pointer-events-none" />
 
       {/* Centered content */}
       <div className="relative z-10 max-w-3xl mx-auto text-center">
@@ -3174,6 +3174,7 @@ function VideoModal({ item, onClose }: { item: WorkItem; onClose: () => void }) 
     >
       <button
         type="button"
+        autoFocus
         onClick={onClose}
         aria-label="Close video player"
         className="pressable absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 flex items-center justify-center rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-white z-50 hover:bg-white/22"

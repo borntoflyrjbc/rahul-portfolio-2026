@@ -41,16 +41,19 @@ body {
 
 h1, h2 {
   font-family: var(--font-heading);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.018em;
+  word-spacing: 0.09em;
 }
 
 h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  letter-spacing: 0.005em;
+  letter-spacing: 0.008em;
+  word-spacing: 0.08em;
 }
 
 .font-display {
   font-family: var(--font-heading);
+  word-spacing: 0.08em;
 }
 
 .font-mono {
@@ -70,7 +73,7 @@ h3, h4, h5, h6 {
 
 /* Offset anchor targets below fixed header */
 section[id] {
-  scroll-margin-top: clamp(72px, 10vw, 92px);
+  scroll-margin-top: clamp(82px, 11vw, 100px);
 }
 
 /* Refined dark scrollbar */
@@ -160,6 +163,10 @@ section[id] {
 
 .hero-float-3d {
   animation: floatGentle3D 7s ease-in-out infinite;
+}
+.hero-float-3d:hover,
+.hero-float-3d:focus-within {
+  animation-play-state: paused;
 }
 
 /* Subtle darkroom edge vignette */
