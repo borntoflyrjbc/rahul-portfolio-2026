@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { motion, AnimatePresence, useScroll, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import {
   Menu, X, Mail, Layers, MonitorPlay, PenTool, ArrowUp, Film, Palette,
   Phone, MapPin, Download, Camera, Wand2, ImagePlay, Tv2, ArrowUpRight,
@@ -529,6 +529,463 @@ const HeroAtmosphereShader = () => {
   );
 };
 
+// ─── PROCEDURAL STUDIO SOFTBOX REFLECTION MAP (0KB NETWORK, GLOSSY LUSION/MOTIONSITES METALS) ───
+function createStudioEnvMap(renderer: THREE.WebGLRenderer): THREE.Texture {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x06070d);
+
+  const panels: { pos: [number, number, number]; rot: [number, number, number]; size: [number, number]; color: number }[] = [
+    { pos: [0, 6, 2], rot: [Math.PI / 2, 0, 0], size: [10, 4], color: 0xffffff },
+    { pos: [-7, 2, 3], rot: [0, Math.PI / 2, 0], size: [8, 5], color: 0xa855f7 },
+    { pos: [7, 1, 3], rot: [0, -Math.PI / 2, 0], size: [8, 5], color: 0x22d3ee },
+    { pos: [0, -5, 4], rot: [-Math.PI / 2, 0, 0], size: [8, 3], color: 0x3b1d6b },
+    { pos: [0, 2, -7], rot: [0, 0, 0], size: [10, 4], color: 0xe879f9 },
+  ];
+
+  const geos: THREE.BufferGeometry[] = [];
+  const mats: THREE.Material[] = [];
+  panels.forEach((p) => {
+    const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
+    const mat = new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+    mesh.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
+    envScene.add(mesh);
+    geos.push(geo);
+    mats.push(mat);
+  });
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  geos.forEach((g) => g.dispose());
+  mats.forEach((m) => m.dispose());
+  pmrem.dispose();
+  return rt.texture;
+}
+
+// ─── 3D SPECULAR TILT CARD WRAPPER (DESKTOP POINTER-FINE ONLY) ───
+const TiltCard3D: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  maxTilt?: number;
+}> = ({
+  children,
+  className = '',
+  maxTilt = 7,
+}) => {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const spotRef = useRef<HTMLDivElement | null>(null);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${ny * -maxTilt * 2}deg) rotateY(${nx * maxTilt * 2}deg) translate3d(0, -3px, 0)`;
+    if (spotRef.current) {
+      spotRef.current.style.opacity = '1';
+      spotRef.current.style.background = `radial-gradient(280px circle at ${(nx + 0.5) * 100}% ${(ny + 0.5) * 100}%, rgba(192,132,252,0.16), rgba(34,211,238,0.06) 45%, transparent 72%)`;
+    }
+  };
+
+  const onLeave = () => {
+    if (cardRef.current) {
+      cardRef.current.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
+    }
+    if (spotRef.current) {
+      spotRef.current.style.opacity = '0';
+    }
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className={`relative transition-transform duration-300 ease-out will-change-transform ${className}`}
+    >
+      <div
+        ref={spotRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 z-0"
+      />
+      <div className="relative z-10 h-full">{children}</div>
+    </div>
+  );
+};
+
+// ─── HERO 3D CINEMA RIG (THREE.JS APERTURE RINGS + KEYFRAME SPLINE PULSES + SCROLL DEPTH) ───
+const Hero3DCinemaRig = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const parent = canvas.parentElement;
+    if (!parent) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      return;
+    }
+
+    const isTouch = window.matchMedia('(hover: none)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.75));
+
+    let width = parent.clientWidth || window.innerWidth;
+    let height = parent.clientHeight || window.innerHeight;
+    renderer.setSize(width, height, false);
+
+    const scene = new THREE.Scene();
+    const envTex = createStudioEnvMap(renderer);
+    scene.environment = envTex;
+
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
+    camera.position.set(0, 0, 8.2);
+
+    // Cinema lights
+    scene.add(new THREE.AmbientLight(0xd8dcff, 0.4));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    keyLight.position.set(4, 5, 6);
+    scene.add(keyLight);
+    const violetLight = new THREE.PointLight(0xa855f7, 8, 22);
+    violetLight.position.set(-4.5, 2.2, 3.2);
+    scene.add(violetLight);
+    const cyanLight = new THREE.PointLight(0x22d3ee, 7, 22);
+    cyanLight.position.set(4.5, -1.8, 3.0);
+    scene.add(cyanLight);
+
+    const rig = new THREE.Group();
+    scene.add(rig);
+
+    const metalDark = new THREE.MeshStandardMaterial({
+      color: 0x171926,
+      metalness: 0.9,
+      roughness: 0.22,
+      envMapIntensity: 1.4,
+    });
+    const metalGlowViolet = new THREE.MeshStandardMaterial({
+      color: 0xc084fc,
+      emissive: 0x7e22ce,
+      emissiveIntensity: 0.7,
+      metalness: 0.78,
+      roughness: 0.18,
+      transparent: true,
+      opacity: 0.62,
+    });
+    const metalGlowCyan = new THREE.MeshStandardMaterial({
+      color: 0x67e8f9,
+      emissive: 0x0891b2,
+      emissiveIntensity: 0.65,
+      metalness: 0.75,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.55,
+    });
+
+    // 1. Concentric 3D Anamorphic Aperture Rings in Deep Z-Space
+    const outerAperture = new THREE.Group();
+    outerAperture.position.set(isTouch ? 0 : 1.75, isTouch ? -0.4 : 0.05, -2.2);
+    const ringMain = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.026, 16, 96), metalDark);
+    const ringGlow = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.014, 12, 96), metalGlowViolet);
+    const ringInner = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.012, 12, 84), metalGlowCyan);
+    ringInner.rotation.y = 0.28;
+    outerAperture.add(ringMain, ringGlow, ringInner);
+
+    // 24 precision machined optical ticks via single-draw-call InstancedMesh
+    const tickGeo = new THREE.BoxGeometry(0.022, 0.14, 0.025);
+    const tickMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      metalness: 0.9,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.55,
+    });
+    const ticks = new THREE.InstancedMesh(tickGeo, tickMat, 24);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      dummy.position.set(Math.cos(a) * 2.54, Math.sin(a) * 2.54, 0);
+      dummy.rotation.set(0, 0, a + Math.PI / 2);
+      dummy.scale.set(1, i % 3 === 0 ? 1.45 : 0.75, 1);
+      dummy.updateMatrix();
+      ticks.setMatrixAt(i, dummy.matrix);
+    }
+    ticks.instanceMatrix.needsUpdate = true;
+    outerAperture.add(ticks);
+    rig.add(outerAperture);
+
+    // 2. Dual 3D After-Effects Keyframe Bezier Spline Curves + Traveling Diamond Pulses
+    const pts1: THREE.Vector3[] = [];
+    const pts2: THREE.Vector3[] = [];
+    for (let i = 0; i <= 40; i++) {
+      const u = (i / 40) * 2 - 1;
+      pts1.push(new THREE.Vector3(u * 7.6, Math.sin(u * Math.PI * 1.35) * 1.05 - 0.55, Math.cos(u * Math.PI) * 1.15 - 1.6));
+      pts2.push(new THREE.Vector3(u * 7.2, -Math.sin(u * Math.PI * 1.15) * 0.88 + 0.65, -Math.cos(u * Math.PI) * 0.95 - 2.2));
+    }
+    const curve1 = new THREE.CatmullRomCurve3(pts1);
+    const curve2 = new THREE.CatmullRomCurve3(pts2);
+
+    const ribbon1 = new THREE.Mesh(
+      new THREE.TubeGeometry(curve1, 72, 0.016, 8, false),
+      new THREE.MeshStandardMaterial({
+        color: 0xa855f7,
+        emissive: 0x9333ea,
+        emissiveIntensity: 0.9,
+        transparent: true,
+        opacity: 0.34,
+        roughness: 0.25,
+      }),
+    );
+    const ribbon2 = new THREE.Mesh(
+      new THREE.TubeGeometry(curve2, 72, 0.012, 8, false),
+      new THREE.MeshStandardMaterial({
+        color: 0x22d3ee,
+        emissive: 0x06b6d4,
+        emissiveIntensity: 0.85,
+        transparent: true,
+        opacity: 0.28,
+        roughness: 0.25,
+      }),
+    );
+    rig.add(ribbon1, ribbon2);
+
+    // 6 Luminous 3D Keyframe Diamonds gliding along the Bezier curves
+    const keyframeGeo = new THREE.OctahedronGeometry(0.085, 0);
+    const kfMat1 = new THREE.MeshStandardMaterial({
+      color: 0xf5d0fe,
+      emissive: 0xc084fc,
+      emissiveIntensity: 1.4,
+      metalness: 0.6,
+      roughness: 0.15,
+    });
+    const kfMat2 = new THREE.MeshStandardMaterial({
+      color: 0xcffafe,
+      emissive: 0x22d3ee,
+      emissiveIntensity: 1.4,
+      metalness: 0.6,
+      roughness: 0.15,
+    });
+    const pulses: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; offset: number; speed: number }[] = [];
+    for (let i = 0; i < 6; i++) {
+      const onFirst = i % 2 === 0;
+      const mesh = new THREE.Mesh(keyframeGeo, onFirst ? kfMat1 : kfMat2);
+      rig.add(mesh);
+      pulses.push({
+        mesh,
+        curve: onFirst ? curve1 : curve2,
+        offset: i / 6,
+        speed: onFirst ? 0.075 : 0.06,
+      });
+    }
+
+    // 3. Sculpted Floating Glass Aspect Prisms (Left background depth)
+    const prismGroup = new THREE.Group();
+    const makeBeveledFrame = (w: number, h: number, accent: number) => {
+      const g = new THREE.Group();
+      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, 0.06));
+      g.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.42 })));
+      const glass = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x0d1020,
+          metalness: 0.2,
+          roughness: 0.12,
+          clearcoat: 1,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide,
+        }),
+      );
+      g.add(glass);
+      return g;
+    };
+    const widePrism = makeBeveledFrame(1.85, 1.04, 0xc084fc);
+    widePrism.position.set(-4.1, 1.55, -2.1);
+    widePrism.rotation.set(0.14, 0.36, -0.08);
+    const vertPrism = makeBeveledFrame(0.82, 1.45, 0x22d3ee);
+    vertPrism.position.set(4.55, -1.35, -1.5);
+    vertPrism.rotation.set(-0.1, -0.35, 0.1);
+    if (!isTouch) {
+      prismGroup.add(widePrism, vertPrism);
+      rig.add(prismGroup);
+    }
+
+    // 4. Restrained 3D Cinema Bokeh Dust Motes (160 depth-layered particles)
+    const pCount = isTouch ? 75 : 160;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(pCount * 3);
+    const pCol = new Float32Array(pCount * 3);
+    const cV = new THREE.Color(0xc084fc);
+    const cC = new THREE.Color(0x22d3ee);
+    const cW = new THREE.Color(0xf8fafc);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 14;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 8.5;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 5.5 - 1.2;
+      const pick = Math.random();
+      const c = pick < 0.45 ? cV : pick < 0.8 ? cC : cW;
+      pCol[i * 3] = c.r;
+      pCol[i * 3 + 1] = c.g;
+      pCol[i * 3 + 2] = c.b;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    const dust = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({
+        size: 0.032,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.46,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    rig.add(dust);
+
+    // Pre-allocated scratch vector (zero GC in animation loop)
+    const _pt = new THREE.Vector3();
+    let targetMouseX = 0;
+    let targetMouseY = 0;
+    let curMouseX = 0;
+    let curMouseY = 0;
+    let targetScroll = 0;
+    let curScroll = 0;
+
+    const onMouseMove = (e: MouseEvent) => {
+      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetMouseY = (e.clientY / window.innerHeight - 0.5) * -2;
+    };
+    const onScroll = () => {
+      targetScroll = Math.min(1, window.scrollY / Math.max(window.innerHeight, 600));
+    };
+    if (!isTouch) window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const onResize = () => {
+      if (!parent) return;
+      width = parent.clientWidth || window.innerWidth;
+      height = parent.clientHeight || window.innerHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    };
+    const ro = new ResizeObserver(onResize);
+    ro.observe(parent);
+
+    let onScreen = true;
+    let raf = 0;
+    let stopped = false;
+    let elapsed = 0;
+    const clock = new THREE.Clock();
+
+    const renderFrame = (dt: number) => {
+      elapsed += dt;
+      curMouseX = THREE.MathUtils.damp(curMouseX, targetMouseX, 3.8, dt);
+      curMouseY = THREE.MathUtils.damp(curMouseY, targetMouseY, 3.8, dt);
+      curScroll = THREE.MathUtils.damp(curScroll, targetScroll, 5.0, dt);
+
+      // Camera crane push-in on scroll + smooth pointer parallax
+      camera.position.x = curMouseX * 0.48;
+      camera.position.y = curMouseY * 0.32 - curScroll * 0.6;
+      camera.position.z = 8.2 - curScroll * 2.1;
+      camera.lookAt(0, -curScroll * 0.25, -1.2);
+
+      // Kinetic rotation on aperture rings & prisms
+      rig.rotation.y = curMouseX * 0.14;
+      rig.rotation.x = curMouseY * 0.09 + curScroll * 0.22;
+
+      outerAperture.rotation.z = elapsed * 0.08;
+      ringInner.rotation.z = -elapsed * 0.14;
+      ringGlow.rotation.x = Math.sin(elapsed * 0.4) * 0.18;
+
+      widePrism.position.y = 1.55 + Math.sin(elapsed * 0.7) * 0.16;
+      widePrism.rotation.z = -0.08 + Math.cos(elapsed * 0.5) * 0.04;
+      vertPrism.position.y = -1.35 + Math.cos(elapsed * 0.65) * 0.16;
+      vertPrism.rotation.z = 0.1 + Math.sin(elapsed * 0.55) * 0.04;
+
+      // Move 3D keyframe diamonds continuously along Bezier spline curves
+      for (let i = 0; i < pulses.length; i++) {
+        const p = pulses[i];
+        const t = (elapsed * p.speed + p.offset) % 1;
+        p.curve.getPointAt(t, _pt);
+        p.mesh.position.copy(_pt);
+        p.mesh.rotation.y = elapsed * 1.6 + i;
+        p.mesh.rotation.x = elapsed * 1.1;
+      }
+
+      dust.rotation.y = elapsed * 0.025;
+      renderer.render(scene, camera);
+    };
+
+    const tick = () => {
+      raf = 0;
+      const dt = Math.min(clock.getDelta(), 0.1);
+      renderFrame(dt);
+      if (!stopped && onScreen && !document.hidden && !reduced.matches) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const refresh = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (stopped) return;
+      clock.getDelta();
+      if (reduced.matches) {
+        renderFrame(0.016);
+      } else if (onScreen && !document.hidden) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      refresh();
+    });
+    io.observe(canvas);
+    document.addEventListener('visibilitychange', refresh);
+    reduced.addEventListener('change', refresh);
+    refresh();
+
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      if (!isTouch) window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('scroll', onScroll);
+      ro.disconnect();
+      io.disconnect();
+      document.removeEventListener('visibilitychange', refresh);
+      reduced.removeEventListener('change', refresh);
+      envTex.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-0 w-full h-full block pointer-events-none z-[1] opacity-70 md:opacity-100"
+    />
+  );
+};
+
 // ─── HEADER (STRICTLY 5 1-TO-1 MATCHING NAV ITEMS + RESUME CTA) ───
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -724,6 +1181,14 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
   const tcRef = useRef<HTMLSpanElement | null>(null);
   const deckCardRef = useRef<HTMLDivElement | null>(null);
   const glareRef = useRef<HTMLDivElement | null>(null);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroSectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroStageY = useTransform(heroScroll, [0, 1], [0, 56]);
+  const heroDeckScale = useTransform(heroScroll, [0, 1], [1, 0.94]);
 
   // Live 24fps director timecode — DOM-direct, zero React re-renders
   useEffect(() => {
@@ -765,10 +1230,10 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
     const rect = card.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `perspective(1200px) rotateY(${nx * 8}deg) rotateX(${ny * -6}deg) translateZ(6px)`;
+    card.style.transform = `perspective(1200px) rotateY(${nx * 16}deg) rotateX(${ny * -12}deg) translateZ(14px)`;
     if (glareRef.current) {
       glareRef.current.style.opacity = '1';
-      glareRef.current.style.background = `radial-gradient(circle 280px at ${(nx + 0.5) * 100}% ${(ny + 0.5) * 100}%, rgba(255,255,255,0.16), transparent 65%)`;
+      glareRef.current.style.background = `radial-gradient(circle 320px at ${(nx + 0.5) * 100}% ${(ny + 0.5) * 100}%, rgba(255,255,255,0.22), rgba(192,132,252,0.08) 40%, transparent 68%)`;
     }
   };
 
@@ -790,11 +1255,13 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
   };
 
   return (
-    <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-[#050508] pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-24 lg:pb-14">
+    <section ref={heroSectionRef} className="relative min-h-[100svh] flex items-center overflow-hidden bg-[#050508] pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-24 lg:pb-14">
       {/* Seamless Scrolltide WebGL2 Cinema Darkroom Shader */}
       <HeroAtmosphereShader />
+      {/* Interactive 3D Three.js Cinema Aperture & Keyframe Spline Rig */}
+      <Hero3DCinemaRig />
       {/* Smooth bottom obsidian apron into About section */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050508] to-transparent z-[1]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050508] to-transparent z-[2]" />
 
       {/* Subtle architectural film-gate hairlines (desktop only — zero mobile collision) */}
       <div className="hidden lg:block pointer-events-none absolute inset-x-8 top-24 bottom-8 border border-white/[0.04] rounded-[28px] z-[1]" />
@@ -930,20 +1397,21 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
+            style={prefersReducedMotion ? undefined : { y: heroStageY, scale: heroDeckScale }}
             transition={{ duration: 0.8, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 relative"
             onMouseEnter={() => setIsHoveringDeck(true)}
             onMouseLeave={handleDeckLeave}
           >
             {/* Layered 3D Depth Stack (Prev / Active / Next real work thumbnails) */}
-            <div className="relative mx-auto max-w-[600px] lg:max-w-none" style={{ perspective: '1400px' }}>
+            <div className="relative mx-auto max-w-[600px] lg:max-w-none hero-float-3d" style={{ perspective: '1400px' }}>
               {/* Background Left Ghost Plate (Desktop) */}
               <button
                 type="button"
                 onClick={() => setActiveReelIdx(prevReelIdx)}
                 aria-label={`Previous cut: ${featuredHeroReels[prevReelIdx].title}`}
-                className="hidden sm:block absolute -left-7 top-6 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.12] opacity-55 hover:opacity-85 transition-opacity duration-300 -z-10 shadow-2xl"
-                style={{ transform: 'perspective(1100px) rotateY(18deg) scale(0.88)' }}
+                className="hidden sm:block absolute -left-8 top-5 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.14] opacity-60 hover:opacity-90 transition-all duration-300 -z-10 shadow-2xl"
+                style={{ transform: 'perspective(1100px) rotateY(24deg) translateZ(-36px) scale(0.88)' }}
               >
                 <img
                   src={featuredHeroReels[prevReelIdx].thumb}
@@ -951,7 +1419,7 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
                   alt=""
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/50" />
+                <div className="absolute inset-0 bg-black/48" />
               </button>
 
               {/* Background Right Ghost Plate (Desktop) */}
@@ -959,8 +1427,8 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
                 type="button"
                 onClick={() => setActiveReelIdx(nextReelIdx)}
                 aria-label={`Next cut: ${featuredHeroReels[nextReelIdx].title}`}
-                className="hidden sm:block absolute -right-7 top-6 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.12] opacity-55 hover:opacity-85 transition-opacity duration-300 -z-10 shadow-2xl"
-                style={{ transform: 'perspective(1100px) rotateY(-18deg) scale(0.88)' }}
+                className="hidden sm:block absolute -right-8 top-5 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.14] opacity-60 hover:opacity-90 transition-all duration-300 -z-10 shadow-2xl"
+                style={{ transform: 'perspective(1100px) rotateY(-24deg) translateZ(-36px) scale(0.88)' }}
               >
                 <img
                   src={featuredHeroReels[nextReelIdx].thumb}
@@ -968,14 +1436,14 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
                   alt=""
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/50" />
+                <div className="absolute inset-0 bg-black/48" />
               </button>
 
-              {/* Active Cinema Monitor Shell */}
+              {/* Active Cinema Monitor Shell — True 3D Layered Depth */}
               <div
                 ref={deckCardRef}
                 onPointerMove={handleDeckMove}
-                className="relative rounded-[22px] sm:rounded-[26px] bg-[#0b0c13] border border-white/[0.11] p-2.5 sm:p-3 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.08)] transition-transform duration-300 ease-out will-change-transform"
+                className="preserve-3d relative rounded-[22px] sm:rounded-[26px] bg-[#0b0c13]/95 border border-white/[0.13] p-2.5 sm:p-3 shadow-[0_38px_100px_-24px_rgba(0,0,0,0.95),0_0_40px_rgba(168,85,247,0.12),inset_0_1px_0_rgba(255,255,255,0.1)] transition-transform duration-300 ease-out will-change-transform"
               >
                 {/* Top Monitor Header Bar */}
                 <div className="flex items-center justify-between px-2 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-white/50">
@@ -1553,14 +2021,19 @@ const studioMarquee = [
   'VS Code', 'Cursor IDE', 'Workflow Automation', 'Hedra', 'Suno', 'Whisper AI', 'LivePortrait', 'Autonomous Agents',
 ];
 
-// Bespoke Mode-Morphing 3D Cinema Artifact Stage (Zero-allocation loop, ACESFilmic, offscreen pause)
+// Bespoke Mode-Morphing 3D Cinema Artifact Stage v2
+// Studio softbox PMREM reflections, inertia drag (mouse+touch), mode-switch camera whip, zero-alloc rAF
 const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeModeRef = useRef<StudioMode>(activeMode);
+  const modeSwitchKickRef = useRef<number>(0);
   const [webglReady, setWebglReady] = useState(true);
 
   useEffect(() => {
+    if (activeModeRef.current !== activeMode) {
+      modeSwitchKickRef.current = 1.0;
+    }
     activeModeRef.current = activeMode;
   }, [activeMode]);
 
@@ -1584,7 +2057,7 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.3;
 
     let width = container.clientWidth || 360;
     let height = container.clientHeight || 360;
@@ -1594,146 +2067,212 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
     renderer.setSize(width, height, false);
 
     const scene = new THREE.Scene();
+    const envTex = createStudioEnvMap(renderer);
+    scene.environment = envTex;
+
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
-    camera.position.set(0, 0.25, 5.4);
+    camera.position.set(0, 0.28, 5.35);
 
     // 3-point cinema studio lighting
-    const ambient = new THREE.AmbientLight(0xd8dcff, 0.55);
-    scene.add(ambient);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
-    keyLight.position.set(3.5, 4.2, 4.5);
+    scene.add(new THREE.AmbientLight(0xd8dcff, 0.45));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    keyLight.position.set(3.8, 4.6, 4.8);
     scene.add(keyLight);
 
-    const accentLight = new THREE.PointLight(0x22d3ee, 6.5, 14);
-    accentLight.position.set(-2.8, 1.4, 2.8);
+    const accentLight = new THREE.PointLight(0x22d3ee, 8.5, 16);
+    accentLight.position.set(-2.9, 1.5, 3.0);
     scene.add(accentLight);
 
-    const rimLight = new THREE.PointLight(0xa855f7, 4.5, 14);
-    rimLight.position.set(2.6, -2.0, -2.2);
+    const rimLight = new THREE.PointLight(0xa855f7, 6.0, 16);
+    rimLight.position.set(2.8, -1.8, -2.4);
     scene.add(rimLight);
 
-    // Subtle studio floor turntable ring
-    const floorRingGeo = new THREE.RingGeometry(1.75, 1.77, 72);
-    const floorRingMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
+    // Dual studio floor turntable rings
+    const floorRing1 = new THREE.Mesh(
+      new THREE.RingGeometry(1.72, 1.745, 72),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, side: THREE.DoubleSide }),
+    );
+    floorRing1.rotation.x = Math.PI / 2;
+    floorRing1.position.y = -1.48;
+    const floorRing2 = new THREE.Mesh(
+      new THREE.RingGeometry(1.22, 1.235, 64),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.22, side: THREE.DoubleSide }),
+    );
+    floorRing2.rotation.x = Math.PI / 2;
+    floorRing2.position.y = -1.48;
+    scene.add(floorRing1, floorRing2);
+
+    // Ambient studio bokeh motes orbiting softly
+    const moteCount = isTouch ? 36 : 64;
+    const moteGeo = new THREE.BufferGeometry();
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      const a = (i / moteCount) * Math.PI * 2;
+      const r = 1.65 + Math.random() * 1.15;
+      motePos[i * 3] = Math.cos(a) * r;
+      motePos[i * 3 + 1] = (Math.random() - 0.5) * 2.6;
+      motePos[i * 3 + 2] = Math.sin(a) * r;
+    }
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const moteMat = new THREE.PointsMaterial({
+      color: 0x67e8f9,
+      size: 0.036,
       transparent: true,
-      opacity: 0.08,
-      side: THREE.DoubleSide,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
-    const floorRing = new THREE.Mesh(floorRingGeo, floorRingMat);
-    floorRing.rotation.x = Math.PI / 2;
-    floorRing.position.y = -1.45;
-    scene.add(floorRing);
+    const motes = new THREE.Points(moteGeo, moteMat);
+    scene.add(motes);
 
     const masterRig = new THREE.Group();
     scene.add(masterRig);
 
-    // Shared sculptural obsidian metal material
     const darkMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x161824,
-      metalness: 0.85,
-      roughness: 0.24,
+      color: 0x151722,
+      metalness: 0.92,
+      roughness: 0.2,
+      envMapIntensity: 1.5,
     });
     const chromeMat = new THREE.MeshStandardMaterial({
-      color: 0xcbd5e1,
-      metalness: 0.92,
-      roughness: 0.16,
+      color: 0xe2e8f0,
+      metalness: 0.96,
+      roughness: 0.12,
+      envMapIntensity: 1.6,
     });
 
-    // ── ARTIFACT 1: VISUALS — Anamorphic Cinema Lens + Storyboard Frames ──
+    // ── ARTIFACT 1: VISUALS — Multi-Element Ribbed Anamorphic Cinema Prime Lens + 3 Holo Frames ──
     const visualsGroup = new THREE.Group();
-    const barrelOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.15, 0.72, 48, 1, true), darkMetalMat);
+    const barrelOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.14, 0.86, 48, 1, false), darkMetalMat);
     barrelOuter.rotation.x = Math.PI / 2;
+    barrelOuter.position.z = -0.14;
     visualsGroup.add(barrelOuter);
 
-    const focusRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.055, 16, 64), chromeMat);
-    focusRing.position.z = 0.24;
+    // 24 machined focus-gear teeth around lens barrel (single InstancedMesh)
+    const toothGeo = new THREE.BoxGeometry(0.06, 0.09, 0.24);
+    const gearTeeth = new THREE.InstancedMesh(toothGeo, darkMetalMat, 24);
+    const toothDummy = new THREE.Object3D();
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      toothDummy.position.set(Math.cos(a) * 1.13, Math.sin(a) * 1.13, 0.02);
+      toothDummy.rotation.set(0, 0, a + Math.PI / 2);
+      toothDummy.updateMatrix();
+      gearTeeth.setMatrixAt(i, toothDummy.matrix);
+    }
+    gearTeeth.instanceMatrix.needsUpdate = true;
+    visualsGroup.add(gearTeeth);
+
+    const focusRing = new THREE.Mesh(new THREE.TorusGeometry(1.09, 0.055, 18, 72), chromeMat);
+    focusRing.position.z = 0.28;
     visualsGroup.add(focusRing);
 
-    const accentLensRingMat = new THREE.MeshStandardMaterial({
-      color: 0x22d3ee,
-      emissive: 0x0ea5e9,
-      emissiveIntensity: 0.8,
-      metalness: 0.6,
-      roughness: 0.2,
-    });
-    const lensAccentRing = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.028, 14, 64), accentLensRingMat);
+    const lensAccentRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.94, 0.028, 14, 72),
+      new THREE.MeshStandardMaterial({
+        color: 0x22d3ee,
+        emissive: 0x06b6d4,
+        emissiveIntensity: 1.2,
+        metalness: 0.5,
+        roughness: 0.15,
+      }),
+    );
     lensAccentRing.position.z = 0.36;
     visualsGroup.add(lensAccentRing);
 
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x183448,
-      emissive: 0x0c4a6e,
-      emissiveIntensity: 0.45,
-      metalness: 0.15,
-      roughness: 0.06,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-    });
-    const lensGlass = new THREE.Mesh(new THREE.SphereGeometry(0.9, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.45), glassMat);
+    const lensGlass = new THREE.Mesh(
+      new THREE.SphereGeometry(0.89, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.44),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x0f2c44,
+        emissive: 0x0c4a6e,
+        emissiveIntensity: 0.5,
+        metalness: 0.15,
+        roughness: 0.04,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03,
+        envMapIntensity: 2.0,
+      }),
+    );
     lensGlass.rotation.x = Math.PI / 2;
-    lensGlass.position.z = -0.18;
+    lensGlass.position.z = -0.14;
     visualsGroup.add(lensGlass);
 
-    // Iris aperture blades
+    // Animated mechanical 8-blade iris
     const irisGroup = new THREE.Group();
-    irisGroup.position.z = 0.16;
-    const bladeGeo = new THREE.BoxGeometry(0.44, 0.11, 0.025);
+    irisGroup.position.z = 0.2;
+    const irisBlades: THREE.Mesh[] = [];
+    const bladeGeo = new THREE.BoxGeometry(0.46, 0.12, 0.022);
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       const blade = new THREE.Mesh(bladeGeo, darkMetalMat);
       blade.position.set(Math.cos(a) * 0.56, Math.sin(a) * 0.56, 0);
       blade.rotation.z = a + 0.62;
       irisGroup.add(blade);
+      irisBlades.push(blade);
     }
     visualsGroup.add(irisGroup);
 
-    // Orbiting 16:9 and 9:16 storyboard frames
-    const makeFrameOutline = (w: number, h: number, hex: number) => {
-      const g = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, 0.03));
-      return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.72 }));
+    // 3 Orbiting Holo Aspect Frames (16:9, 9:16, 2.39:1 scope)
+    const makeHoloFrame = (w: number, h: number, hex: number) => {
+      const g = new THREE.Group();
+      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, 0.03)), new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.85 })));
+      g.add(
+        new THREE.Mesh(
+          new THREE.PlaneGeometry(w, h),
+          new THREE.MeshPhysicalMaterial({ color: hex, transparent: true, opacity: 0.09, roughness: 0.1, clearcoat: 1, side: THREE.DoubleSide }),
+        ),
+      );
+      return g;
     };
-    const wideFrame = makeFrameOutline(1.25, 0.7, 0x22d3ee);
-    wideFrame.position.set(-1.35, 0.62, -0.35);
-    wideFrame.rotation.set(0.1, 0.38, -0.06);
-    visualsGroup.add(wideFrame);
-
-    const vertFrame = makeFrameOutline(0.56, 1.0, 0xc084fc);
-    vertFrame.position.set(1.38, -0.32, 0.15);
-    vertFrame.rotation.set(-0.08, -0.34, 0.08);
-    visualsGroup.add(vertFrame);
+    const wideFrame = makeHoloFrame(1.22, 0.68, 0x22d3ee);
+    wideFrame.position.set(-1.38, 0.62, -0.32);
+    wideFrame.rotation.set(0.12, 0.42, -0.06);
+    const vertFrame = makeHoloFrame(0.56, 1.0, 0xc084fc);
+    vertFrame.position.set(1.4, -0.28, 0.18);
+    vertFrame.rotation.set(-0.08, -0.38, 0.08);
+    const scopeFrame = makeHoloFrame(1.18, 0.49, 0x67e8f9);
+    scopeFrame.position.set(0.15, -1.02, -0.78);
+    scopeFrame.rotation.set(-0.22, 0.12, 0.04);
+    visualsGroup.add(wideFrame, vertFrame, scopeFrame);
     masterRig.add(visualsGroup);
 
-    // ── ARTIFACT 2: AUDIO — 24-Bar Radial Harmonic Wave Sculpture ──
+    // ── ARTIFACT 2: AUDIO — 36-Bar Brushed-Gold Harmonic Acoustic Sculpture ──
     const audioGroup = new THREE.Group();
-    const audioCoreMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      emissive: 0xb45309,
-      emissiveIntensity: 0.55,
-      metalness: 0.75,
-      roughness: 0.2,
-    });
-    const audioCore = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.78, 12, 24), audioCoreMat);
+    const audioCore = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.36, 0.82, 16, 28),
+      new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        emissive: 0x92400e,
+        emissiveIntensity: 0.55,
+        metalness: 0.88,
+        roughness: 0.16,
+        envMapIntensity: 1.6,
+      }),
+    );
     audioGroup.add(audioCore);
 
-    const audioRing = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.025, 14, 64), chromeMat);
-    audioRing.rotation.x = Math.PI / 2.2;
-    audioGroup.add(audioRing);
+    const audioRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.028, 16, 72), chromeMat);
+    audioRing1.rotation.x = Math.PI / 2.2;
+    const audioRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.06, 0.016, 12, 72),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.8, metalness: 0.7, roughness: 0.2 }),
+    );
+    audioRing2.rotation.y = Math.PI / 3;
+    audioGroup.add(audioRing1, audioRing2);
 
     const eqBars: THREE.Mesh[] = [];
-    const barGeo = new THREE.BoxGeometry(0.08, 1.0, 0.08);
+    const barGeo = new THREE.BoxGeometry(0.068, 1.0, 0.068);
     const barMat = new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
+      color: 0xfcd34d,
       emissive: 0xd97706,
-      emissiveIntensity: 0.4,
-      metalness: 0.65,
-      roughness: 0.25,
+      emissiveIntensity: 0.45,
+      metalness: 0.82,
+      roughness: 0.18,
+      envMapIntensity: 1.5,
     });
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
       const bar = new THREE.Mesh(barGeo, barMat);
-      bar.position.set(Math.cos(a) * 1.28, 0, Math.sin(a) * 1.28);
+      bar.position.set(Math.cos(a) * 1.34, 0, Math.sin(a) * 1.34);
       bar.rotation.y = -a;
       audioGroup.add(bar);
       eqBars.push(bar);
@@ -1742,35 +2281,45 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
     audioGroup.visible = false;
     masterRig.add(audioGroup);
 
-    // ── ARTIFACT 3: AVATAR — Studio Ring-Light & Optical Tracking Gimbal ──
+    // ── ARTIFACT 3: AVATAR — Twin Studio Ring-Lights, 3-Axis Gimbal & Optical Portrait Core ──
     const avatarGroup = new THREE.Group();
-    const haloMat = new THREE.MeshStandardMaterial({
-      color: 0xf472b6,
-      emissive: 0xdb2777,
-      emissiveIntensity: 0.75,
-      metalness: 0.5,
-      roughness: 0.2,
-    });
-    const studioHalo = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.055, 18, 72), haloMat);
+    const studioHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.3, 0.055, 20, 84),
+      new THREE.MeshStandardMaterial({
+        color: 0xf472b6,
+        emissive: 0xdb2777,
+        emissiveIntensity: 1.05,
+        metalness: 0.55,
+        roughness: 0.16,
+      }),
+    );
     avatarGroup.add(studioHalo);
 
-    const gimbalRing = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.024, 14, 64), chromeMat);
-    gimbalRing.rotation.y = Math.PI / 3;
-    avatarGroup.add(gimbalRing);
+    const outerGimbal = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.026, 16, 72), chromeMat);
+    outerGimbal.rotation.y = Math.PI / 3;
+    const innerGimbal = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.018, 14, 64), darkMetalMat);
+    innerGimbal.rotation.x = Math.PI / 2.6;
+    avatarGroup.add(outerGimbal, innerGimbal);
 
-    const portraitPrismMat = new THREE.MeshStandardMaterial({
-      color: 0x261d34,
-      metalness: 0.8,
-      roughness: 0.18,
-      flatShading: true,
-    });
-    const portraitCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.66, 1), portraitPrismMat);
-    portraitCore.scale.set(0.84, 1.12, 0.88);
+    const portraitCore = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.64, 2),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x241932,
+        emissive: 0x4c1d4b,
+        emissiveIntensity: 0.35,
+        metalness: 0.86,
+        roughness: 0.14,
+        clearcoat: 1,
+        flatShading: true,
+        envMapIntensity: 1.8,
+      }),
+    );
+    portraitCore.scale.set(0.84, 1.14, 0.88);
     avatarGroup.add(portraitCore);
 
     const scanRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.76, 0.015, 10, 48),
-      new THREE.MeshBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.78 }),
+      new THREE.TorusGeometry(0.76, 0.018, 12, 64),
+      new THREE.MeshStandardMaterial({ color: 0xfbcfe8, emissive: 0xf472b6, emissiveIntensity: 1.6 }),
     );
     scanRing.rotation.x = Math.PI / 2;
     avatarGroup.add(scanRing);
@@ -1778,89 +2327,110 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
     avatarGroup.visible = false;
     masterRig.add(avatarGroup);
 
-    // ── ARTIFACT 4: AUTOMATIONS — 3D Multi-Track NLE Timeline & Precision Playhead ──
+    // ── ARTIFACT 4: AUTOMATIONS — 4-Track Live-Flashing 3D NLE Timeline & Laser Playhead ──
     const autoGroup = new THREE.Group();
-    const trackClips: { mesh: THREE.Mesh; baseX: number; speed: number }[] = [];
+    const trackClips: { mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial; baseX: number; speed: number; halfW: number }[] = [];
     const trackSpecs = [
-      { y: 0.62, z: 0.18, color: 0x34d399, widths: [0.85, 0.55, 0.95] },
-      { y: 0.0, z: 0.0, color: 0x10b981, widths: [0.65, 1.05, 0.55] },
-      { y: -0.62, z: -0.18, color: 0x6ee7b7, widths: [0.95, 0.6, 0.75] },
+      { y: 0.84, z: 0.24, color: 0x34d399, widths: [0.85, 0.55, 0.92] },
+      { y: 0.28, z: 0.08, color: 0x10b981, widths: [0.64, 1.02, 0.56] },
+      { y: -0.28, z: -0.08, color: 0x6ee7b7, widths: [0.92, 0.58, 0.74] },
+      { y: -0.84, z: -0.24, color: 0x2dd4bf, widths: [0.72, 0.88, 0.62] },
     ];
     trackSpecs.forEach((tr, rowIdx) => {
       const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(3.2, 0.025, 0.04),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 }),
+        new THREE.BoxGeometry(3.25, 0.022, 0.03),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }),
       );
       rail.position.set(0, tr.y, tr.z - 0.08);
       autoGroup.add(rail);
 
-      let cursorX = -1.25;
+      let cursorX = -1.28;
       tr.widths.forEach((w) => {
         const clipMat = new THREE.MeshStandardMaterial({
           color: tr.color,
           emissive: tr.color,
-          emissiveIntensity: 0.25,
-          metalness: 0.45,
-          roughness: 0.25,
+          emissiveIntensity: 0.28,
+          metalness: 0.58,
+          roughness: 0.18,
           transparent: true,
-          opacity: 0.88,
+          opacity: 0.9,
+          envMapIntensity: 1.4,
         });
-        const clip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.34, 0.14), clipMat);
+        const clip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, 0.14), clipMat);
         const cx = cursorX + w / 2;
         clip.position.set(cx, tr.y, tr.z);
         autoGroup.add(clip);
-        trackClips.push({ mesh: clip, baseX: cx, speed: 0.35 + rowIdx * 0.12 });
-        cursorX += w + 0.22;
+        trackClips.push({ mesh: clip, mat: clipMat, baseX: cx, speed: 0.34 + rowIdx * 0.1, halfW: w / 2 });
+        cursorX += w + 0.2;
       });
     });
 
-    const playheadMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: 0x34d399,
-      emissiveIntensity: 1.2,
-      metalness: 0.5,
-      roughness: 0.15,
-    });
-    const playhead = new THREE.Mesh(new THREE.BoxGeometry(0.045, 2.2, 0.48), playheadMat);
+    const playhead = new THREE.Mesh(
+      new THREE.BoxGeometry(0.045, 2.35, 0.62),
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0x34d399,
+        emissiveIntensity: 1.8,
+        metalness: 0.5,
+        roughness: 0.1,
+      }),
+    );
     autoGroup.add(playhead);
     autoGroup.scale.setScalar(0.001);
     autoGroup.visible = false;
     masterRig.add(autoGroup);
 
-    // ── ARTIFACT 5: AGENTIC — Director Core + Orbital Pipeline Nodes ──
+    // ── ARTIFACT 5: AGENTIC — Dual-Shell Director Crystal Hub + Racing 3D Data Packets ──
     const agenticGroup = new THREE.Group();
-    const hubMat = new THREE.MeshStandardMaterial({
-      color: 0xc084fc,
-      emissive: 0x7e22ce,
-      emissiveIntensity: 0.65,
-      metalness: 0.72,
-      roughness: 0.18,
-      flatShading: true,
-    });
-    const hubMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.56, 0), hubMat);
-    agenticGroup.add(hubMesh);
+    const hubInner = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.54, 0),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xc084fc,
+        emissive: 0x7e22ce,
+        emissiveIntensity: 0.85,
+        metalness: 0.72,
+        roughness: 0.12,
+        clearcoat: 1,
+        flatShading: true,
+      }),
+    );
+    const hubCage = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.76, 0),
+      new THREE.MeshStandardMaterial({ color: 0xe9d5ff, wireframe: true, transparent: true, opacity: 0.38 }),
+    );
+    agenticGroup.add(hubInner, hubCage);
+
+    const orbitTrack1 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.36, 0.018, 12, 84),
+      new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x9333ea, emissiveIntensity: 0.7, transparent: true, opacity: 0.65 }),
+    );
+    orbitTrack1.rotation.x = Math.PI / 2.5;
+    const orbitTrack2 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.12, 0.012, 12, 72),
+      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.7, transparent: true, opacity: 0.45 }),
+    );
+    orbitTrack2.rotation.y = Math.PI / 3;
+    agenticGroup.add(orbitTrack1, orbitTrack2);
 
     const orbitalNodes: THREE.Mesh[] = [];
-    const nodeGeo = new THREE.IcosahedronGeometry(0.2, 0);
+    const dataPackets: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; offset: number }[] = [];
+    const nodeGeo = new THREE.IcosahedronGeometry(0.19, 0);
     const nodeMat = new THREE.MeshStandardMaterial({
-      color: 0xe9d5ff,
+      color: 0xf3e8ff,
       emissive: 0x9333ea,
-      emissiveIntensity: 0.45,
-      metalness: 0.7,
-      roughness: 0.2,
+      emissiveIntensity: 0.55,
+      metalness: 0.8,
+      roughness: 0.16,
+      envMapIntensity: 1.5,
     });
-    const orbitTrack = new THREE.Mesh(
-      new THREE.TorusGeometry(1.32, 0.016, 12, 72),
-      new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.42 }),
-    );
-    orbitTrack.rotation.x = Math.PI / 2.6;
-    agenticGroup.add(orbitTrack);
+    const packetGeo = new THREE.SphereGeometry(0.055, 10, 10);
+    const packetMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9 });
 
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
-      const nx = Math.cos(a) * 1.32;
-      const ny = Math.sin(a * 2) * 0.42;
-      const nz = Math.sin(a) * 1.32;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const nx = Math.cos(a) * 1.36;
+      const ny = Math.sin(a * 2) * 0.46;
+      const nz = Math.sin(a) * 1.36;
       const node = new THREE.Mesh(nodeGeo, nodeMat);
       node.position.set(nx, ny, nz);
       agenticGroup.add(node);
@@ -1868,14 +2438,18 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
 
       const conduitCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(nx * 0.5, ny * 0.65 + 0.24, nz * 0.5),
+        new THREE.Vector3(nx * 0.5, ny * 0.65 + 0.28, nz * 0.5),
         new THREE.Vector3(nx, ny, nz),
       ]);
       const conduit = new THREE.Mesh(
-        new THREE.TubeGeometry(conduitCurve, 18, 0.015, 6, false),
-        new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.48 }),
+        new THREE.TubeGeometry(conduitCurve, 20, 0.014, 6, false),
+        new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.5 }),
       );
       agenticGroup.add(conduit);
+
+      const pkt = new THREE.Mesh(packetGeo, packetMat);
+      agenticGroup.add(pkt);
+      dataPackets.push({ mesh: pkt, curve: conduitCurve, offset: i / 6 });
     }
     agenticGroup.scale.setScalar(0.001);
     agenticGroup.visible = false;
@@ -1897,30 +2471,43 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
       agentic: 0xc084fc,
     };
 
-    // Interactive pointer hover + drag orbit (zero allocations in rAF)
+    // Inertia drag orbit (mouse + touch) & zero-alloc scratch objects
     let isDragging = false;
     let lastDragX = 0;
     let lastDragY = 0;
     let dragRotY = 0;
     let dragRotX = 0;
+    let velY = 0;
+    let velX = 0;
     let hoverX = 0;
     let hoverY = 0;
     let curRotY = 0;
     let curRotX = 0;
+    let whipSpin = 0;
+    let camZ = 5.35;
     const _targetColor = new THREE.Color(0x22d3ee);
+    const _pktPos = new THREE.Vector3();
 
     const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
       lastDragX = e.clientX;
       lastDragY = e.clientY;
+      velY = 0;
+      velX = 0;
     };
     const onPointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
-      hoverX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.85;
-      hoverY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.55;
+      if (e.pointerType === 'mouse') {
+        hoverX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.9;
+        hoverY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.55;
+      }
       if (isDragging) {
-        dragRotY += (e.clientX - lastDragX) * 0.008;
-        dragRotX = THREE.MathUtils.clamp(dragRotX + (e.clientY - lastDragY) * 0.006, -0.65, 0.65);
+        const dx = e.clientX - lastDragX;
+        const dy = e.clientY - lastDragY;
+        dragRotY += dx * 0.011;
+        dragRotX = THREE.MathUtils.clamp(dragRotX + dy * 0.008, -0.75, 0.75);
+        velY = dx * 0.16;
+        velX = dy * 0.1;
         lastDragX = e.clientX;
         lastDragY = e.clientY;
       }
@@ -1954,56 +2541,99 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
       elapsed += dt;
       const mode = activeModeRef.current;
 
-      // Frame-rate independent damping
-      curRotY = THREE.MathUtils.damp(curRotY, hoverX + dragRotY, 5.5, dt);
-      curRotX = THREE.MathUtils.damp(curRotX, hoverY + dragRotX, 5.5, dt);
-      masterRig.rotation.y = curRotY + elapsed * 0.22;
-      masterRig.rotation.x = curRotX + Math.sin(elapsed * 0.65) * 0.06;
+      // Mode switch camera dolly + rotational whip burst
+      if (modeSwitchKickRef.current > 0.01) {
+        velY += modeSwitchKickRef.current * 4.2;
+        camZ = 4.65;
+        modeSwitchKickRef.current = 0;
+      }
 
-      // Smooth accent light shift
+      // Momentum inertia decay when not dragging
+      if (!isDragging) {
+        dragRotY += velY * dt;
+        dragRotX = THREE.MathUtils.clamp(dragRotX + velX * dt, -0.75, 0.75);
+        const decay = Math.exp(-3.4 * dt);
+        velY *= decay;
+        velX *= decay;
+      }
+
+      camZ = THREE.MathUtils.damp(camZ, 5.35, 5.0, dt);
+      camera.position.z = camZ;
+
+      curRotY = THREE.MathUtils.damp(curRotY, hoverX + dragRotY, 6.5, dt);
+      curRotX = THREE.MathUtils.damp(curRotX, hoverY + dragRotX, 6.5, dt);
+      whipSpin = THREE.MathUtils.damp(whipSpin, 0, 5.0, dt);
+
+      masterRig.rotation.y = curRotY + elapsed * 0.28 + whipSpin;
+      masterRig.rotation.x = curRotX + Math.sin(elapsed * 0.7) * 0.08;
+      masterRig.position.y = Math.sin(elapsed * 1.15) * 0.07;
+
       _targetColor.setHex(modeColorMap[mode]);
       accentLight.color.lerp(_targetColor, Math.min(1, dt * 6));
+      floorRing2.material.color.lerp(_targetColor, Math.min(1, dt * 6));
+      moteMat.color.lerp(_targetColor, Math.min(1, dt * 6));
+      motes.rotation.y = elapsed * 0.16;
 
-      // Cross-scale active vs inactive 3D studio sculptures
       (Object.keys(modeGroups) as StudioMode[]).forEach((k) => {
         const g = modeGroups[k];
         const target = k === mode ? 1 : 0.001;
-        const nextScale = THREE.MathUtils.damp(g.scale.x, target, 8.5, dt);
+        const nextScale = THREE.MathUtils.damp(g.scale.x, target, 9.0, dt);
         g.scale.setScalar(nextScale);
         g.visible = nextScale > 0.02;
       });
 
-      // Mode-specific micro-choreography
+      // Rich kinetic choreography per mode
       if (visualsGroup.visible) {
-        irisGroup.rotation.z = Math.sin(elapsed * 0.9) * 0.24;
-        wideFrame.position.y = 0.62 + Math.sin(elapsed * 1.1) * 0.08;
-        vertFrame.position.y = -0.32 + Math.cos(elapsed * 1.0) * 0.08;
+        const irisOpen = Math.sin(elapsed * 1.05);
+        irisGroup.rotation.z = irisOpen * 0.34;
+        for (let i = 0; i < irisBlades.length; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const r = 0.54 + irisOpen * 0.05;
+          irisBlades[i].position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
+        }
+        wideFrame.position.y = 0.62 + Math.sin(elapsed * 1.2) * 0.1;
+        vertFrame.position.y = -0.28 + Math.cos(elapsed * 1.1) * 0.1;
+        scopeFrame.position.x = 0.15 + Math.sin(elapsed * 0.9) * 0.12;
       }
       if (audioGroup.visible) {
         for (let i = 0; i < eqBars.length; i++) {
-          const h = 0.38 + Math.abs(Math.sin(elapsed * 2.4 + i * 0.45)) * 0.95;
+          const h = 0.32 + Math.abs(Math.sin(elapsed * 2.8 + i * 0.38) * Math.cos(elapsed * 1.3 - i * 0.22)) * 1.25;
           eqBars[i].scale.y = h;
         }
-        audioRing.rotation.z = elapsed * 0.45;
+        audioRing1.rotation.z = elapsed * 0.55;
+        audioRing2.rotation.z = -elapsed * 0.42;
       }
       if (avatarGroup.visible) {
-        gimbalRing.rotation.z = elapsed * 0.5;
-        scanRing.position.y = Math.sin(elapsed * 1.4) * 0.62;
-        portraitCore.rotation.y = -elapsed * 0.25;
+        outerGimbal.rotation.z = elapsed * 0.55;
+        innerGimbal.rotation.y = -elapsed * 0.45;
+        scanRing.position.y = Math.sin(elapsed * 1.6) * 0.68;
+        portraitCore.rotation.y = -elapsed * 0.32;
       }
       if (autoGroup.visible) {
-        playhead.position.x = Math.sin(elapsed * 0.95) * 1.25;
+        const px = Math.sin(elapsed * 1.1) * 1.32;
+        playhead.position.x = px;
         for (let i = 0; i < trackClips.length; i++) {
           const item = trackClips[i];
-          item.mesh.position.x = item.baseX + Math.sin(elapsed * item.speed + i) * 0.12;
+          const cx = item.baseX + Math.sin(elapsed * item.speed + i) * 0.14;
+          item.mesh.position.x = cx;
+          const hit = Math.abs(px - cx) < item.halfW + 0.08;
+          item.mat.emissiveIntensity = THREE.MathUtils.damp(item.mat.emissiveIntensity, hit ? 1.15 : 0.24, 12, dt);
         }
       }
       if (agenticGroup.visible) {
-        hubMesh.rotation.y = -elapsed * 0.55;
-        hubMesh.rotation.x = Math.sin(elapsed * 0.7) * 0.25;
-        orbitTrack.rotation.z = elapsed * 0.35;
+        hubInner.rotation.y = -elapsed * 0.72;
+        hubInner.rotation.x = Math.sin(elapsed * 0.85) * 0.32;
+        hubCage.rotation.y = elapsed * 0.35;
+        orbitTrack1.rotation.z = elapsed * 0.4;
+        orbitTrack2.rotation.z = -elapsed * 0.3;
         for (let i = 0; i < orbitalNodes.length; i++) {
-          orbitalNodes[i].rotation.y = elapsed * 0.8 + i;
+          orbitalNodes[i].rotation.y = elapsed * 0.9 + i;
+        }
+        for (let i = 0; i < dataPackets.length; i++) {
+          const dp = dataPackets[i];
+          const u = (elapsed * 0.42 + dp.offset) % 1;
+          dp.curve.getPointAt(u, _pktPos);
+          dp.mesh.position.copy(_pktPos);
         }
       }
 
@@ -2025,7 +2655,6 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
       if (stopped) return;
       clock.getDelta();
       if (reduced.matches) {
-        // Snap immediately to active sculpture and render 1 still frame
         (Object.keys(modeGroups) as StudioMode[]).forEach((k) => {
           const g = modeGroups[k];
           const on = k === activeModeRef.current;
@@ -2046,7 +2675,6 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
     document.addEventListener('visibilitychange', refresh);
     reduced.addEventListener('change', refresh);
 
-    // Ensure reduced-motion mode updates immediately on tab switch
     const modePoll = reduced.matches
       ? window.setInterval(() => {
           refresh();
@@ -2064,6 +2692,7 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
       io.disconnect();
       document.removeEventListener('visibilitychange', refresh);
       reduced.removeEventListener('change', refresh);
+      envTex.dispose();
       renderer.dispose();
     };
   }, []);
@@ -2080,6 +2709,7 @@ const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
     <div
       ref={containerRef}
       data-cursor="DRAG"
+      style={{ touchAction: 'pan-y' }}
       className="relative w-full h-full cursor-grab active:cursor-grabbing select-none"
     >
       <canvas ref={canvasRef} className="w-full h-full block" />
@@ -2484,25 +3114,27 @@ const ServicesSection = () => (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.42, delay: (i % 4) * 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="group relative rounded-2xl p-5 md:p-6 border border-white/[0.08] bg-[#0a0b12] hover:border-purple-400/35 hover:bg-[#0d0e18] transition-all duration-250"
+            className="h-full"
           >
-            <div className="flex items-center justify-between mb-5">
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.09] text-purple-300 group-hover:border-purple-400/40 group-hover:text-white transition-colors">
-                {s.icon}
+            <TiltCard3D className="group h-full rounded-2xl p-5 md:p-6 border border-white/[0.08] bg-[#0a0b12] hover:border-purple-400/40 hover:bg-[#0d0e18] transition-colors duration-250 overflow-hidden">
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.09] text-purple-300 group-hover:border-purple-400/45 group-hover:text-white transition-colors">
+                  {s.icon}
+                </div>
+                <span className="font-mono text-[11px] font-medium text-white/25 tabular-nums group-hover:text-purple-300/75 transition-colors">
+                  0{i + 1}
+                </span>
               </div>
-              <span className="font-mono text-[11px] font-medium text-white/25 tabular-nums group-hover:text-purple-300/70 transition-colors">
-                0{i + 1}
+              <span className="block font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45 mb-1.5">
+                {s.tag}
               </span>
-            </div>
-            <span className="block font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45 mb-1.5">
-              {s.tag}
-            </span>
-            <h3 className="font-display text-[15.5px] font-semibold text-white leading-snug mb-2">
-              {s.title}
-            </h3>
-            <p className="text-[13px] text-white/58 leading-relaxed group-hover:text-white/75 transition-colors">
-              {s.desc}
-            </p>
+              <h3 className="font-display text-[15.5px] font-semibold text-white leading-snug mb-2">
+                {s.title}
+              </h3>
+              <p className="text-[13px] text-white/58 leading-relaxed group-hover:text-white/75 transition-colors">
+                {s.desc}
+              </p>
+            </TiltCard3D>
           </motion.div>
         ))}
       </div>
@@ -3029,6 +3661,221 @@ const ShowStrip = ({
   );
 };
 
+// ─── INTERACTIVE 3D CYLINDRICAL SHOWREEL RING (MOTIONSITES VANTE / SCROLLTIDE 3D CAROUSEL) ───
+const ringFeaturedItems: ShowItem[] = [
+  { kind: 'video', id: 'aMfbbqBKJFk', aspect: 'horizontal', img: ytThumb('aMfbbqBKJFk'), t: 'Cinematic 4K Showreel', k: 'Showreel' },
+  { kind: 'video', id: 'DxlG4S1B7jI', aspect: 'vertical', img: ytThumb('DxlG4S1B7jI'), t: 'CGI AI Product Commercial', k: 'AI Commercial' },
+  { kind: 'video', id: 'OEVnJtqnaLc', aspect: 'horizontal', img: ytThumb('OEVnJtqnaLc'), t: 'SAM — End of Season Sale', k: 'Brand Film' },
+  { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776607927/MAR26_JKLC056_IPL_CAMP_MKV2B_OOH_ADPT_1-1_gwj2xs.jpg', t: 'JK Lakshmi — IPL Campaign', k: 'OOH Design' },
+  { kind: 'video', id: 'UVlZmflV9Kw', aspect: 'vertical', img: ytThumb('UVlZmflV9Kw'), t: 'WCR — Railway Safety PSA', k: 'Railways PSA' },
+  { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg', t: 'Udyam Villas — Campaign', k: 'Brand Design' },
+  { kind: 'video', id: '4ooLnEDfc1s', aspect: 'horizontal', img: ytThumb('4ooLnEDfc1s'), t: 'World Environment Day 2026', k: 'Motion' },
+  { kind: 'video', id: 'hgdI993TCwE', aspect: 'aspect-square', img: ytThumb('hgdI993TCwE'), t: 'Krishnashray Motion Graphics', k: 'Mograph' },
+];
+
+const Showreel3DRing = ({ onSelectItem }: { onSelectItem: (item: ShowItem) => void }) => {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const wheelRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+
+  const rotRef = useRef(0);
+  const velRef = useRef(0);
+  const isDraggingRef = useRef(false);
+  const startXRef = useRef(0);
+  const totalDragRef = useRef(0);
+  const hoverPauseRef = useRef(false);
+
+  useEffect(() => {
+    const onResize = () => setIsMobileViewport(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const radius = isMobileViewport ? 245 : 440;
+  const cardW = isMobileViewport ? 168 : 250;
+  const cardH = isMobileViewport ? 228 : 326;
+  const angleStep = 360 / ringFeaturedItems.length;
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const wheel = wheelRef.current;
+    if (!stage || !wheel) return;
+
+    let raf = 0;
+    let onScreen = false;
+    let last = performance.now();
+
+    const applyTransform = () => {
+      wheel.style.transform = `translateZ(-${radius}px) rotateX(-4deg) rotateY(${rotRef.current}deg)`;
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+
+      if (!isDraggingRef.current) {
+        if (Math.abs(velRef.current) > 0.02) {
+          rotRef.current += velRef.current;
+          velRef.current *= Math.pow(0.93, dt * 60);
+        } else if (!prefersReducedMotion && !hoverPauseRef.current) {
+          rotRef.current -= dt * 7.5;
+        }
+      }
+      applyTransform();
+      if (onScreen && !document.hidden) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      cancelAnimationFrame(raf);
+      if (onScreen) {
+        last = performance.now();
+        applyTransform();
+        raf = requestAnimationFrame(tick);
+      }
+    });
+    io.observe(stage);
+    applyTransform();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
+  }, [radius, prefersReducedMotion]);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    isDraggingRef.current = true;
+    startXRef.current = e.clientX;
+    totalDragRef.current = 0;
+    velRef.current = 0;
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return;
+    const dx = e.clientX - startXRef.current;
+    startXRef.current = e.clientX;
+    totalDragRef.current += Math.abs(dx);
+    const delta = dx * 0.28;
+    velRef.current = delta;
+    rotRef.current += delta;
+  };
+
+  const onPointerUp = () => {
+    isDraggingRef.current = false;
+  };
+
+  const spinStep = (dir: number) => {
+    velRef.current = dir * 4.4;
+  };
+
+  return (
+    <div className="mb-20 md:mb-28">
+      <div
+        ref={stageRef}
+        data-cursor="DRAG"
+        style={{ perspective: '1300px', touchAction: 'pan-y' }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={() => {
+          onPointerUp();
+          hoverPauseRef.current = false;
+        }}
+        onPointerEnter={() => {
+          hoverPauseRef.current = true;
+        }}
+        className="relative w-full h-[320px] sm:h-[420px] flex items-center justify-center overflow-hidden rounded-[26px] border border-white/[0.08] bg-[radial-gradient(ellipse_75%_65%_at_50%_45%,rgba(168,85,247,0.12),rgba(5,5,8,0.96)_72%)] cursor-grab active:cursor-grabbing select-none"
+      >
+        {/* Edge cinema fade */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#050508] to-transparent z-10" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#050508] to-transparent z-10" />
+
+        <div
+          ref={wheelRef}
+          className="relative w-0 h-0 preserve-3d will-change-transform"
+        >
+          {ringFeaturedItems.map((item, idx) => {
+            const angle = idx * angleStep;
+            return (
+              <button
+                key={`${item.t}-${idx}`}
+                type="button"
+                aria-label={`Open ${item.t}`}
+                onClick={() => {
+                  if (totalDragRef.current < 10) onSelectItem(item);
+                }}
+                className="group absolute rounded-2xl overflow-hidden bg-[#0c0d14] border border-white/[0.14] hover:border-purple-400/60 shadow-[0_24px_60px_rgba(0,0,0,0.85)] text-left transition-colors duration-250"
+                style={{
+                  width: `${cardW}px`,
+                  height: `${cardH}px`,
+                  left: `-${cardW / 2}px`,
+                  top: `-${cardH / 2}px`,
+                  transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
+                  backfaceVisibility: 'hidden',
+                }}
+              >
+                <img
+                  src={item.img}
+                  onError={item.img.includes('ytimg') ? thumbFallback : undefined}
+                  alt={item.t}
+                  draggable={false}
+                  loading="eager"
+                  className="w-full h-full object-cover pointer-events-none group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm border border-white/15 font-mono text-[8.5px] uppercase tracking-[0.16em] text-white/85">
+                  {item.k}
+                </span>
+                {item.kind === 'video' && (
+                  <span className="pointer-events-none absolute top-3 right-3 w-7 h-7 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white">
+                    <Play size={11} className="fill-current translate-x-[0.5px]" />
+                  </span>
+                )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
+                  <p className="font-display text-white font-semibold text-[13px] sm:text-[15px] leading-snug line-clamp-2">
+                    {item.t}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tactile 3D Ring Controls */}
+      <div className="mt-4 flex items-center justify-between gap-4 px-1">
+        <span className="font-mono text-[10px] tracking-[0.24em] uppercase text-white/45">
+          Interactive 3D Reel Stage · Drag to Spin · Tap to Play
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => spinStep(1)}
+            aria-label="Spin 3D reel left"
+            className="pressable w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.1] flex items-center justify-center text-white/80 hover:text-white"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => spinStep(-1)}
+            aria-label="Spin 3D reel right"
+            className="pressable w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.1] flex items-center justify-center text-white/80 hover:text-white"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const ShowcaseTriad = ({
   onPlayVideo,
   onPreviewImage,
@@ -3055,7 +3902,7 @@ const ShowcaseTriad = ({
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,rgba(168,85,247,0.07)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-16 md:mb-24">
+        <div className="text-center mb-12 md:mb-16">
           <p className="font-mono text-[10.5px] tracking-[0.34em] uppercase text-purple-300/80 font-medium mb-4">
             Showreel — Three Disciplines
           </p>
@@ -3067,9 +3914,12 @@ const ShowcaseTriad = ({
             </span>
           </h2>
           <p className="text-white/58 max-w-md mx-auto mt-5 text-[15px] leading-relaxed">
-            Click any card below to play the cut or inspect the campaign artwork full-screen.
+            Spin the 3D reel ring or click any card below to play cuts and inspect campaign artwork full-screen.
           </p>
         </div>
+
+        {/* Interactive 3D Cylindrical Showreel Ring */}
+        <Showreel3DRing onSelectItem={handleSelect} />
 
         <div className="space-y-24 md:space-y-32">
           {showcaseBands.map((b, idx) => (
@@ -3192,30 +4042,31 @@ const Contact = () => {
           {contactCards.map((card) => {
             const Wrap: any = card.href ? 'a' : 'div';
             return (
-              <Wrap
-                key={card.title}
-                href={card.href || undefined}
-                className="pressable cursor-hot group relative h-full overflow-hidden rounded-2xl p-6 sm:p-7 border border-white/[0.09] bg-[#0b0c13] hover:border-purple-400/40 transition-colors duration-250 flex flex-col items-start gap-5"
-              >
-                <div className="w-12 h-12 rounded-xl bg-purple-500/12 border border-purple-400/25 flex items-center justify-center text-purple-300 group-hover:text-white group-hover:border-purple-400/50 transition-colors">
-                  {card.icon}
-                </div>
-                <div className="relative">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45 mb-1.5">
-                    {card.title}
-                  </p>
-                  <p className="text-white font-semibold text-[15.5px] group-hover:text-purple-200 transition-colors break-all">
-                    {card.value}
-                  </p>
-                  <p className="text-white/55 text-[12.5px] mt-1.5">{card.subtitle}</p>
-                </div>
-                {card.href && (
-                  <ArrowUpRight
-                    size={18}
-                    className="absolute top-6 right-6 text-white/30 group-hover:text-purple-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
-                  />
-                )}
-              </Wrap>
+              <TiltCard3D key={card.title} className="h-full rounded-2xl overflow-hidden">
+                <Wrap
+                  href={card.href || undefined}
+                  className="pressable cursor-hot group relative h-full overflow-hidden rounded-2xl p-6 sm:p-7 border border-white/[0.09] bg-[#0b0c13] hover:border-purple-400/45 transition-colors duration-250 flex flex-col items-start gap-5"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-purple-500/12 border border-purple-400/25 flex items-center justify-center text-purple-300 group-hover:text-white group-hover:border-purple-400/50 transition-colors">
+                    {card.icon}
+                  </div>
+                  <div className="relative">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45 mb-1.5">
+                      {card.title}
+                    </p>
+                    <p className="text-white font-semibold text-[15.5px] group-hover:text-purple-200 transition-colors break-all">
+                      {card.value}
+                    </p>
+                    <p className="text-white/55 text-[12.5px] mt-1.5">{card.subtitle}</p>
+                  </div>
+                  {card.href && (
+                    <ArrowUpRight
+                      size={18}
+                      className="absolute top-6 right-6 text-white/30 group-hover:text-purple-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                    />
+                  )}
+                </Wrap>
+              </TiltCard3D>
             );
           })}
         </div>

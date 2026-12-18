@@ -149,6 +149,19 @@ section[id] {
   to   { transform: scaleX(1); }
 }
 
+@keyframes floatGentle3D {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50%      { transform: translate3d(0, -8px, 0); }
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.hero-float-3d {
+  animation: floatGentle3D 7s ease-in-out infinite;
+}
+
 /* Subtle darkroom edge vignette */
 .vignette {
   position: fixed;
@@ -302,7 +315,8 @@ body.has-custom-cursor button {
   .animate-marquee-slow,
   .animate-marquee-reverse,
   .animate-strip,
-  .animate-strip-rev {
+  .animate-strip-rev,
+  .hero-float-3d {
     animation: none !important;
   }
   .show-card:hover .glare {
