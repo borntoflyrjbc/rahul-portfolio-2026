@@ -2,47 +2,108 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-heading: "Clash Display", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --bg-ground: #050508;
+  --bg-surface: #0a0b11;
+  --bg-elevated: #11121c;
+  --ink-primary: #f4f4f8;
+  --ink-secondary: rgba(244, 244, 248, 0.72);
+  --ink-muted: rgba(244, 244, 248, 0.48);
+  --accent-violet: #a855f7;
+  --accent-iris: #c084fc;
+  --accent-cyan: #22d3ee;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html {
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  background-color: #000000;
-  color: #F0F0F0;
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
-  scroll-behavior: smooth;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2 {
   font-family: var(--font-heading);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
-/* Display font for non-heading elements that need it (hero spans, big CTAs) */
+h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: 0.005em;
+}
+
 .font-display {
   font-family: var(--font-heading);
 }
 
-/* Offset anchor targets below fixed header */
-section[id] {
-  scroll-margin-top: clamp(64px, 10vw, 80px);
+.font-mono {
+  font-family: var(--font-mono);
 }
 
-/* Hide scrollbar for cleaner look */
+::selection {
+  background-color: rgba(168, 85, 247, 0.35);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(192, 132, 252, 0.85);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Offset anchor targets below fixed header */
+section[id] {
+  scroll-margin-top: clamp(72px, 10vw, 92px);
+}
+
+/* Refined dark scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #000000; 
+  background: #050508;
 }
 ::-webkit-scrollbar-thumb {
-  background: #333; 
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #555; 
+  background: rgba(192, 132, 252, 0.45);
+}
+
+/* Hide horizontal scrollbar on compact pill rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Tactile press feedback (Emil Kowalski standard) */
+.pressable {
+  transition: transform 160ms var(--ease-press), background-color 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 220ms ease;
+}
+.pressable:active {
+  transform: scale(0.97);
 }
 
 /* Lazy load wrapper for iframes */
@@ -51,9 +112,8 @@ section[id] {
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  background-color: #111;
+  background-color: #0b0c12;
 }
-
 .video-wrapper iframe {
   position: absolute;
   top: 0;
@@ -63,20 +123,7 @@ section[id] {
   border: none;
 }
 
-/* Cinematic film grain animation */
-@keyframes grain {
-  0%,100% { transform: translate(0,0) }
-  10%     { transform: translate(-2%,-3%) }
-  20%     { transform: translate(3%, 1%) }
-  30%     { transform: translate(-1%, 4%) }
-  40%     { transform: translate(2%,-2%) }
-  50%     { transform: translate(-3%, 3%) }
-  60%     { transform: translate(1%,-1%) }
-  70%     { transform: translate(-2%, 2%) }
-  80%     { transform: translate(3%,-3%) }
-  90%     { transform: translate(-1%, 1%) }
-}
-
+/* Keyframes */
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.97); }
   to   { opacity: 1; transform: scale(1); }
@@ -92,58 +139,140 @@ section[id] {
   to   { transform: translate3d(0, 0, 0); }
 }
 
-/* Film grain overlay — fixed over entire site */
-.film-grain {
-  position: fixed;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.032;
-  mix-blend-mode: overlay;
-  animation: grain 0.6s steps(1) infinite;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
+@keyframes glareSweep {
+  from { transform: translateX(-130%) skewX(-14deg); }
+  to   { transform: translateX(140%) skewX(-14deg); }
 }
 
-/* Disable grain on mobile — saves compositing cost on low-end devices */
-@media (max-width: 768px) {
-  .film-grain {
-    display: none;
-  }
+@keyframes timelineFill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
 
-/* Respect reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .film-grain { animation: none; }
-  .animate-marquee,
-  .animate-marquee-slow,
-  .animate-marquee-reverse { animation: none; }
-}
-
-/* Vignette — darkens edges for cinematic depth */
+/* Subtle darkroom edge vignette */
 .vignette {
   position: fixed;
   inset: 0;
-  z-index: 9998;
+  z-index: 9990;
   pointer-events: none;
-  background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 40%, rgba(0,0,0,0.55) 100%);
+  background: radial-gradient(ellipse 85% 85% at 50% 45%, transparent 52%, rgba(2, 2, 6, 0.52) 100%);
 }
 
-/* Subtle drifting gradient for clipped text */
-@keyframes gradient-drift {
-  0%, 100% { background-position: 0% 50%; }
-  50%      { background-position: 100% 50%; }
+/* Top scroll progress hairline */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 10001;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #9333ea 0%, #c084fc 55%, #22d3ee 100%);
+}
+
+/* Custom studio cursor — desktop pointer-fine only (mounted conditionally in JS) */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  border-radius: 9999px;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.cursor-dot.visible,
+.cursor-ring.visible {
+  opacity: 1;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: #f4f4f8;
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 220ms var(--ease-out-expo), height 220ms var(--ease-out-expo), border-color 200ms ease, background-color 200ms ease, opacity 200ms ease;
+}
+.cursor-ring.hot {
+  width: 54px;
+  height: 54px;
+  border-color: rgba(192, 132, 252, 0.72);
+  background-color: rgba(168, 85, 247, 0.12);
+}
+.cursor-ring.labeled {
+  width: 68px;
+  height: 68px;
+  border-color: rgba(255, 255, 255, 0.45);
+  background-color: rgba(9, 10, 16, 0.84);
+  backdrop-filter: blur(8px);
+}
+body.has-custom-cursor,
+body.has-custom-cursor a,
+body.has-custom-cursor button {
+  cursor: none;
+}
+
+/* Showcase 3D perspective strips */
+.perspective {
+  perspective: 1500px;
+}
+.tilt-row {
+  transform-style: preserve-3d;
+}
+.show-card {
+  position: relative;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #0d0e15;
+  box-shadow: 0 18px 46px -22px rgba(0, 0, 0, 0.88), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: rotate(var(--rot, 0deg));
+  transition: transform 420ms var(--ease-out-expo), box-shadow 420ms ease, filter 420ms ease;
+}
+.show-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, rgba(5, 5, 8, 0.84) 100%);
+  pointer-events: none;
+}
+.show-card .glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform: translateX(-130%) skewX(-14deg);
+  background: linear-gradient(90deg, transparent 28%, rgba(255, 255, 255, 0.24) 50%, transparent 72%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .show-card:hover {
+    transform: translateY(-12px) scale(1.045) rotateY(-5deg) rotateX(2.5deg);
+    box-shadow: -18px 30px 64px -22px rgba(0, 0, 0, 0.92), inset 0 0 0 1px rgba(192, 132, 252, 0.32);
+    z-index: 5;
+  }
+  .show-card:hover .glare {
+    animation: glareSweep 850ms var(--ease-out-quart);
+  }
+}
+
+/* Editorial large section numerals */
+.num3d {
+  color: rgba(255, 255, 255, 0.06);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.08);
 }
 
 @layer utilities {
-  .animate-gradient-text {
-    background-size: 220% auto;
-    animation: gradient-drift 7s ease-in-out infinite;
-  }
   .animate-fadeIn {
-    animation: fadeIn 0.2s ease-out forwards;
+    animation: fadeIn 0.22s var(--ease-out-quart) forwards;
   }
   .animate-marquee {
     animation: marquee 28s linear infinite;
@@ -154,82 +283,29 @@ section[id] {
   .animate-marquee-reverse {
     animation: marquee-reverse 32s linear infinite;
   }
-}
-
-/* ============================================================
-   WOW REDESIGN LAYER — 2026  (additive, award-grade)
-   ============================================================ */
-
-/* --- Aurora gradient-mesh field --- */
-@keyframes auroraDrift  { 0%{transform:translate3d(-8%,-4%,0) scale(1)}   50%{transform:translate3d(7%,6%,0) scale(1.18)} 100%{transform:translate3d(-8%,-4%,0) scale(1)} }
-@keyframes auroraDrift2 { 0%{transform:translate3d(7%,4%,0) scale(1.12)}  50%{transform:translate3d(-7%,-7%,0) scale(1)} 100%{transform:translate3d(7%,4%,0) scale(1.12)} }
-@keyframes spinSlow     { to { transform: rotate(360deg) } }
-@keyframes shimmerText  { 0%{background-position:0% 50%} 100%{background-position:200% 50%} }
-@keyframes floatY       { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
-
-.aurora-field { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
-.aurora-field .blob { position:absolute; border-radius:50%; filter:blur(90px); mix-blend-mode:screen; will-change:transform; }
-
-/* --- Shimmering gradient text --- */
-.text-shimmer {
-  background:linear-gradient(90deg,#ffffff 0%,#c084fc 22%,#f0abfc 45%,#67e8f9 68%,#ffffff 100%);
-  background-size:220% auto; -webkit-background-clip:text; background-clip:text; color:transparent;
-  animation:shimmerText 7s linear infinite;
-}
-
-/* --- Custom magnetic cursor (desktop pointer only) --- */
-.cursor-dot, .cursor-ring { position:fixed; top:0; left:0; z-index:10000; pointer-events:none; border-radius:9999px; will-change:transform; }
-.cursor-dot  { width:6px; height:6px; background:#e879f9; box-shadow:0 0 14px #e879f9; }
-.cursor-ring { width:38px; height:38px; border:1.5px solid rgba(232,121,249,0.55); mix-blend-mode:screen;
-               transition:width .25s ease, height .25s ease, border-color .25s ease, background .25s ease; }
-.cursor-ring.hot { width:62px; height:62px; border-color:rgba(34,211,238,0.7); background:rgba(168,85,247,0.10); }
-body.has-custom-cursor { cursor:none; }
-body.has-custom-cursor a, body.has-custom-cursor button { cursor:none; }
-
-/* --- Top scroll-progress bar --- */
-.scroll-progress { position:fixed; top:0; left:0; right:0; height:2.5px; z-index:10001; transform-origin:0 50%;
-  background:linear-gradient(90deg,#a855f7,#e879f9,#22d3ee); box-shadow:0 0 14px rgba(232,121,249,0.6); }
-
-/* --- Showcase tilted-marquee cards --- */
-.perspective { perspective:1500px; }
-.tilt-row { transform-style:preserve-3d; }
-.show-card {
-  position:relative; flex:0 0 auto; border-radius:16px; overflow:hidden;
-  background-size:cover; background-position:center;
-  box-shadow:0 18px 50px -22px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(255,255,255,0.06);
-  transform:rotate(var(--rot,0deg));
-  transition:transform .55s cubic-bezier(.2,.7,.2,1), box-shadow .55s, filter .55s;
-  filter:saturate(1.02);
-}
-.show-card::after { content:""; position:absolute; inset:0;
-  background:linear-gradient(180deg,transparent 38%,rgba(0,0,0,.72)); }
-.show-card::before { content:""; position:absolute; inset:0; z-index:1; opacity:0; transition:opacity .5s;
-  background:radial-gradient(120% 80% at 50% 0%, var(--glow,rgba(168,85,247,.35)), transparent 60%); mix-blend-mode:screen; }
-.show-card:hover { transform:translateY(-14px) scale(1.06) rotateY(-7deg) rotateX(3deg); filter:saturate(1.18);
-  box-shadow:-22px 34px 70px -24px rgba(0,0,0,.92), inset 0 0 0 1px rgba(255,255,255,.16); z-index:5; }
-.show-card:hover::before { opacity:1; }
-
-/* 3D glossy light-sweep (motion-graphics feel) */
-.show-card .glare{position:absolute;inset:0;z-index:1;pointer-events:none;transform:translateX(-130%) skewX(-12deg);
-  background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.30) 50%,transparent 70%)}
-.show-card:hover .glare{animation:glareSweep .95s cubic-bezier(.22,1,.36,1)}
-@keyframes glareSweep{from{transform:translateX(-130%) skewX(-12deg)}to{transform:translateX(130%) skewX(-12deg)}}
-
-/* extruded 3D section numbers */
-.num3d{ text-shadow:1px 1px 0 rgba(255,255,255,.04), 3px 4px 0 rgba(168,85,247,.10), 6px 8px 14px rgba(0,0,0,.5); }
-
-/* --- Conic award badge spin --- */
-.spin-slow { animation:spinSlow 14s linear infinite; }
-.float-y   { animation:floatY 6s ease-in-out infinite; }
-
-/* --- Marquee speeds for showcase strips --- */
-@layer utilities {
-  .animate-strip       { animation: marquee 46s linear infinite; }
-  .animate-strip-rev   { animation: marquee-reverse 52s linear infinite; }
-  .strip-paused:hover *[class*="animate-strip"] { animation-play-state: paused; }
+  .animate-strip {
+    animation: marquee 44s linear infinite;
+  }
+  .animate-strip-rev {
+    animation: marquee-reverse 50s linear infinite;
+  }
+  .strip-paused:hover *[class*="animate-strip"] {
+    animation-play-state: paused;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora-field .blob, .text-shimmer, .spin-slow, .float-y,
-  .animate-strip, .animate-strip-rev { animation:none !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-marquee-slow,
+  .animate-marquee-reverse,
+  .animate-strip,
+  .animate-strip-rev {
+    animation: none !important;
+  }
+  .show-card:hover .glare {
+    animation: none !important;
+  }
 }

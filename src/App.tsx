@@ -1,613 +1,536 @@
 import * as THREE from 'three';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
-import { Menu, X, Mail, Video, Layers, MonitorPlay, PenTool, Sparkles, Megaphone, ArrowUp, Film, Palette, Radio, Phone, MapPin, Download, Camera, Wand2, ImagePlay, Tv2, Terminal, Cpu, Code2, ArrowUpRight, CheckCircle2 } from 'lucide-react';
-
-const skillCategories = [
-  {
-    title: 'Video Editing & Post-Production',
-    icon: <Film className="w-5 h-5 text-purple-400" />,
-    skills: ['Adobe Premiere Pro', 'After Effects', 'Color Grading', 'Audition', 'OBS Studio', 'VS Code', 'Sound Design']
-  },
-  {
-    title: 'AI Video & Generative Production',
-    icon: <Sparkles className="w-5 h-5 text-cyan-400" />,
-    skills: ['Seedance', 'Kling', 'Google Omni Flash', 'Runway', 'ElevenLabs', 'Midjourney']
-  },
-  {
-    title: 'Audio Design & Neural Voice',
-    icon: <Wand2 className="w-5 h-5 text-fuchsia-400" />,
-    skills: ['ElevenLabs Voice Direction', 'Audio Sync & Pacing', 'Sound Effects & Mixing', 'Dialogue Polish', 'Broadcast Mastering']
-  },
-  {
-    title: 'Motion Graphics & Social Video',
-    icon: <Palette className="w-5 h-5 text-amber-400" />,
-    skills: ['Motion Graphics', 'Kinetic Typography', 'Social Media Reels', 'Short-form Video Pacing', 'Brand Visuals', 'Live Broadcasting']
-  }
-];
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { motion, AnimatePresence, useScroll, useReducedMotion } from 'motion/react';
+import {
+  Menu, X, Mail, Layers, MonitorPlay, PenTool, ArrowUp, Film, Palette,
+  Phone, MapPin, Download, Camera, Wand2, ImagePlay, Tv2, ArrowUpRight,
+  Play, ChevronLeft, ChevronRight, Clapperboard, AudioLines, ScanFace,
+  SlidersHorizontal, Workflow, Radio, ArrowRight, Eye,
+} from 'lucide-react';
 
 type WorkItem = {
-  type?: "video" | "image";
+  type?: 'video' | 'image';
   id?: string;
   src?: string;
   thumbnail?: string;
   title: string;
   category: string;
-  aspect?: "vertical" | "horizontal" | string;
+  aspect?: 'vertical' | 'horizontal' | string;
 };
 
-const categories = ["All Work", "Video & Motion", "Graphics & Design"];
+const categories = ['All Work', 'Video & Motion', 'Graphics & Design'];
 
 const allWorks: WorkItem[] = [
-  // ── PINNED TO TOP ──
-  { id:"DxlG4S1B7jI", title:"CGI AI Product Commercial", category: "Video & Motion", aspect:"vertical" },
-  { id:"OEVnJtqnaLc", title:"SAM — End of Season Sale", category: "Video & Motion", aspect:"horizontal" },
-  { id:"GRZH515PBiw", title:"SAM Parking AI Commercial", category: "Video & Motion", aspect:"vertical" },
-  { id:"Fa2lhAShL34", title:"SAM Event AI Commercial", category: "Video & Motion", aspect:"vertical" },
-  { id:"4ooLnEDfc1s", title:"Save Environment — World Environment Day 2026", category: "Video & Motion", aspect:"horizontal" },
-  { id:"_v_U-I4VKG4", title:"Dr. Paul – Video 3", category: "Video & Motion", aspect:"vertical" },
-  { id:"UVlZmflV9Kw", title:"Railway Safety — जल्दबाज़ी जीवन पर भारी", category: "Video & Motion", aspect:"vertical" },
-  { id:"_EAsdMbttjA", title:"Train Me Pet Kaise Le Jaye — Railway Rules", category: "Video & Motion", aspect:"horizontal" },
-  { id:"O5E16Ke0hHo", title:"Udyam Project Edit", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"NyyMRQHWfcE", title:"Cinematic Ad", category: "Video & Motion", aspect:"horizontal" },
-  { id:"aMfbbqBKJFk", title:"Cinematic 4K Showreel", category: "Video & Motion", aspect:"horizontal" },
-  { id:"HygEDCPohh8", title:"Udyam Villa", category: "Video & Motion", aspect:"aspect-square" },
+  // ── PINNED TO TOP (CURATED ORDER LOCKED) ──
+  { id: 'DxlG4S1B7jI', title: 'CGI AI Product Commercial', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'OEVnJtqnaLc', title: 'SAM — End of Season Sale', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'GRZH515PBiw', title: 'SAM Parking AI Commercial', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'Fa2lhAShL34', title: 'SAM Event AI Commercial', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '4ooLnEDfc1s', title: 'Save Environment — World Environment Day 2026', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: '_v_U-I4VKG4', title: 'Dr. Paul – Video 3', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'UVlZmflV9Kw', title: 'Railway Safety — जल्दबाज़ी जीवन पर भारी', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '_EAsdMbttjA', title: 'Train Me Pet Kaise Le Jaye — Railway Rules', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'O5E16Ke0hHo', title: 'Udyam Project Edit', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'NyyMRQHWfcE', title: 'Cinematic Ad', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'aMfbbqBKJFk', title: 'Cinematic 4K Showreel', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'HygEDCPohh8', title: 'Udyam Villa', category: 'Video & Motion', aspect: 'aspect-square' },
 
   // ── HORIZONTAL 16:9 ──
-  { id:"cA9egZQVAbA", title:"New Reel 1", category: "Video & Motion", aspect:"horizontal" },
-  { id:"GxrwZRI8sB0", title:"New Reel 2", category: "Video & Motion", aspect:"horizontal" },
-  { id:"bBhplejUSho", title:"New Reel 3", category: "Video & Motion", aspect:"horizontal" },
-  { id:"bGKxo6ZDig8", title:"New Reel 4", category: "Video & Motion", aspect:"horizontal" },
-  { id:"l3FdAX0i1sY", title:"Train Journey Ka Golden Rule", category: "Video & Motion", aspect:"horizontal" },
-  { id:"Lw98VpMZTSM", title:"2K Udyam Independence Day", category: "Video & Motion", aspect:"horizontal" },
-  { id:"iDjxRU1tiUw", title:"HCET Promo Video", category: "Video & Motion", aspect:"horizontal" },
-  { id:"_zCEfwWNPM8", title:"Hitkarini Hills Live", category: "Video & Motion", aspect:"horizontal", thumbnail: "https://i.ytimg.com/vi/_zCEfwWNPM8/hqdefault.jpg" },
-  { id:"KK-4B8JKzBQ", title:"Krishnashray Senior Living", category: "Video & Motion", aspect:"horizontal" },
-  { id:"uyGuZRLdQv0", title:"Winter Fest Horizontal", category: "Video & Motion", aspect:"horizontal" },
-  { id:"rm0IcbX9hB8", title:"Sam Winter Fest", category: "Video & Motion", aspect:"horizontal" },
-  { id:"RsJAUsjqyzw", title:"Dainik Bhaskar", category: "Video & Motion", aspect:"horizontal" },
-  { id:"rv3MfaQdoi4", title:"Holi Wishes", category: "Video & Motion", aspect:"horizontal" },
-  { id:"Z9yG_OIiaSk", title:"Vastraa Reel", category: "Video & Motion", aspect:"horizontal" },
-  { id:"xknHIGn7GA4", title:"Sam Cricket World Cup", category: "Video & Motion", aspect:"horizontal" },
-  { id:"ro2JpXOJzPQ", title:"Edit Reel", category: "Video & Motion", aspect:"horizontal", thumbnail: "https://i.ytimg.com/vi/ro2JpXOJzPQ/hqdefault.jpg" },
-  { id:"_DlnFJjT_t8", title:"Urban Reel 4", category: "Video & Motion", aspect:"horizontal" },
-  { id:"_YlMYR4D7eg", title:"Urban Reel 7", category: "Video & Motion", aspect:"horizontal" },
-  { id:"69rV1I6IiCY", title:"Udyam Full Campaign", category: "Video & Motion", aspect:"horizontal" },
-  { id:"6mPkhwaoV24", title:"Udyam Final", category: "Video & Motion", aspect:"horizontal" },
+  { id: 'cA9egZQVAbA', title: 'New Reel 1', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'GxrwZRI8sB0', title: 'New Reel 2', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'bBhplejUSho', title: 'New Reel 3', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'bGKxo6ZDig8', title: 'New Reel 4', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'l3FdAX0i1sY', title: 'Train Journey Ka Golden Rule', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'Lw98VpMZTSM', title: '2K Udyam Independence Day', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'iDjxRU1tiUw', title: 'HCET Promo Video', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: '_zCEfwWNPM8', title: 'Hitkarini Hills Live', category: 'Video & Motion', aspect: 'horizontal', thumbnail: 'https://i.ytimg.com/vi/_zCEfwWNPM8/hqdefault.jpg' },
+  { id: 'KK-4B8JKzBQ', title: 'Krishnashray Senior Living', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'uyGuZRLdQv0', title: 'Winter Fest Horizontal', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'rm0IcbX9hB8', title: 'Sam Winter Fest', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'RsJAUsjqyzw', title: 'Dainik Bhaskar', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'rv3MfaQdoi4', title: 'Holi Wishes', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'Z9yG_OIiaSk', title: 'Vastraa Reel', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'xknHIGn7GA4', title: 'Sam Cricket World Cup', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'ro2JpXOJzPQ', title: 'Edit Reel', category: 'Video & Motion', aspect: 'horizontal', thumbnail: 'https://i.ytimg.com/vi/ro2JpXOJzPQ/hqdefault.jpg' },
+  { id: '_DlnFJjT_t8', title: 'Urban Reel 4', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: '_YlMYR4D7eg', title: 'Urban Reel 7', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: '69rV1I6IiCY', title: 'Udyam Full Campaign', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: '6mPkhwaoV24', title: 'Udyam Final', category: 'Video & Motion', aspect: 'horizontal' },
 
   // ── SQUARE 1:1 ──
-  { id:"TDVAYyk_rWU", title:"Brain Discovery", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"7JL9dTbpINU", title:"Krishnashray Launch", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"hgdI993TCwE", title:"Motion Graphics Krishnashray", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"KzPUtmlQjes", title:"Sam Model Edit 1", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"w8nJf0LR-5Q", title:"Sam Model Edit 2", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"0vThMfrPVwM", title:"Sam Winter Fest Highlights", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"gSmx6HeQPWI", title:"Amrit Bharat Station — Gangapur City Teaser", category: "Video & Motion", aspect:"horizontal" },
-  { id:"V6aM_ugfihs", title:"SAM — Battle of the Bands", category: "Video & Motion", aspect:"vertical" },
-  { id:"FoiJ86uQgzQ", title:"Sam Christmas Slideshow", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"QEoTWXXGAzU", title:"Silk N Salt", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"85ahifvJFXo", title:"UCB Brand Film", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"IXzlQO0_ww0", title:"Brand Reel", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"46g4s7ZzOBQ", title:"Short Edit", category: "Video & Motion", aspect:"aspect-square" },
-  { id:"RW5gsFCVEfs", title:"Campaign Edit", category: "Video & Motion", aspect:"aspect-square", thumbnail: "https://i.ytimg.com/vi/RW5gsFCVEfs/hqdefault.jpg" },
-  { id:"ckqwp5DZ154", title:"Motion Book Animation", category: "Video & Motion", aspect:"aspect-square", thumbnail: "https://i.ytimg.com/vi/ckqwp5DZ154/hqdefault.jpg" },
+  { id: 'TDVAYyk_rWU', title: 'Brain Discovery', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: '7JL9dTbpINU', title: 'Krishnashray Launch', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'hgdI993TCwE', title: 'Motion Graphics Krishnashray', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'KzPUtmlQjes', title: 'Sam Model Edit 1', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'w8nJf0LR-5Q', title: 'Sam Model Edit 2', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: '0vThMfrPVwM', title: 'Sam Winter Fest Highlights', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'gSmx6HeQPWI', title: 'Amrit Bharat Station — Gangapur City Teaser', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'V6aM_ugfihs', title: 'SAM — Battle of the Bands', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'FoiJ86uQgzQ', title: 'Sam Christmas Slideshow', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'QEoTWXXGAzU', title: 'Silk N Salt', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: '85ahifvJFXo', title: 'UCB Brand Film', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'IXzlQO0_ww0', title: 'Brand Reel', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: '46g4s7ZzOBQ', title: 'Short Edit', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'RW5gsFCVEfs', title: 'Campaign Edit', category: 'Video & Motion', aspect: 'aspect-square', thumbnail: 'https://i.ytimg.com/vi/RW5gsFCVEfs/hqdefault.jpg' },
+  { id: 'ckqwp5DZ154', title: 'Motion Book Animation', category: 'Video & Motion', aspect: 'aspect-square', thumbnail: 'https://i.ytimg.com/vi/ckqwp5DZ154/hqdefault.jpg' },
 
   // ── VERTICAL 9:16 ──
-  { id:"Qu91-liFdV8", title:"Short Reel A", category: "Video & Motion", aspect:"vertical" },
-  { id:"xDehA46dOug", title:"Short Reel B", category: "Video & Motion", aspect:"vertical" },
-  { id:"ETgKEIhlx-E", title:"Vertical Showreel", category: "Video & Motion", aspect:"vertical" },
-  { id:"T_h8BcwrAOg", title:"Short Reel", category: "Video & Motion", aspect:"vertical" },
-  { id:"vL0fgHDimh4", title:"Fashion Short", category: "Video & Motion", aspect:"vertical" },
-  { id:"3BEkes3qNcA", title:"Promo Short", category: "Video & Motion", aspect:"vertical" },
-  { id:"kBbZBMRtPso", title:"Dr. Paul – Video 2", category: "Video & Motion", aspect:"vertical" },
-  { id:"hVsfZdActCg", title:"Echoes 2025", category: "Video & Motion", aspect:"vertical" },
-  { id:"2OAiYrBsKQk", title:"HCET Informational", category: "Video & Motion", aspect:"vertical" },
-  { id:"A-KAScovOn8", title:"Portrait Reel 1", category: "Video & Motion", aspect:"vertical" },
-  { id:"YLXZkjmNlf8", title:"Portrait Reel 2", category: "Video & Motion", aspect:"vertical" },
-  { id:"FbX0aa-MdnI", title:"IPAP Political Campaign", category: "Video & Motion", aspect:"vertical" },
-  { id:"dPdbykLoPE0", title:"IPAP Political Video", category: "Video & Motion", aspect:"vertical" },
-  { id:"K13KDs9V984", title:"Model Reel", category: "Video & Motion", aspect:"vertical" },
-  { id:"lGdFXT4YXNE", title:"Nakshatra Phase 5 Launch", category: "Video & Motion", aspect:"vertical" },
-  { id:"O8bv_UZ4jxs", title:"Nakshatra Phase 5 Campaign", category: "Video & Motion", aspect:"vertical" },
-  { id:"TXQgzQLWmnE", title:"Udyam Navoday Shivratri", category: "Video & Motion", aspect:"vertical" },
-  { id:"tIMEjJhyTnc", title:"Nakshatra 2BHK Campaign", category: "Video & Motion", aspect:"vertical" },
-  { id:"6mxWapKWWow", title:"Udyam Independence Campaign", category: "Video & Motion", aspect:"vertical" },
-  { id:"1MDgEuAOQQE", title:"Udyam Projectbase Edit", category: "Video & Motion", aspect:"vertical" },
-  { id:"24xOFMYfsxA", title:"Social Reel", category: "Video & Motion", aspect:"vertical" },
-  { id:"RSdyP_IEHRM", title:"HCET Full Video", category: "Video & Motion", aspect:"vertical" },
-  { id:"Y0JH2Y3JiwU", title:"Inspire Video", category: "Video & Motion", aspect:"vertical" },
-  { id:"I1lj4encED0", title:"WhatsApp Short 1", category: "Video & Motion", aspect:"vertical" },
-  { id:"Tw0O3Ov6ywE", title:"WhatsApp Short 2", category: "Video & Motion", aspect:"vertical" },
-  { id:"eU63DKeEDVw", title:"WhatsApp Short 3", category: "Video & Motion", aspect:"vertical" },
-  { id:"J_KD81K1Xu0", title:"WhatsApp Short 4", category: "Video & Motion", aspect:"vertical" },
-  { id:"WHUFW_fuk5k", title:"AI Promotion Commercial", category: "Video & Motion", aspect:"vertical" },
-  { id:"ZT5UbhJlM94", title:"Rail Talk — Official Railway Podcast", category: "Video & Motion", aspect:"horizontal" },
-  { id:"62QyaFI7v28", title:"Sam Max", category: "Video & Motion", aspect:"vertical" },
-  { id:"YLIZZ9sgv2k", title:"Sam Cricket Short", category: "Video & Motion", aspect:"vertical" },
+  { id: 'Qu91-liFdV8', title: 'Short Reel A', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'xDehA46dOug', title: 'Short Reel B', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'ETgKEIhlx-E', title: 'Vertical Showreel', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'T_h8BcwrAOg', title: 'Short Reel', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'vL0fgHDimh4', title: 'Fashion Short', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '3BEkes3qNcA', title: 'Promo Short', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'kBbZBMRtPso', title: 'Dr. Paul – Video 2', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'hVsfZdActCg', title: 'Echoes 2025', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '2OAiYrBsKQk', title: 'HCET Informational', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'A-KAScovOn8', title: 'Portrait Reel 1', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'YLXZkjmNlf8', title: 'Portrait Reel 2', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'FbX0aa-MdnI', title: 'IPAP Political Campaign', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'dPdbykLoPE0', title: 'IPAP Political Video', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'K13KDs9V984', title: 'Model Reel', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'lGdFXT4YXNE', title: 'Nakshatra Phase 5 Launch', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'O8bv_UZ4jxs', title: 'Nakshatra Phase 5 Campaign', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'TXQgzQLWmnE', title: 'Udyam Navoday Shivratri', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'tIMEjJhyTnc', title: 'Nakshatra 2BHK Campaign', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '6mxWapKWWow', title: 'Udyam Independence Campaign', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '1MDgEuAOQQE', title: 'Udyam Projectbase Edit', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '24xOFMYfsxA', title: 'Social Reel', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'RSdyP_IEHRM', title: 'HCET Full Video', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'Y0JH2Y3JiwU', title: 'Inspire Video', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'I1lj4encED0', title: 'WhatsApp Short 1', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'Tw0O3Ov6ywE', title: 'WhatsApp Short 2', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'eU63DKeEDVw', title: 'WhatsApp Short 3', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'J_KD81K1Xu0', title: 'WhatsApp Short 4', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'WHUFW_fuk5k', title: 'AI Promotion Commercial', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'ZT5UbhJlM94', title: 'Rail Talk — Official Railway Podcast', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: '62QyaFI7v28', title: 'Sam Max', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'YLIZZ9sgv2k', title: 'Sam Cricket Short', category: 'Video & Motion', aspect: 'vertical' },
 
   // ── GRAPHICS & DESIGN (Images) ──
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776607927/MAR26_JKLC056_IPL_CAMP_MKV2B_OOH_ADPT_1-1_gwj2xs.jpg", title: "JK Lakshmi Cement IPL Campaign", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355393/portfolio/social/file_1.webp", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355394/portfolio/social/file_2.webp", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355397/portfolio/social/IMG-20250820-WA0005.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355398/portfolio/social/IMG-20250820-WA0008.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355399/portfolio/social/IMG-20250820-WA0009.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355400/portfolio/social/IMG-20250820-WA0010.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355401/portfolio/social/IMG-20250820-WA0011.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355402/portfolio/social/IMG-20250820-WA0013.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355403/portfolio/social/IMG-20250820-WA0015.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355404/portfolio/social/IMG-20250820-WA0016.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355405/portfolio/social/IMG-20250820-WA0017.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355406/portfolio/social/IMG-20250820-WA0018.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355408/portfolio/social/IMG-20250820-WA0019.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355410/portfolio/social/IMG-20250820-WA0020.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355411/portfolio/social/IMG-20250820-WA0021.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355412/portfolio/social/IMG-20250820-WA0022.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355414/portfolio/social/IMG-20250820-WA0023.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355415/portfolio/social/IMG-20250820-WA0024.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355416/portfolio/social/IMG-20250820-WA0025.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355417/portfolio/social/IMG-20250820-WA0026.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355418/portfolio/social/IMG-20250820-WA0027.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355419/portfolio/social/IMG-20250820-WA0028.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355420/portfolio/social/IMG-20250820-WA0029.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355421/portfolio/social/IMG-20250820-WA0031.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355423/portfolio/social/IMG-20250820-WA0032.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355424/portfolio/social/IMG-20250820-WA0033.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355425/portfolio/social/IMG-20250820-WA0034.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355426/portfolio/social/IMG-20250820-WA0035.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355428/portfolio/social/IMG-20250820-WA0036.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355429/portfolio/social/IMG-20250820-WA0038.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355430/portfolio/social/IMG-20250820-WA0039.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355430/portfolio/social/IMG-20250820-WA0040.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355432/portfolio/social/IMG-20250820-WA0041.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355433/portfolio/social/IMG-20250820-WA0042.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355433/portfolio/social/IMG-20250820-WA0045.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355434/portfolio/social/IMG-20250820-WA0046.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355435/portfolio/social/IMG-20250820-WA0047.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg", title: "Udyam Villas — Brand Campaign", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355437/portfolio/social/new.webp", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355439/portfolio/social/vectus.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355440/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.31_a11f9345.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355441/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.33_2fc082d1.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355442/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.33_f920eefe.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355444/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.34_543ab71a.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355446/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.35_4835e8d0.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355447/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.35_90e2685d.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355449/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.36_d70930e4.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355450/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.37_0e51374d.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355451/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.38_eda59347.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355452/portfolio/social/WhatsApp_Image_2025-08-20_at_08.49.17_2198f960.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355453/portfolio/social/WhatsApp_Image_2025-08-20_at_08.49.18_0644ae57.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355454/portfolio/social/WhatsApp_Image_2025-08-20_at_08.50.16_4ba31d69.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355455/portfolio/social/WhatsApp_Image_2025-08-20_at_08.50.40_096f610b.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355456/portfolio/social/WhatsApp_Image_2025-08-20_at_08.51.10_2c0ed84d.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355457/portfolio/social/WhatsApp_Image_2025-08-20_at_08.51.12_6207ad33.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355458/portfolio/social/WhatsApp_Image_2025-08-20_at_08.51.13_054639a2.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355459/portfolio/social/WhatsApp_Image_2025-08-20_at_09.06.47_9f9648b4.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355460/portfolio/social/WhatsApp_Image_2025-08-21_at_14.11.01_b0fba0ff.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg", title: "Creative Design", category: "Graphics & Design" },
-  { type: "image", src: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355462/portfolio/social/bbrxrcumu8ru7e0u9dw8.jpg", title: "Creative Design", category: "Graphics & Design" }
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776607927/MAR26_JKLC056_IPL_CAMP_MKV2B_OOH_ADPT_1-1_gwj2xs.jpg', title: 'JK Lakshmi Cement IPL Campaign', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355393/portfolio/social/file_1.webp', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355394/portfolio/social/file_2.webp', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355397/portfolio/social/IMG-20250820-WA0005.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355398/portfolio/social/IMG-20250820-WA0008.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355399/portfolio/social/IMG-20250820-WA0009.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355400/portfolio/social/IMG-20250820-WA0010.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355401/portfolio/social/IMG-20250820-WA0011.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355402/portfolio/social/IMG-20250820-WA0013.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355403/portfolio/social/IMG-20250820-WA0015.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355404/portfolio/social/IMG-20250820-WA0016.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355405/portfolio/social/IMG-20250820-WA0017.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355406/portfolio/social/IMG-20250820-WA0018.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355408/portfolio/social/IMG-20250820-WA0019.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355410/portfolio/social/IMG-20250820-WA0020.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355411/portfolio/social/IMG-20250820-WA0021.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355412/portfolio/social/IMG-20250820-WA0022.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355414/portfolio/social/IMG-20250820-WA0023.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355415/portfolio/social/IMG-20250820-WA0024.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355416/portfolio/social/IMG-20250820-WA0025.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355417/portfolio/social/IMG-20250820-WA0026.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355418/portfolio/social/IMG-20250820-WA0027.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355419/portfolio/social/IMG-20250820-WA0028.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355420/portfolio/social/IMG-20250820-WA0029.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355421/portfolio/social/IMG-20250820-WA0031.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355423/portfolio/social/IMG-20250820-WA0032.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355424/portfolio/social/IMG-20250820-WA0033.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355425/portfolio/social/IMG-20250820-WA0034.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355426/portfolio/social/IMG-20250820-WA0035.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355428/portfolio/social/IMG-20250820-WA0036.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355429/portfolio/social/IMG-20250820-WA0038.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355430/portfolio/social/IMG-20250820-WA0039.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355430/portfolio/social/IMG-20250820-WA0040.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355432/portfolio/social/IMG-20250820-WA0041.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355433/portfolio/social/IMG-20250820-WA0042.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355433/portfolio/social/IMG-20250820-WA0045.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355434/portfolio/social/IMG-20250820-WA0046.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355435/portfolio/social/IMG-20250820-WA0047.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg', title: 'Udyam Villas — Brand Campaign', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355437/portfolio/social/new.webp', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355439/portfolio/social/vectus.jpg', title: 'Vectus — Brand Campaign', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355440/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.31_a11f9345.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355441/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.33_2fc082d1.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355442/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.33_f920eefe.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355444/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.34_543ab71a.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355446/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.35_4835e8d0.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355447/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.35_90e2685d.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355449/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.36_d70930e4.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355450/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.37_0e51374d.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355451/portfolio/social/WhatsApp_Image_2025-08-18_at_15.09.38_eda59347.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355452/portfolio/social/WhatsApp_Image_2025-08-20_at_08.49.17_2198f960.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355453/portfolio/social/WhatsApp_Image_2025-08-20_at_08.49.18_0644ae57.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355454/portfolio/social/WhatsApp_Image_2025-08-20_at_08.50.16_4ba31d69.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355455/portfolio/social/WhatsApp_Image_2025-08-20_at_08.50.40_096f610b.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355456/portfolio/social/WhatsApp_Image_2025-08-20_at_08.51.10_2c0ed84d.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355457/portfolio/social/WhatsApp_Image_2025-08-20_at_08.51.12_6207ad33.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355458/portfolio/social/WhatsApp_Image_2025-08-20_at_08.51.13_054639a2.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355459/portfolio/social/WhatsApp_Image_2025-08-20_at_09.06.47_9f9648b4.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355460/portfolio/social/WhatsApp_Image_2025-08-21_at_14.11.01_b0fba0ff.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg', title: 'Creative Design', category: 'Graphics & Design' },
+  { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355462/portfolio/social/bbrxrcumu8ru7e0u9dw8.jpg', title: 'Creative Design', category: 'Graphics & Design' },
 ];
 
-const services = [
-  { icon: <Video className="w-6 h-6" />, title: 'Video Production & Editing', desc: 'Promotional Videos, Social Media, Live Broadcast, Corporate Videos, Event Coverage' },
-  { icon: <Layers className="w-6 h-6" />, title: 'Motion Graphics Design', desc: 'Logo Animations, Explainer Videos, Title Sequences, Brand Motion Systems' },
-  { icon: <MonitorPlay className="w-6 h-6" />, title: 'UI/UX Design', desc: 'Website Design, Mobile App UI, Wireframing, Prototyping' },
-  { icon: <PenTool className="w-6 h-6" />, title: 'Graphic Design', desc: 'Social Media Graphics, Marketing Materials, Digital Banners, Infographics' },
-  { icon: <Sparkles className="w-6 h-6" />, title: 'AI-Enhanced Creative Solutions', desc: 'AI Video Production, Automated Workflows, Content Generation, Prompt Engineering' },
-  { icon: <Megaphone className="w-6 h-6" />, title: 'Digital Marketing Visuals', desc: 'Social Media Campaigns, Ad Creatives, Email Templates, Landing Page Design' }
+type HeroReelItem = {
+  id: string;
+  title: string;
+  discipline: string;
+  meta: string;
+  aspect: 'horizontal' | 'vertical';
+  thumb: string;
+  fallbackThumb: string;
+};
+
+const featuredHeroReels: HeroReelItem[] = [
+  {
+    id: 'aMfbbqBKJFk',
+    title: 'Cinematic 4K Showreel',
+    discipline: 'Showreel',
+    meta: '4K · 24 FPS · EDIT & MOTION',
+    aspect: 'horizontal',
+    thumb: 'https://i.ytimg.com/vi/aMfbbqBKJFk/maxresdefault.jpg',
+    fallbackThumb: 'https://i.ytimg.com/vi/aMfbbqBKJFk/hqdefault.jpg',
+  },
+  {
+    id: 'DxlG4S1B7jI',
+    title: 'CGI AI Product Commercial',
+    discipline: 'AI Commercial',
+    meta: '9:16 · GENERATIVE CGI & COMP',
+    aspect: 'vertical',
+    thumb: 'https://i.ytimg.com/vi/DxlG4S1B7jI/hqdefault.jpg',
+    fallbackThumb: 'https://i.ytimg.com/vi/DxlG4S1B7jI/mqdefault.jpg',
+  },
+  {
+    id: 'OEVnJtqnaLc',
+    title: 'SAM — End of Season Sale',
+    discipline: 'Brand Film',
+    meta: '16:9 · RETAIL CAMPAIGN CUT',
+    aspect: 'horizontal',
+    thumb: 'https://i.ytimg.com/vi/OEVnJtqnaLc/maxresdefault.jpg',
+    fallbackThumb: 'https://i.ytimg.com/vi/OEVnJtqnaLc/hqdefault.jpg',
+  },
+  {
+    id: 'UVlZmflV9Kw',
+    title: 'WCR — Railway Safety PSA',
+    discipline: 'Public Service',
+    meta: 'WEST CENTRAL RAILWAY',
+    aspect: 'vertical',
+    thumb: 'https://i.ytimg.com/vi/UVlZmflV9Kw/hqdefault.jpg',
+    fallbackThumb: 'https://i.ytimg.com/vi/UVlZmflV9Kw/mqdefault.jpg',
+  },
+  {
+    id: '4ooLnEDfc1s',
+    title: 'World Environment Day 2026',
+    discipline: 'Motion Graphics',
+    meta: '16:9 · KINETIC & GRADE',
+    aspect: 'horizontal',
+    thumb: 'https://i.ytimg.com/vi/4ooLnEDfc1s/maxresdefault.jpg',
+    fallbackThumb: 'https://i.ytimg.com/vi/4ooLnEDfc1s/hqdefault.jpg',
+  },
+  {
+    id: 'NyyMRQHWfcE',
+    title: 'Cinematic Brand Ad',
+    discipline: 'Advertising',
+    meta: '16:9 · COMMERCIAL EDIT',
+    aspect: 'horizontal',
+    thumb: 'https://i.ytimg.com/vi/NyyMRQHWfcE/maxresdefault.jpg',
+    fallbackThumb: 'https://i.ytimg.com/vi/NyyMRQHWfcE/hqdefault.jpg',
+  },
 ];
-
-
-const Preloader = () => {
-  // Counter synced to the ~2.4s preloader window (bar finishes at ~2.15s)
-  const [pct, setPct] = useState(0);
-  useEffect(() => {
-    const start = performance.now();
-    let raf: number;
-    const tick = (now: number) => {
-      const p = Math.min(100, ((now - start) / 2150) * 100);
-      setPct(p);
-      if (p < 100) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  return (
-    <motion.div
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.04 }}
-      transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black overflow-hidden"
-    >
-      {/* Dot grid */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:36px_36px]" />
-
-      {/* Purple ambient */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.2, ease: "easeOut" }}
-        className="absolute w-[500px] h-[500px] rounded-full bg-purple-600/15 blur-[120px] pointer-events-none"
-      />
-
-      {/* Corner brackets */}
-      {[
-        "top-10 left-10 border-l border-t rounded-tl-lg",
-        "top-10 right-10 border-r border-t rounded-tr-lg",
-        "bottom-10 left-10 border-l border-b rounded-bl-lg",
-        "bottom-10 right-10 border-r border-b rounded-br-lg",
-      ].map((cls, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 + i * 0.08, duration: 0.5 }}
-          className={`absolute w-12 h-12 border-white/15 ${cls}`}
-        />
-      ))}
-
-      {/* Main content */}
-      <div className="relative z-10 flex flex-col items-center gap-6">
-
-        {/* Logo mark */}
-        <motion.div
-          initial={{ scale: 0.5, opacity: 0, filter: "blur(20px)" }}
-          animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-20 h-20 rounded-2xl overflow-hidden shadow-[0_0_60px_rgba(168,85,247,0.5)] ring-2 ring-purple-500/50"
-        >
-          <img src="https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg" alt="Rahul Jain" className="w-full h-full object-cover" />
-        </motion.div>
-
-        {/* Name */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center"
-        >
-          <p className="text-white text-2xl font-bold tracking-tight">Rahul Jain</p>
-          <p className="text-white/40 text-[10px] tracking-[0.28em] mt-1">Video Editor</p>
-          <p className="text-white/30 text-[9px] tracking-[0.22em] mt-0.5">Graphics &amp; Motion Designer</p>
-        </motion.div>
-
-        {/* Progress bar + counter */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.4 }}
-          className="flex flex-col items-center gap-2 mt-2"
-        >
-          <div className="w-48 h-[2px] bg-white/10 rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
-              transition={{ delay: 0.55, duration: 1.6, ease: [0.4, 0, 0.2, 1] }}
-              className="h-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-purple-300 rounded-full"
-            />
-          </div>
-          <span className="text-white/25 text-[10px] tracking-[0.25em] tabular-nums">{Math.round(pct)}%</span>
-        </motion.div>
-
-        {/* Loading dots */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.7 }}
-          className="flex gap-1.5"
-        >
-          {[0, 1, 2].map((i) => (
-            <motion.span
-              key={i}
-              className="w-1 h-1 rounded-full bg-white/30"
-              animate={{ opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
-            />
-          ))}
-        </motion.div>
-      </div>
-    </motion.div>
-  );
-};
-
-// ─── RESUME SECTION LABEL ───
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex items-center gap-3">
-    <span className="text-[9px] font-bold tracking-[0.3em] uppercase text-purple-400/80 whitespace-nowrap">{children}</span>
-    <div className="flex-1 h-px bg-gradient-to-r from-purple-500/30 to-transparent" />
-  </div>
-);
-
-// ─── RESUME MODAL ───
-const ResumeModal = ({ onClose }: { onClose: () => void }) => {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [onClose]);
-
-  const secVar = {
-    hidden: { opacity: 0, y: 16 },
-    show: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.45, delay: 0.28 + i * 0.1, ease: [0.22, 1, 0.36, 1] as const } })
-  };
-
-  const jobs = [
-    {
-      title: "Video Editor & Motion Graphics Artist",
-      company: "Degree 360, Delhi · Project: West Central Railway (WCR)", period: "May 2026 – Present", current: true,
-      points: [
-        "Producing broadcast-grade video editing, dynamic motion graphics, and visual storytelling assets for the West Central Railway (WCR) project",
-        "Crafting narrative edits, public awareness campaigns, and official media communications",
-        "Utilizing AI-assisted video workflows and generative tools to accelerate creative turnarounds",
-      ]
-    },
-    {
-      title: "Video Editor, Graphics & Motion Designer",
-      company: "Business Culture, Jabalpur", period: "2023 – Present", current: true,
-      points: [
-        "Designed visual content for social media & digital marketing campaigns",
-        "Produced promotional videos using Premiere Pro & After Effects",
-        "Developed motion graphics for client presentations and online platforms",
-        "Managed end-to-end production; directed live broadcasts & camera ops",
-      ]
-    },
-    {
-      title: "Social Media Manager",
-      company: "CIN News Network, Jabalpur", period: "Nov 2020 – Aug 2023", current: false,
-      points: [
-        "Led social media management, digital content planning, and multi-channel publishing workflows",
-        "Produced and coordinated high-tempo news snippets, social reels, and creative campaign assets",
-        "Directed live broadcasts, digital streaming, and multi-camera studio production",
-      ]
-    },
-    {
-      title: "UI/UX & Graphic Designer",
-      company: "Cubedots India, Indore", period: "Jan 2019 – Jun 2020", current: false,
-      points: [
-        "Designed user-centric interfaces for applications and websites",
-        "Created graphics, banners & promotional materials for clients",
-        "Created promotional graphics, marketing banners, and branding collateral for diverse clients",
-      ]
-    },
-  ];
-
-  const skillCategories = [
-    {
-      title: "Video Editing & Post",
-      skills: [
-        { name: "Adobe Premiere Pro", c: "purple" },
-        { name: "After Effects", c: "purple" },
-        { name: "Adobe Audition", c: "purple" },
-      ],
-    },
-    {
-      title: "Graphic & Motion Design",
-      skills: [
-        { name: "Photoshop", c: "blue" },
-        { name: "Illustrator", c: "orange" },
-      ],
-    },
-    {
-      title: "Generative AI Video & Voice",
-      skills: [
-        { name: "Seedance", c: "cyan" },
-        { name: "Kling", c: "cyan" },
-        { name: "Omni Flash", c: "cyan" },
-        { name: "Runway", c: "cyan" },
-        { name: "ElevenLabs", c: "cyan" },
-        { name: "Midjourney", c: "cyan" },
-      ],
-    },
-    {
-      title: "Code & Development",
-      skills: [
-        { name: "VS Code", c: "blue" },
-      ],
-    },
-  ];
-
-  const chipClass = (c: string) => c === "purple" ? "bg-purple-500/8 border-purple-500/20 text-purple-300/75"
-    : c === "cyan" ? "bg-cyan-500/8 border-cyan-500/20 text-cyan-300/75"
-    : c === "blue" ? "bg-blue-500/8 border-blue-500/20 text-blue-300/75"
-    : c === "orange" ? "bg-orange-500/8 border-orange-500/20 text-orange-300/75"
-    : c === "pink" ? "bg-pink-500/8 border-pink-500/20 text-pink-300/75"
-    : c === "yellow" ? "bg-yellow-500/8 border-yellow-500/20 text-yellow-300/75"
-    : "bg-white/[0.04] border-white/[0.08] text-white/40";
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-[300] bg-black/88 backdrop-blur-xl flex items-start sm:items-center justify-center overflow-y-auto p-4 sm:p-6"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 52, scale: 0.93 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 28, scale: 0.95 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-full max-w-2xl my-auto"
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Outer glow ring */}
-        <div className="absolute -inset-px rounded-3xl bg-gradient-to-br from-purple-500/25 via-fuchsia-500/8 to-cyan-500/18 pointer-events-none" />
-
-        <div className="relative bg-[#05050d]/97 backdrop-blur-2xl rounded-3xl overflow-hidden border border-white/[0.07] shadow-[0_48px_120px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.04)]">
-
-          {/* Top gradient bar */}
-          <div className="relative h-[2.5px] overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-600 via-fuchsia-400 to-cyan-400" />
-            <motion.div
-              className="absolute inset-y-0 w-44 bg-gradient-to-r from-transparent via-white/65 to-transparent"
-              animate={{ x: ["-130%", "520%"] }}
-              transition={{ duration: 1.8, delay: 0.55, ease: "easeInOut" }}
-            />
-          </div>
-
-          {/* Entry scan line */}
-          <motion.div
-            className="absolute inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-400/50 to-transparent z-20 pointer-events-none"
-            initial={{ top: "3px", opacity: 1 }}
-            animate={{ top: "100%", opacity: 0 }}
-            transition={{ duration: 1.2, delay: 0.12, ease: "easeOut" }}
-          />
-
-          {/* Corner brackets */}
-          {(["top-3 left-3 border-l border-t rounded-tl-lg","top-3 right-12 border-r border-t rounded-tr-lg","bottom-3 left-3 border-l border-b rounded-bl-lg","bottom-3 right-3 border-r border-b rounded-br-lg"] as const).map((cls, i) => (
-            <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 + i * 0.07, duration: 0.3 }}
-              className={`absolute w-5 h-5 border-purple-500/25 pointer-events-none ${cls}`} />
-          ))}
-
-          {/* Close */}
-          <button onClick={onClose}
-            aria-label="Close resume"
-            className="absolute top-3.5 right-3.5 z-30 w-10 h-10 rounded-full bg-white border border-black/10 flex items-center justify-center text-black hover:bg-white/95 hover:scale-105 transition-all duration-200 shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
-            <X size={18} strokeWidth={2.5} />
-          </button>
-
-          {/* ── HEADER ── */}
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="relative px-6 sm:px-9 pt-7 pb-6 border-b border-white/[0.05]">
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-900/18 via-transparent to-transparent pointer-events-none" />
-            <div className="absolute top-0 right-1/3 w-48 h-20 bg-cyan-600/6 blur-[50px] pointer-events-none" />
-
-            <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
-              {/* Photo */}
-              <div className="relative flex-shrink-0">
-                <div className="w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] rounded-2xl overflow-hidden ring-1 ring-purple-500/45 shadow-[0_0_28px_rgba(168,85,247,0.3)]">
-                  <img src="https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg" alt="Rahul Jain" className="w-full h-full object-cover" />
-                </div>
-                <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#05050d] shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
-              </div>
-              {/* Info */}
-              <div className="text-center sm:text-left">
-                <h2 className="text-[24px] sm:text-[28px] font-bold text-white tracking-tight leading-none">Rahul Jain</h2>
-                <p className="text-[12px] font-semibold tracking-[0.06em] mt-1.5 bg-gradient-to-r from-purple-300 to-cyan-300 bg-clip-text text-transparent">
-                  Video Editor &amp; Motion Designer
-                </p>
-                <div className="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1 mt-3">
-                  {([
-                    { icon: <Phone size={11} />, label: "+91 99936 81478", href: "tel:+919993681478" },
-                    { icon: <Mail size={11} />, label: "borntoflyrj@gmail.com", href: "mailto:borntoflyrj@gmail.com" },
-                    { icon: <MapPin size={11} />, label: "Jabalpur, M.P", href: null },
-                  ] as const).map((c, i) => c.href
-                    ? <a key={i} href={c.href} className="flex items-center gap-1.5 text-white/40 text-[11px] hover:text-purple-300 transition-colors">{c.icon}<span>{c.label}</span></a>
-                    : <span key={i} className="flex items-center gap-1.5 text-white/40 text-[11px]">{c.icon}<span>{c.label}</span></span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ── SCROLLABLE BODY ── */}
-          <div className="px-6 sm:px-9 py-7 space-y-7 max-h-[62vh] overflow-y-auto [&::-webkit-scrollbar]:w-[3px] [&::-webkit-scrollbar-thumb]:bg-purple-500/25 [&::-webkit-scrollbar-track]:bg-transparent">
-
-            {/* About */}
-            <motion.div custom={0} variants={secVar} initial="hidden" animate="show">
-              <SectionLabel>About Me</SectionLabel>
-              <p className="text-white/60 text-[12.5px] leading-[1.8] mt-3">
-                Results-driven <span className="text-white font-semibold">Video Editor &amp; Motion Designer</span> with <span className="text-white font-semibold">6+ years</span> of experience crafting high-impact commercial edits, motion design, and broadcast deliverables. Expert in Premiere Pro, After Effects, and next-generation AI video workflows (Seedance, Kling, Runway, ElevenLabs).
-              </p>
-            </motion.div>
-
-            {/* Experience */}
-            <motion.div custom={1} variants={secVar} initial="hidden" animate="show">
-              <SectionLabel>Work Experience</SectionLabel>
-              <div className="mt-4 relative">
-                <div className="absolute left-[5px] top-2 bottom-2 w-px bg-gradient-to-b from-purple-500/40 via-purple-500/15 to-transparent" />
-                <div className="space-y-5 pl-5">
-                  {jobs.map((job, i) => (
-                    <div key={i} className="relative">
-                      <div className={`absolute -left-5 top-[6px] w-[9px] h-[9px] rounded-full border ${job.current ? "bg-purple-400 border-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.8)]" : "bg-[#05050d] border-white/20"}`} />
-                      <div className="flex flex-wrap items-start justify-between gap-1.5 mb-0.5">
-                        <h4 className="text-white/85 text-[13px] font-semibold leading-snug pr-1">{job.title}</h4>
-                        <span className={`text-[10px] font-semibold px-2 py-[2px] rounded-full whitespace-nowrap ${job.current ? "bg-purple-500/12 text-purple-300 border border-purple-500/22" : "bg-white/[0.04] text-white/28 border border-white/[0.07]"}`}>{job.period}</span>
-                      </div>
-                      <p className="text-purple-300/55 text-[11.5px] font-medium mb-2">{job.company}</p>
-                      <ul className="space-y-1">
-                        {job.points.map((p, j) => (
-                          <li key={j} className="flex items-start gap-2 text-white/33 text-[11.5px] leading-relaxed">
-                            <span className="mt-[6px] w-[5px] h-[5px] rounded-full bg-purple-400/40 flex-shrink-0" />{p}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Skills & Tools — Systematic Categorization */}
-            <motion.div custom={2} variants={secVar} initial="hidden" animate="show">
-              <SectionLabel>Tools &amp; AI Stack</SectionLabel>
-              <div className="mt-3 space-y-3">
-                {skillCategories.map((group, gi) => (
-                  <div key={gi} className="space-y-1.5">
-                    <p className="font-mono text-[9.5px] uppercase tracking-wider text-white/40 font-semibold">{group.title}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {group.skills.map((s, i) => (
-                        <span key={i} className={`px-2.5 py-[3px] rounded-full text-[11px] font-medium border ${chipClass(s.c)}`}>{s.name}</span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Education */}
-            <motion.div custom={3} variants={secVar} initial="hidden" animate="show">
-              <SectionLabel>Education</SectionLabel>
-              <div className="mt-3 space-y-0">
-                {[
-                  { degree: "Master of Commerce (M.Com)", institution: "G.S. College, Jabalpur", year: "2019–2021" },
-                  { degree: "Advanced Program in Digital Media & Design (APDMD)", institution: "MAAC — Maya Academy of Advance Cinematics", year: "2016–2018" },
-                  { degree: "Bachelor of Commerce (B.Com)", institution: "Cogent College of Higher Studies", year: "2016–2019" },
-                ].map((edu, i) => (
-                  <div key={i} className="flex items-start justify-between gap-3 py-2.5 border-b border-white/[0.04] last:border-0">
-                    <div>
-                      <p className="text-white/68 text-[12.5px] font-medium leading-snug">{edu.degree}</p>
-                      <p className="text-white/28 text-[11px] mt-0.5">{edu.institution}</p>
-                    </div>
-                    <span className="flex-shrink-0 text-[10px] text-white/25 mt-0.5 bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/[0.06] whitespace-nowrap">{edu.year}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Certification */}
-            <motion.div custom={4} variants={secVar} initial="hidden" animate="show">
-              <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-gradient-to-r from-purple-500/6 to-cyan-500/3 border border-purple-500/12">
-                <div className="w-9 h-9 rounded-xl bg-purple-500/12 border border-purple-500/25 flex items-center justify-center text-lg flex-shrink-0">🏆</div>
-                <div>
-                  <p className="text-white/75 text-[13px] font-semibold">24 FPS Award — 2016</p>
-                  <p className="text-white/33 text-[11.5px] mt-0.5 leading-snug">Recognized at the prestigious 24 FPS global animation competition organized by MAAC.</p>
-                </div>
-              </div>
-            </motion.div>
-
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-};
 
 const scrollToSection = (id: string) => {
   const el = document.getElementById(id);
   if (!el) return;
-  const offset = 80;
+  const offset = 84;
   const top = el.getBoundingClientRect().top + window.scrollY - offset;
   window.scrollTo({ top, behavior: 'smooth' });
 };
 
-const Header = ({ onOpenResume }: { onOpenResume: () => void }) => {
+// ─── SCROLLTIDE-SPEC SEAMLESS WEBGL2 CINEMA DARKROOM SHADER ───
+// Integer-hashed st_fbm, exact closed loop on u_progress, grain + dither,
+// pauses off-screen & hidden tab, holds calm still frame on reduced motion.
+const HERO_SHADER_VERT = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID & 1) << 2), float((gl_VertexID & 2) << 1)) - 1.0;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`;
+
+const HERO_SHADER_FRAG = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_resolution;
+uniform float u_progress;
+uniform float u_period;
+uniform vec2 u_pointer;
+out vec4 fragColor;
+
+#define TAU 6.28318530718
+#define PAL_0 vec3(0.016, 0.016, 0.026)
+#define PAL_1 vec3(0.032, 0.028, 0.068)
+#define PAL_2 vec3(0.115, 0.052, 0.225)
+#define PAL_3 vec3(0.270, 0.115, 0.480)
+#define PAL_4 vec3(0.045, 0.220, 0.320)
+
+uint st_mix(uint x) {
+  x ^= x >> 16; x *= 0x7feb352du;
+  x ^= x >> 15; x *= 0x846ca68bu;
+  x ^= x >> 16;
+  return x;
+}
+
+uint st_hash(ivec3 c) {
+  uvec3 u = uvec3(c);
+  return st_mix(u.x * 0x8da6b343u ^ st_mix(u.y * 0xd8163841u ^ st_mix(u.z * 0xcb1ab31fu ^ 41u)));
+}
+
+float st_rand(ivec3 c) {
+  return float(st_hash(c) >> 8) * (1.0 / 16777216.0);
+}
+
+vec3 st_grad(ivec3 c) {
+  uint h = st_hash(c);
+  return vec3(float(h & 1023u), float((h >> 10) & 1023u), float((h >> 20) & 1023u)) / 511.5 - 1.0;
+}
+
+float st_noise(vec3 p, int period) {
+  ivec3 i = ivec3(floor(p));
+  vec3 f = fract(p);
+  vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  int z0 = i.z % period;
+  int z1 = (z0 + 1) % period;
+  float a = dot(st_grad(ivec3(i.x,     i.y,     z0)), f - vec3(0.0, 0.0, 0.0));
+  float b = dot(st_grad(ivec3(i.x + 1, i.y,     z0)), f - vec3(1.0, 0.0, 0.0));
+  float c = dot(st_grad(ivec3(i.x,     i.y + 1, z0)), f - vec3(0.0, 1.0, 0.0));
+  float d = dot(st_grad(ivec3(i.x + 1, i.y + 1, z0)), f - vec3(1.0, 1.0, 0.0));
+  float e = dot(st_grad(ivec3(i.x,     i.y,     z1)), f - vec3(0.0, 0.0, 1.0));
+  float g = dot(st_grad(ivec3(i.x + 1, i.y,     z1)), f - vec3(1.0, 0.0, 1.0));
+  float h = dot(st_grad(ivec3(i.x,     i.y + 1, z1)), f - vec3(0.0, 1.0, 1.0));
+  float k = dot(st_grad(ivec3(i.x + 1, i.y + 1, z1)), f - vec3(1.0, 1.0, 1.0));
+  return 1.6 * mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y), mix(mix(e, g, u.x), mix(h, k, u.x), u.y), u.z);
+}
+
+float st_fbm(vec2 p, float progress, int period, int octaves) {
+  float sum = 0.0;
+  float amp = 0.5;
+  int per = period;
+  mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
+  for (int k = 0; k < 5; k++) {
+    if (k >= octaves) break;
+    sum += amp * st_noise(vec3(p, progress * float(per)), per);
+    p = turn * p * 2.03 + vec2(13.1, 7.7);
+    amp *= 0.5;
+    per *= 2;
+  }
+  return sum;
+}
+
+vec3 st_toLinear(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 st_toSrgb(vec3 c) { return pow(max(c, 0.0), vec3(1.0 / 2.2)); }
+
+void main() {
+  vec2 frag = gl_FragCoord.xy;
+  vec2 uv = frag / u_resolution;
+  vec2 p = (frag - 0.5 * u_resolution) / u_resolution.y * 0.92;
+  float t = u_progress;
+
+  // Domain-warped darkroom silk fold — slow and calm beneath typography
+  vec2 q = vec2(st_fbm(p + vec2(0.4, -0.2), t, 2, 3), st_fbm(p + vec2(4.8, 1.7), t, 2, 3));
+  float n = st_fbm(p + 0.85 * q, t, 2, 4);
+
+  // Anamorphic light washes positioned to frame the left headline & right cinema deck
+  float a = TAU * t;
+  vec2 violetPos = vec2(-0.42 + 0.08 * cos(a), 0.16 + 0.06 * sin(a)) + u_pointer * 0.14;
+  vec2 cyanPos   = vec2( 0.48 + 0.07 * sin(a), -0.14 + 0.05 * cos(a)) - u_pointer * 0.10;
+  float dV = length(p - violetPos);
+  float dC = length(p - cyanPos);
+
+  vec3 col = st_toLinear(PAL_0);
+  col += st_toLinear(PAL_1) * smoothstep(-0.45, 0.72, n) * 0.52;
+  col += st_toLinear(PAL_2) * exp(-dV * dV * 3.1) * (0.48 + 0.24 * n);
+  col += st_toLinear(PAL_3) * exp(-dV * dV * 6.8) * 0.20;
+  col += st_toLinear(PAL_4) * exp(-dC * dC * 3.4) * (0.38 - 0.15 * n);
+
+  // Subtle anamorphic horizon light-streak behind cinema stage
+  float streak = exp(-abs(p.y - 0.02 - 0.04 * q.y) * 11.0) * exp(-abs(p.x - 0.12) * 1.45);
+  col += mix(st_toLinear(PAL_3), st_toLinear(PAL_4), smoothstep(-0.35, 0.55, p.x)) * streak * 0.14;
+
+  // Deep obsidian darkroom tone curve + edge vignette + 24fps looping film grain + 8-bit dither
+  col = col / (1.0 + 0.55 * col);
+  float edge = 1.0 - smoothstep(0.22, 1.12, length((uv - 0.5) * vec2(u_resolution.x / u_resolution.y, 1.0)) * 1.08);
+  col *= mix(0.45, 1.0, edge);
+
+  int frame = int(t * u_period * 24.0);
+  ivec3 cell = ivec3(ivec2(frag), frame);
+  vec3 srgb = st_toSrgb(col);
+  srgb += (st_rand(cell) - 0.5) * 0.024;
+  srgb += (st_rand(cell + ivec3(0, 0, 7919)) + st_rand(cell + ivec3(0, 0, 104729)) - 1.0) / 255.0;
+  fragColor = vec4(clamp(srgb, 0.0, 1.0), 1.0);
+}`;
+
+const HeroAtmosphereShader = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'low-power',
+    });
+    if (!gl) return;
+
+    const period = 14;
+    const isTouch = window.matchMedia('(hover: none)').matches;
+    const maxDpr = isTouch ? 1.25 : 1.75;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const compile = () => {
+      const makeShader = (type: number, src: string) => {
+        const s = gl.createShader(type);
+        if (!s) return null;
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+        return s;
+      };
+      const vs = makeShader(gl.VERTEX_SHADER, HERO_SHADER_VERT);
+      const fs = makeShader(gl.FRAGMENT_SHADER, HERO_SHADER_FRAG);
+      if (!vs || !fs) return null;
+      const program = gl.createProgram();
+      if (!program) return null;
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+      return {
+        program,
+        resolution: gl.getUniformLocation(program, 'u_resolution'),
+        progress: gl.getUniformLocation(program, 'u_progress'),
+        period: gl.getUniformLocation(program, 'u_period'),
+        pointer: gl.getUniformLocation(program, 'u_pointer'),
+      };
+    };
+
+    let prog: ReturnType<typeof compile> = null;
+    let raf = 0;
+    let onScreen = true;
+    let stopped = false;
+    let elapsed = 0;
+    let last = -1;
+    let targetPx = 0;
+    let targetPy = 0;
+    let px = 0;
+    let py = 0;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+      const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    };
+
+    const draw = (progress: number) => {
+      if (!prog || gl.isContextLost()) return;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(prog.program);
+      gl.uniform2f(prog.resolution, canvas.width, canvas.height);
+      gl.uniform1f(prog.progress, progress);
+      gl.uniform1f(prog.period, period);
+      gl.uniform2f(prog.pointer, px, py);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const animating = () => !stopped && onScreen && !document.hidden && !reduced.matches;
+
+    const tick = (now: number) => {
+      raf = 0;
+      const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      const damp = 1 - Math.exp(-3.5 * dt);
+      px += (targetPx - px) * damp;
+      py += (targetPy - py) * damp;
+      elapsed = (elapsed + dt) % period;
+      draw(elapsed / period);
+      if (animating()) raf = requestAnimationFrame(tick);
+    };
+
+    const refresh = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      last = -1;
+      if (stopped) return;
+      if (!prog && onScreen && !gl.isContextLost()) prog = compile();
+      resize();
+      if (reduced.matches) draw(0.22);
+      else if (animating()) raf = requestAnimationFrame(tick);
+      else draw(elapsed / period);
+    };
+
+    const onPointerMove = (e: MouseEvent) => {
+      targetPx = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetPy = -(e.clientY / window.innerHeight - 0.5) * 2;
+    };
+
+    if (!isTouch) window.addEventListener('mousemove', onPointerMove, { passive: true });
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      refresh();
+    });
+    io.observe(canvas);
+    const ro = new ResizeObserver(refresh);
+    ro.observe(canvas);
+    document.addEventListener('visibilitychange', refresh);
+    reduced.addEventListener('change', refresh);
+
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      prog = null;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const onRestored = () => {
+      prog = null;
+      refresh();
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
+
+    refresh();
+
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      if (!isTouch) window.removeEventListener('mousemove', onPointerMove);
+      io.disconnect();
+      ro.disconnect();
+      document.removeEventListener('visibilitychange', refresh);
+      reduced.removeEventListener('change', refresh);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-0 w-full h-full block pointer-events-none z-0"
+      style={{
+        background:
+          'radial-gradient(ellipse 65% 55% at 22% 45%, rgba(92, 42, 168, 0.22), transparent 70%), radial-gradient(ellipse 55% 50% at 78% 58%, rgba(20, 108, 138, 0.16), transparent 70%), #050508',
+      }}
+    />
+  );
+};
+
+// ─── HEADER (STRICTLY 5 1-TO-1 MATCHING NAV ITEMS + RESUME CTA) ───
+const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('');
@@ -615,7 +538,7 @@ const Header = ({ onOpenResume }: { onOpenResume: () => void }) => {
   useEffect(() => {
     const sectionIds = ['about', 'services', 'showreel', 'creative-works', 'contact'];
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      setScrolled(window.scrollY > 36);
       const scrollMid = window.scrollY + window.innerHeight / 3;
       let current = '';
       for (const id of sectionIds) {
@@ -624,16 +547,26 @@ const Header = ({ onOpenResume }: { onOpenResume: () => void }) => {
       }
       setActiveSection(current);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen]);
+
   const navLinks = [
-    { name: 'About',     id: 'about' },
+    { name: 'About', id: 'about' },
     { name: 'Expertise', id: 'services' },
-    { name: 'Showreel',  id: 'showreel' },
-    { name: 'My Work',   id: 'creative-works' },
-    { name: 'Contact',   id: 'contact' },
+    { name: 'Showreel', id: 'showreel' },
+    { name: 'My Work', id: 'creative-works' },
+    { name: 'Contact', id: 'contact' },
   ];
 
   const handleNav = (id: string) => {
@@ -642,101 +575,135 @@ const Header = ({ onOpenResume }: { onOpenResume: () => void }) => {
   };
 
   return (
-    <header className={`fixed top-0 w-full z-40 transition-all duration-500 ${scrolled ? 'py-3' : 'py-5'}`}>
-      {/* Glass pill container */}
-      <div className={`max-w-6xl mx-auto px-4 transition-all duration-500 ${scrolled ? 'px-4' : 'px-6'}`}>
-        <div className={`flex items-center justify-between rounded-2xl transition-all duration-500 px-5 ${
-          scrolled
-            ? 'bg-white/[0.04] backdrop-blur-2xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] py-3'
-            : 'bg-transparent py-0'
-        }`}>
+    <header className={`fixed top-0 inset-x-0 z-40 transition-[padding] duration-300 ${scrolled ? 'py-2.5 sm:py-3' : 'py-3.5 sm:py-5'}`}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-black focus:font-semibold"
+      >
+        Skip to content
+      </a>
 
-          {/* Logo */}
-          <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-3 group">
-            <div className="relative w-9 h-9 rounded-xl overflow-hidden ring-1 ring-purple-500/40 shadow-lg shadow-purple-500/30 group-hover:ring-purple-400/70 group-hover:shadow-purple-500/50 transition-all duration-300">
-              <img src="https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg" alt="Rahul Jain" className="w-full h-full object-cover" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div
+          className={`flex items-center justify-between rounded-2xl transition-all duration-300 ${
+            scrolled
+              ? 'px-3.5 sm:px-5 py-2.5 bg-[#090a10]/85 backdrop-blur-2xl border border-white/[0.09] shadow-[0_14px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]'
+              : 'px-1 sm:px-2 py-1 bg-transparent border border-transparent'
+          }`}
+        >
+          {/* Brand identity */}
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="pressable flex items-center gap-3 group text-left"
+            aria-label="Scroll to top — Rahul Jain"
+          >
+            <div className="relative w-9 h-9 rounded-xl overflow-hidden ring-1 ring-white/15 group-hover:ring-purple-400/60 transition-colors duration-200 flex-shrink-0">
+              <img
+                src="https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg"
+                alt="Rahul Jain"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
-              <span className="text-white font-semibold text-[13px] sm:text-[15px] tracking-tight leading-none">Rahul Jain</span>
-              <p className="hidden sm:block text-white/40 text-[10px] tracking-widest uppercase leading-none mt-0.5">Video &amp; Motion</p>
+              <span className="block font-display text-white font-semibold text-[14px] sm:text-[15px] tracking-tight leading-none">
+                Rahul Jain
+              </span>
+              <span className="hidden sm:block font-mono text-white/45 text-[9.5px] tracking-[0.2em] uppercase leading-none mt-1">
+                Video &amp; Motion
+              </span>
             </div>
           </button>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map(link => {
+          {/* Desktop 5-item navigation */}
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-0.5 rounded-full bg-white/[0.03] border border-white/[0.06] p-1">
+            {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
                 <button
-                  key={link.name}
+                  key={link.id}
                   onClick={() => handleNav(link.id)}
-                  className={`relative px-4 py-2 text-[13px] font-medium rounded-lg transition-all duration-300 group ${
-                    isActive ? 'text-white bg-white/[0.07]' : 'text-white/55 hover:text-white hover:bg-white/[0.06]'
+                  className={`pressable relative px-4 py-1.5 text-[13px] font-medium rounded-full transition-colors duration-200 ${
+                    isActive ? 'text-white' : 'text-white/60 hover:text-white'
                   }`}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="headerActivePill"
+                      className="absolute inset-0 rounded-full bg-white/[0.1] border border-white/[0.12] -z-10"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
                   {link.name}
-                  <motion.span
-                    className="absolute bottom-1 left-1/2 -translate-x-1/2 h-[1.5px] bg-gradient-to-r from-purple-400 to-fuchsia-400 rounded-full"
-                    animate={{ width: isActive ? 20 : 0 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  />
                 </button>
               );
             })}
           </nav>
 
-          {/* Right side — Resume + Mobile toggle */}
-          <div className="flex items-center gap-3">
+          {/* Right actions */}
+          <div className="flex items-center gap-2.5">
             <a
-              href="/resume.html" target="_blank" rel="noopener noreferrer"
-              className="cursor-hot hidden md:flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white text-[13px] font-semibold transition-all duration-300 shadow-lg shadow-purple-700/30 hover:shadow-purple-500/40 hover:-translate-y-0.5"
+              href="/resume.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pressable cursor-hot hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#07070c] hover:bg-purple-100 text-[12.5px] font-semibold shadow-[0_6px_22px_rgba(0,0,0,0.35)]"
             >
-              <Download size={13} strokeWidth={2.5} />
-              Resume
+              <Download size={13} strokeWidth={2.4} />
+              <span>Resume</span>
             </a>
+
             <button
-              className="md:hidden w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white hover:bg-white/10 transition-colors"
-              onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle Menu"
+              type="button"
+              className="pressable md:hidden w-11 h-11 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-white hover:bg-white/10"
+              onClick={() => setIsOpen((v) => !v)}
+              aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isOpen}
+              aria-controls="mobile-nav-drawer"
             >
-              {isOpen ? <X size={18} /> : <Menu size={18} />}
+              {isOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Nav */}
+      {/* Mobile Nav Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            id="mobile-nav-drawer"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-full left-0 w-full mt-2 px-4"
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="md:hidden absolute top-full left-0 w-full mt-2 px-4"
           >
-            <nav className="bg-black/90 backdrop-blur-2xl border border-white/10 rounded-2xl py-3 px-4 flex flex-col shadow-2xl">
-              {navLinks.map((link, i) => (
-                <motion.button
-                  key={link.name}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05, duration: 0.2 }}
+            <nav
+              aria-label="Mobile navigation"
+              className="bg-[#090a10]/96 backdrop-blur-2xl border border-white/[0.1] rounded-2xl p-3 flex flex-col gap-1 shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
+            >
+              {navLinks.map((link) => (
+                <button
+                  key={link.id}
                   onClick={() => handleNav(link.id)}
-                  className={`text-left text-[14px] font-medium py-3 px-3 rounded-xl transition-colors ${
-                    activeSection === link.id ? 'text-white bg-white/[0.07]' : 'text-white/70 hover:text-white hover:bg-white/[0.05]'
+                  className={`pressable text-left text-[15px] font-medium min-h-[46px] px-4 rounded-xl flex items-center justify-between ${
+                    activeSection === link.id
+                      ? 'text-white bg-white/[0.08]'
+                      : 'text-white/75 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
-                  {link.name}
-                </motion.button>
+                  <span>{link.name}</span>
+                  <ArrowUpRight size={15} className="text-white/35" />
+                </button>
               ))}
-              <div className="border-t border-white/10 mt-2 pt-3">
+              <div className="border-t border-white/[0.08] mt-1.5 pt-2.5">
                 <a
-                  href="/resume.html" target="_blank" rel="noopener noreferrer"
+                  href="/resume.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white text-[13px] font-semibold hover:from-purple-500 hover:to-fuchsia-500 transition-all duration-200"
+                  className="pressable flex items-center justify-center gap-2 w-full min-h-[48px] rounded-xl bg-white text-[#07070c] text-[14px] font-semibold"
                 >
-                  <Download size={14} /> Resume
+                  <Download size={15} />
+                  <span>View Resume</span>
                 </a>
               </div>
             </nav>
@@ -747,287 +714,21 @@ const Header = ({ onOpenResume }: { onOpenResume: () => void }) => {
   );
 };
 
-const Hero3DCanvas = () => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+// ─── HERO SECTION — DIRECTOR'S DARKROOM + INTERACTIVE 3D SHOWREEL STAGE ───
+const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
+  const tools = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'AI Video & Motion'];
+  const prefersReducedMotion = useReducedMotion();
+  const [activeReelIdx, setActiveReelIdx] = useState(0);
+  const [isHoveringDeck, setIsHoveringDeck] = useState(false);
 
+  const tcRef = useRef<HTMLSpanElement | null>(null);
+  const deckCardRef = useRef<HTMLDivElement | null>(null);
+  const glareRef = useRef<HTMLDivElement | null>(null);
+
+  // Live 24fps director timecode — DOM-direct, zero React re-renders
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const parent = canvas.parentElement;
-    if (!parent) return;
-
-    let width = parent.clientWidth || window.innerWidth;
-    let height = parent.clientHeight || window.innerHeight;
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 0, 7.2);
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // Master group for mouse parallax
-    const mainGroup = new THREE.Group();
-    scene.add(mainGroup);
-
-    // 1. Curved 3D Timeline Spline Ribbon (Violet keyframe curve)
-    const curvePoints: THREE.Vector3[] = [];
-    const numPoints = 60;
-    for (let i = 0; i <= numPoints; i++) {
-      const u = (i / numPoints) * 2 - 1; // -1 to 1
-      const x = u * 6.8;
-      const y = Math.sin(u * Math.PI * 1.5) * 0.72 - 0.35;
-      const z = Math.cos(u * Math.PI) * 0.75 - 1.2;
-      curvePoints.push(new THREE.Vector3(x, y, z));
-    }
-    const curve = new THREE.CatmullRomCurve3(curvePoints);
-    const tubeGeo = new THREE.TubeGeometry(curve, 70, 0.03, 8, false);
-    const tubeMat = new THREE.MeshBasicMaterial({
-      color: 0xa855f7,
-      transparent: true,
-      opacity: 0.32,
-    });
-    const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
-    mainGroup.add(tubeMesh);
-
-    // 2. Secondary Echo Timeline Ribbon (Cyan)
-    const curvePoints2 = curvePoints.map((p) => new THREE.Vector3(p.x * 0.94, -p.y * 0.78 + 0.28, p.z - 0.6));
-    const curve2 = new THREE.CatmullRomCurve3(curvePoints2);
-    const tubeGeo2 = new THREE.TubeGeometry(curve2, 70, 0.018, 8, false);
-    const tubeMat2 = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4,
-      transparent: true,
-      opacity: 0.24,
-    });
-    const tubeMesh2 = new THREE.Mesh(tubeGeo2, tubeMat2);
-    mainGroup.add(tubeMesh2);
-
-    // 3. Floating 3D 16:9 Cinema Viewfinder Frame (Left Floating)
-    const frameGroup1 = new THREE.Group();
-    const w1 = 2.4, h1 = 1.35; // 16:9 ratio
-    const frameGeo1 = new THREE.BufferGeometry();
-    const frameVerts1 = new Float32Array([
-      -w1 / 2, -h1 / 2, 0,  w1 / 2, -h1 / 2, 0,
-       w1 / 2, -h1 / 2, 0,  w1 / 2,  h1 / 2, 0,
-       w1 / 2,  h1 / 2, 0, -w1 / 2,  h1 / 2, 0,
-      -w1 / 2,  h1 / 2, 0, -w1 / 2, -h1 / 2, 0,
-    ]);
-    frameGeo1.setAttribute('position', new THREE.BufferAttribute(frameVerts1, 3));
-    const frameLine1 = new THREE.LineSegments(
-      frameGeo1,
-      new THREE.LineBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.35 })
-    );
-    frameGroup1.add(frameLine1);
-
-    // Precision corner brackets for Frame 1
-    const bracketSize = 0.22;
-    const bVerts1 = new Float32Array([
-      -w1 / 2, h1 / 2 - bracketSize, 0,  -w1 / 2, h1 / 2, 0,
-      -w1 / 2, h1 / 2, 0,  -w1 / 2 + bracketSize, h1 / 2, 0,
-       w1 / 2 - bracketSize, h1 / 2, 0,   w1 / 2, h1 / 2, 0,
-       w1 / 2, h1 / 2, 0,   w1 / 2, h1 / 2 - bracketSize, 0,
-      -w1 / 2, -h1 / 2 + bracketSize, 0, -w1 / 2, -h1 / 2, 0,
-      -w1 / 2, -h1 / 2, 0, -w1 / 2 + bracketSize, -h1 / 2, 0,
-       w1 / 2 - bracketSize, -h1 / 2, 0,  w1 / 2, -h1 / 2, 0,
-       w1 / 2, -h1 / 2, 0,  w1 / 2, -h1 / 2 + bracketSize, 0,
-    ]);
-    const bracketGeo1 = new THREE.BufferGeometry();
-    bracketGeo1.setAttribute('position', new THREE.BufferAttribute(bVerts1, 3));
-    frameGroup1.add(new THREE.LineSegments(bracketGeo1, new THREE.LineBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.65 })));
-
-    frameGroup1.position.set(-3.1, 0.35, -0.7);
-    frameGroup1.rotation.set(0.08, 0.26, -0.07);
-    mainGroup.add(frameGroup1);
-
-    // 4. Floating 3D 9:16 Vertical Reel Frame (Right Floating)
-    const frameGroup2 = new THREE.Group();
-    const w2 = 1.05, h2 = 1.86; // 9:16 ratio
-    const frameGeo2 = new THREE.BufferGeometry();
-    const frameVerts2 = new Float32Array([
-      -w2 / 2, -h2 / 2, 0,  w2 / 2, -h2 / 2, 0,
-       w2 / 2, -h2 / 2, 0,  w2 / 2,  h2 / 2, 0,
-       w2 / 2,  h2 / 2, 0, -w2 / 2,  h2 / 2, 0,
-      -w2 / 2,  h2 / 2, 0, -w2 / 2, -h2 / 2, 0,
-    ]);
-    frameGeo2.setAttribute('position', new THREE.BufferAttribute(frameVerts2, 3));
-    const frameLine2 = new THREE.LineSegments(
-      frameGeo2,
-      new THREE.LineBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.32 })
-    );
-    frameGroup2.add(frameLine2);
-
-    // Precision corner brackets for Reel frame
-    const bVerts2 = new Float32Array([
-      -w2 / 2, h2 / 2 - 0.2, 0,  -w2 / 2, h2 / 2, 0,
-      -w2 / 2, h2 / 2, 0,  -w2 / 2 + 0.2, h2 / 2, 0,
-       w2 / 2 - 0.2, h2 / 2, 0,   w2 / 2, h2 / 2, 0,
-       w2 / 2, h2 / 2, 0,   w2 / 2, h2 / 2 - 0.2, 0,
-      -w2 / 2, -h2 / 2 + 0.2, 0, -w2 / 2, -h2 / 2, 0,
-      -w2 / 2, -h2 / 2, 0, -w2 / 2 + 0.2, -h2 / 2, 0,
-       w2 / 2 - 0.2, -h2 / 2, 0,  w2 / 2, -h2 / 2, 0,
-       w2 / 2, -h2 / 2, 0,  w2 / 2, -h2 / 2 + 0.2, 0,
-    ]);
-    const bracketGeo2 = new THREE.BufferGeometry();
-    bracketGeo2.setAttribute('position', new THREE.BufferAttribute(bVerts2, 3));
-    frameGroup2.add(new THREE.LineSegments(bracketGeo2, new THREE.LineBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.6 })));
-
-    frameGroup2.position.set(3.2, -0.2, -0.5);
-    frameGroup2.rotation.set(-0.06, -0.3, 0.08);
-    mainGroup.add(frameGroup2);
-
-    // 5. Optical Aperture / Focus Rings
-    const ringGeo = new THREE.RingGeometry(1.62, 1.66, 48);
-    const ringMesh = new THREE.Mesh(
-      ringGeo,
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, side: THREE.DoubleSide })
-    );
-    ringMesh.position.set(0, 0, -2.2);
-    mainGroup.add(ringMesh);
-
-    const outerRingGeo = new THREE.RingGeometry(2.32, 2.34, 64);
-    const outerRingMesh = new THREE.Mesh(
-      outerRingGeo,
-      new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.08, side: THREE.DoubleSide })
-    );
-    outerRingMesh.position.set(0, 0, -2.4);
-    mainGroup.add(outerRingMesh);
-
-    // 6. Volumetric Cinema Dust Motes / Chromatic Particles (420 particles)
-    const particleCount = 420;
-    const particleGeo = new THREE.BufferGeometry();
-    const posArray = new Float32Array(particleCount * 3);
-    const colorArray = new Float32Array(particleCount * 3);
-
-    const purpleCol = new THREE.Color(0xa855f7);
-    const cyanCol = new THREE.Color(0x06b6d4);
-    const whiteCol = new THREE.Color(0xffffff);
-
-    for (let i = 0; i < particleCount; i++) {
-      posArray[i * 3] = (Math.random() - 0.5) * 14;
-      posArray[i * 3 + 1] = (Math.random() - 0.5) * 8;
-      posArray[i * 3 + 2] = (Math.random() - 0.5) * 6 - 1;
-
-      const pick = Math.random();
-      const col = pick < 0.45 ? purpleCol : pick < 0.85 ? cyanCol : whiteCol;
-      colorArray[i * 3] = col.r;
-      colorArray[i * 3 + 1] = col.g;
-      colorArray[i * 3 + 2] = col.b;
-    }
-
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-    particleGeo.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
-
-    const particles = new THREE.Points(
-      particleGeo,
-      new THREE.PointsMaterial({
-        size: 0.026,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.5,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    mainGroup.add(particles);
-
-    // Mouse Tracking with smooth Lerp
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      targetX = (e.clientX / window.innerWidth - 0.5) * 1.3;
-      targetY = (e.clientY / window.innerHeight - 0.5) * -0.9;
-    };
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-
-    const handleResize = () => {
-      if (!parent) return;
-      width = parent.clientWidth || window.innerWidth;
-      height = parent.clientHeight || window.innerHeight;
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    };
-    window.addEventListener('resize', handleResize);
-
-    let animId: number;
-    const clock = new THREE.Clock();
-
-    const animate = () => {
-      animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-
-      // Smooth mouse lerping
-      currentX += (targetX - currentX) * 0.04;
-      currentY += (targetY - currentY) * 0.04;
-
-      // Parallax rotation
-      mainGroup.rotation.y = currentX * 0.4;
-      mainGroup.rotation.x = currentY * 0.3;
-
-      // Floating sine wave motion on frames
-      frameGroup1.position.y = 0.35 + Math.sin(t * 0.75) * 0.1;
-      frameGroup1.rotation.z = -0.07 + Math.cos(t * 0.55) * 0.035;
-
-      frameGroup2.position.y = -0.2 + Math.cos(t * 0.7) * 0.12;
-      frameGroup2.rotation.z = 0.08 + Math.sin(t * 0.5) * 0.035;
-
-      // Slow continuous spin on optical rings
-      ringMesh.rotation.z = t * 0.045;
-      outerRingMesh.rotation.z = -t * 0.03;
-
-      // Slow upward drift on particles
-      const positions = particleGeo.attributes.position.array as Float32Array;
-      for (let i = 1; i < positions.length; i += 3) {
-        positions[i] += 0.002;
-        if (positions[i] > 4) positions[i] = -4;
-      }
-      particleGeo.attributes.position.needsUpdate = true;
-
-      renderer.render(scene, camera);
-    };
-
-    animate();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('resize', handleResize);
-      renderer.dispose();
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none z-[2]"
-      style={{ opacity: 0.82 }}
-    />
-  );
-};
-
-
-const Hero = () => {
-  const tools = ["Premiere Pro", "After Effects", "Photoshop", "Illustrator", "AI Video & Motion"];
-  const { scrollY } = useScroll();
-  const orbY1 = useTransform(scrollY, [0, 900], [0, 140]);
-  const orbY2 = useTransform(scrollY, [0, 900], [0, -110]);
-  const contentY = useTransform(scrollY, [0, 700], [0, 70]);
-  const contentOpacity = useTransform(scrollY, [0, 550], [1, 0.25]);
-
-  // Running timecode — writes straight to the DOM node, zero React re-renders
-  const tcRef = useRef<HTMLSpanElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let raf: number;
+    if (prefersReducedMotion) return;
+    let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
       const el = tcRef.current;
@@ -1036,267 +737,426 @@ const Hero = () => {
         const f = Math.floor((t % 1) * 24);
         const s = Math.floor(t % 60);
         const m = Math.floor(t / 60) % 60;
-        el.textContent = `00:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
+        el.textContent = `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [prefersReducedMotion]);
 
-  // Mouse-parallax 3D tilt on the headline
+  // Auto-advance featured cinema reel every 6.5s (pauses on hover or reduced motion)
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const el = titleRef.current; if (!el) return;
-    const onMove = (e: MouseEvent) => {
-      const rx = (e.clientY / window.innerHeight - 0.5) * -7;
-      const ry = (e.clientX / window.innerWidth - 0.5) * 7;
-      el.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    };
-    window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
-  }, []);
+    if (prefersReducedMotion || isHoveringDeck) return;
+    const id = window.setInterval(() => {
+      setActiveReelIdx((prev) => (prev + 1) % featuredHeroReels.length);
+    }, 6500);
+    return () => window.clearInterval(id);
+  }, [prefersReducedMotion, isHoveringDeck]);
+
+  const activeReel = featuredHeroReels[activeReelIdx];
+  const prevReelIdx = (activeReelIdx - 1 + featuredHeroReels.length) % featuredHeroReels.length;
+  const nextReelIdx = (activeReelIdx + 1) % featuredHeroReels.length;
+
+  const handleDeckMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+    const card = deckCardRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(1200px) rotateY(${nx * 8}deg) rotateX(${ny * -6}deg) translateZ(6px)`;
+    if (glareRef.current) {
+      glareRef.current.style.opacity = '1';
+      glareRef.current.style.background = `radial-gradient(circle 280px at ${(nx + 0.5) * 100}% ${(ny + 0.5) * 100}%, rgba(255,255,255,0.16), transparent 65%)`;
+    }
+  };
+
+  const handleDeckLeave = () => {
+    setIsHoveringDeck(false);
+    const card = deckCardRef.current;
+    if (card) card.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg) translateZ(0px)';
+    if (glareRef.current) glareRef.current.style.opacity = '0';
+  };
+
+  const openReel = (reel: HeroReelItem) => {
+    onPlayVideo({
+      id: reel.id,
+      title: reel.title,
+      category: 'Video & Motion',
+      aspect: reel.aspect,
+      thumbnail: reel.thumb,
+    });
+  };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Interactive 3D WebGL Cinema & Timeline Atmosphere */}
-      <Hero3DCanvas />
+    <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-[#050508] pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-24 lg:pb-14">
+      {/* Seamless Scrolltide WebGL2 Cinema Darkroom Shader */}
+      <HeroAtmosphereShader />
+      {/* Smooth bottom obsidian apron into About section */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050508] to-transparent z-[1]" />
 
-      {/* Dot grid background */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:36px_36px] pointer-events-none" />
-
-      {/* Filmic studio atmosphere — subtle warm tungsten rim & anamorphic violet */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_15%,rgba(245,158,11,0.05)_0%,transparent_70%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_20%_50%,rgba(147,51,234,0.12)_0%,transparent_70%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_50%_at_80%_55%,rgba(34,211,238,0.08)_0%,transparent_70%)] pointer-events-none" />
-
-      {/* Parallax ambient accents — subtle and restrained */}
-      <motion.div
-        className="hidden md:block absolute top-1/3 -left-32 w-[420px] h-[420px] rounded-full bg-purple-600/15 blur-[110px] pointer-events-none"
-        animate={{ x: [0, 40, 0] }}
-        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-        style={{ y: orbY1 }}
-      />
-      <motion.div
-        className="hidden md:block absolute bottom-1/3 -right-32 w-[380px] h-[380px] rounded-full bg-cyan-500/10 blur-[110px] pointer-events-none"
-        animate={{ x: [0, -35, 0] }}
-        transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-        style={{ y: orbY2, willChange: "transform" }}
-      />
-
-      {/* Viewfinder frame guides — cinema director & broadcast editor aesthetic */}
-      <div className="absolute top-6 sm:top-24 left-4 sm:left-10 flex flex-col gap-1 pointer-events-none z-20">
-        <div className="w-6 h-6 sm:w-16 sm:h-16 border-l border-t border-white/20 rounded-tl-md sm:rounded-tl-lg" />
-        <span className="hidden sm:inline-block font-mono text-[8px] sm:text-[9px] tracking-widest text-white/30 uppercase pl-1">4K DCI · 24.00 FPS</span>
+      {/* Subtle architectural film-gate hairlines (desktop only — zero mobile collision) */}
+      <div className="hidden lg:block pointer-events-none absolute inset-x-8 top-24 bottom-8 border border-white/[0.04] rounded-[28px] z-[1]" />
+      <div className="hidden lg:flex pointer-events-none absolute top-[104px] left-12 items-center gap-2 z-[2] font-mono text-[9.5px] tracking-[0.24em] text-white/35 uppercase">
+        <span>4K DCI</span>
+        <span className="text-white/15">/</span>
+        <span>24.00 FPS</span>
       </div>
-      <div className="absolute top-6 sm:top-24 right-4 sm:right-10 flex flex-col items-end gap-1 pointer-events-none z-20">
-        <div className="w-6 h-6 sm:w-16 sm:h-16 border-r border-t border-white/20 rounded-tr-md sm:rounded-tr-lg" />
-        <div className="flex items-center gap-1.5 pr-0.5 sm:pr-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-          <span className="font-mono text-[8px] sm:text-[9px] tracking-widest text-white/40 uppercase">REC ●</span>
-        </div>
-      </div>
-      <div className="absolute bottom-4 sm:bottom-20 left-4 sm:left-10 flex flex-col gap-1 pointer-events-none z-20">
-        <span className="hidden sm:inline-block font-mono text-[8px] sm:text-[9px] tracking-widest text-white/30 uppercase pl-1">PRORES 422 HQ</span>
-        <div className="w-6 h-6 sm:w-16 sm:h-16 border-l border-b border-white/20 rounded-bl-md sm:rounded-bl-lg" />
-      </div>
-      <div className="absolute bottom-4 sm:bottom-20 right-4 sm:right-10 flex flex-col items-end gap-1 pointer-events-none z-20">
-        <span className="hidden sm:inline-block font-mono text-[8px] sm:text-[9px] tracking-widest text-white/30 uppercase pr-1">AUDIO -14 LUFS</span>
-        <div className="w-6 h-6 sm:w-16 sm:h-16 border-r border-b border-white/20 rounded-br-md sm:rounded-br-lg" />
+      <div className="hidden lg:flex pointer-events-none absolute top-[104px] right-12 items-center gap-2 z-[2] font-mono text-[9.5px] tracking-[0.24em] text-white/40 uppercase">
+        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+        <span>REC</span>
+        <span className="text-white/15">·</span>
+        <span ref={tcRef} className="tabular-nums text-white/60 w-[80px] text-right">
+          00:00:00:00
+        </span>
       </div>
 
-      {/* Editorial side rails — desktop only */}
-      <div className="hidden lg:flex absolute left-8 top-1/2 -translate-y-1/2 flex-col items-center gap-4 pointer-events-none">
-        <span className="h-16 w-px bg-gradient-to-b from-transparent via-white/15 to-transparent" />
-        <span className="text-[9px] tracking-[0.4em] uppercase text-white/25 [writing-mode:vertical-rl]">Showreel — 2026</span>
-        <span className="h-16 w-px bg-gradient-to-b from-transparent via-white/15 to-transparent" />
-      </div>
-      <div className="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 flex-col items-center gap-4 pointer-events-none">
-        <span className="h-16 w-px bg-gradient-to-b from-transparent via-white/15 to-transparent" />
-        <span className="text-[9px] tracking-[0.4em] uppercase text-white/25 [writing-mode:vertical-rl]">Jabalpur · India</span>
-        <span className="h-16 w-px bg-gradient-to-b from-transparent via-white/15 to-transparent" />
-      </div>
+      {/* Main Split Editorial + Cinema Stage Container */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-10 items-center">
+          {/* LEFT 6 COLS — Editorial Identity & Clear Actions */}
+          <div className="lg:col-span-6 text-left">
+            {/* Compact Director Metadata Line */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-5 sm:mb-6 font-mono text-[10.5px] sm:text-[11px] tracking-[0.26em] uppercase text-white/55"
+            >
+              <span className="inline-flex items-center gap-2 text-purple-300/90">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+                Portfolio — Rahul Jain
+              </span>
+              <span className="text-white/20">·</span>
+              <span>Jabalpur, India</span>
+            </motion.div>
 
-      <motion.div style={{ y: contentY, opacity: contentOpacity }} className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-12 sm:pt-36 sm:pb-28 text-center">
+            {/* Architectural Display Headline */}
+            <h1 className="font-display font-bold tracking-[-0.035em] text-white">
+              <span className="block overflow-hidden pb-[0.04em]">
+                <motion.span
+                  initial={prefersReducedMotion ? false : { y: '105%', opacity: 0.2 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+                  className="block text-[clamp(2.85rem,9.2vw,5.65rem)] leading-[0.93]"
+                >
+                  Video Editor
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-[0.08em] mt-1.5 sm:mt-2">
+                <motion.span
+                  initial={prefersReducedMotion ? false : { y: '105%', opacity: 0.2 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  className="block text-[clamp(1.42rem,4.7vw,2.65rem)] leading-[1.06] font-semibold tracking-[-0.025em]"
+                >
+                  <span className="text-white/90">Graphics</span>{' '}
+                  <span className="text-white/35 font-normal">&amp;</span>{' '}
+                  <span className="bg-gradient-to-r from-purple-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+                    Motion Designer
+                  </span>
+                </motion.span>
+              </span>
+            </h1>
 
-        {/* Main heading — editorial mask-reveal + mouse-parallax 3D */}
-        <div ref={titleRef} className="mb-7 sm:mb-9 [transform-style:preserve-3d] transition-transform duration-300 ease-out will-change-transform">
-          <motion.p
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.14, duration: 0.6 }}
-            className="text-[10px] sm:text-[11px] tracking-[0.4em] uppercase text-white/35 mb-3 sm:mb-5"
-          >
-            Portfolio — Rahul Jain
-          </motion.p>
-          <h1 className="font-display font-extrabold tracking-tight">
-            <span className="block overflow-hidden pb-[0.08em]">
-              <motion.span
-                initial={{ y: "115%" }} animate={{ y: 0 }}
-                transition={{ duration: 0.95, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="block text-[clamp(3.2rem,12vw,8.4rem)] leading-[0.85] text-white drop-shadow-[0_0_70px_rgba(168,85,247,0.18)]"
+            {/* Positioning Statement */}
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-5 sm:mt-6 text-[15px] sm:text-[16.5px] text-white/70 max-w-xl leading-[1.65]"
+            >
+              Crafting high-impact commercial edits, motion systems, and broadcast visuals — elevated with modern human-led AI production workflows.
+            </motion.p>
+
+            {/* Primary + Secondary CTAs */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3"
+            >
+              <button
+                type="button"
+                onClick={() => openReel(featuredHeroReels[0])}
+                data-cursor="PLAY"
+                className="pressable cursor-hot group min-h-[52px] pl-3 pr-7 py-2 rounded-full bg-white text-[#06060b] font-semibold text-[14.5px] flex items-center justify-center gap-3 shadow-[0_14px_38px_rgba(168,85,247,0.22)] hover:bg-purple-50"
               >
-                Video <span className="text-shimmer">Editor</span>
-              </motion.span>
-            </span>
-            <span className="block overflow-hidden pb-[0.14em] mt-1.5 sm:mt-3">
-              <motion.span
-                initial={{ y: "115%" }} animate={{ y: 0 }}
-                transition={{ duration: 0.95, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="block text-[clamp(1.3rem,5vw,3rem)] leading-[1.08] font-semibold tracking-tight"
-              >
-                <span className="animate-gradient-text bg-gradient-to-r from-purple-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">Graphics</span>
-                {" "}<span className="text-white/40">&amp;</span>{" "}
-                <span className="animate-gradient-text bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-purple-300 bg-clip-text text-transparent">Motion Designer</span>
-              </motion.span>
-            </span>
-          </h1>
-        </div>
+                <span className="w-9 h-9 rounded-full bg-[#06060b] text-white grid place-items-center group-hover:scale-105 transition-transform duration-200">
+                  <Play size={14} className="fill-current translate-x-[1px]" />
+                </span>
+                <span>Play 4K Showreel</span>
+              </button>
 
-        {/* Timeline scrubber — looping playhead + live timecode (editor's signature) */}
-        <motion.div
-          initial={{ opacity: 0, scaleX: 0.9 }}
-          animate={{ opacity: 1, scaleX: 1 }}
-          transition={{ duration: 0.7, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="flex items-center gap-2.5 sm:gap-4 w-full max-w-[320px] sm:max-w-md mx-auto mb-7 sm:mb-9"
-        >
-          <span className="font-mono text-[8px] sm:text-[9px] tracking-widest text-white/30">IN</span>
-          <div className="relative flex-1 h-[14px] flex items-center">
-            <div
-              className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[7px] opacity-50"
-              style={{ backgroundImage: "repeating-linear-gradient(to right, rgba(255,255,255,0.16) 0 1px, transparent 1px 10%)" }}
-            />
-            <div className="relative w-full h-[2px] bg-white/10 rounded-full">
-              <motion.div
-                className="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-purple-400 to-fuchsia-400"
-                animate={{ width: ["0%", "100%"] }}
-                transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
-              />
-              <motion.div
-                className="absolute top-1/2 -translate-y-1/2 -ml-[2px] w-[3px] h-[13px] rounded-sm bg-white shadow-[0_0_12px_rgba(232,121,249,0.8)]"
-                animate={{ left: ["0%", "100%"] }}
-                transition={{ duration: 9, repeat: Infinity, ease: "linear" }}
-              />
-            </div>
+              <button
+                type="button"
+                onClick={() => scrollToSection('creative-works')}
+                className="pressable cursor-hot min-h-[52px] px-7 rounded-full bg-white/[0.06] hover:bg-white/[0.11] text-white font-semibold text-[14.5px] border border-white/[0.14] hover:border-purple-400/45 flex items-center justify-center gap-2"
+              >
+                <span>Watch My Work</span>
+                <ArrowUpRight size={16} className="text-white/65" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollToSection('contact')}
+                className="pressable cursor-hot hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-[13.5px] font-medium text-white/65 hover:text-white"
+              >
+                <span>Contact</span>
+                <ArrowRight size={14} />
+              </button>
+            </motion.div>
+
+            {/* Minimal Software Index Strip */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.36 }}
+              className="mt-8 sm:mt-10 pt-6 border-t border-white/[0.08] flex flex-wrap items-center gap-x-3 gap-y-2"
+            >
+              {tools.map((tool, i) => (
+                <React.Fragment key={tool}>
+                  {i > 0 && <span className="text-white/20 text-[10px] select-none">/</span>}
+                  <span className="font-mono text-[10.5px] sm:text-[11px] tracking-[0.14em] uppercase text-white/55">
+                    {tool}
+                  </span>
+                </React.Fragment>
+              ))}
+            </motion.div>
           </div>
-          <span className="font-mono text-[8px] sm:text-[9px] tracking-widest text-white/30">OUT</span>
-          <span ref={tcRef} className="font-mono text-[10px] sm:text-[11px] text-purple-300/80 tabular-nums w-[78px] sm:w-[86px] text-left">00:00:00:00</span>
-        </motion.div>
 
-        {/* Description */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.75 }}
-          className="text-[clamp(0.85rem,2vw,1.05rem)] text-white/50 mb-8 sm:mb-10 max-w-lg mx-auto leading-relaxed font-light px-2 sm:px-0"
-        >
-          Crafting high-impact video edits, motion design, and broadcast visuals — elevated with modern AI workflows.
-        </motion.p>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.9 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 mb-6 sm:mb-14 w-full sm:w-auto max-w-xs sm:max-w-none mx-auto"
-        >
-          <a
-            href="#showreel"
-            className="cursor-hot group w-full sm:w-auto min-h-[52px] pl-3 pr-8 py-2.5 rounded-full font-semibold text-black bg-white hover:bg-white transition-all duration-300 flex items-center justify-center gap-3 shadow-[0_0_40px_rgba(255,255,255,0.12)] hover:shadow-[0_0_55px_rgba(168,85,247,0.35)] hover:-translate-y-0.5"
+          {/* RIGHT 6 COLS — Interactive 3D Perspective Showreel Deck (Real Work Above the Fold) */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 relative"
+            onMouseEnter={() => setIsHoveringDeck(true)}
+            onMouseLeave={handleDeckLeave}
           >
-            <span className="grid place-items-center w-9 h-9 rounded-full bg-black text-white group-hover:scale-110 transition-transform duration-300">
-              <svg className="w-3.5 h-3.5 translate-x-[1px]" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-            </span>
-            Watch My Work
-          </a>
-          <a
-            href="#contact"
-            className="cursor-hot group w-full sm:w-auto min-h-[52px] px-9 py-3.5 rounded-full font-semibold text-white/90 bg-white/[0.05] backdrop-blur-sm hover:bg-white/[0.09] transition-all duration-300 border border-white/[0.14] hover:border-purple-400/40 flex items-center justify-center gap-2 hover:-translate-y-0.5"
-          >
-            Contact
-            <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M5 12h14M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
-        </motion.div>
-
-        {/* Tools — minimal editorial line */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 1.1 }}
-          className="flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3 gap-y-1.5 sm:gap-y-2 px-3 sm:px-2 max-w-md mx-auto"
-        >
-          {tools.map((tool, i) => (
-            <React.Fragment key={tool}>
-              {i > 0 && <span className="text-purple-400/40 text-[10px] select-none">/</span>}
-              <motion.span
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 1.1 + i * 0.07 }}
-                className="text-[9.5px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase text-white/40 hover:text-white/70 transition-colors duration-200 cursor-default"
+            {/* Layered 3D Depth Stack (Prev / Active / Next real work thumbnails) */}
+            <div className="relative mx-auto max-w-[600px] lg:max-w-none" style={{ perspective: '1400px' }}>
+              {/* Background Left Ghost Plate (Desktop) */}
+              <button
+                type="button"
+                onClick={() => setActiveReelIdx(prevReelIdx)}
+                aria-label={`Previous cut: ${featuredHeroReels[prevReelIdx].title}`}
+                className="hidden sm:block absolute -left-7 top-6 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.12] opacity-55 hover:opacity-85 transition-opacity duration-300 -z-10 shadow-2xl"
+                style={{ transform: 'perspective(1100px) rotateY(18deg) scale(0.88)' }}
               >
-                {tool}
-              </motion.span>
-            </React.Fragment>
-          ))}
-        </motion.div>
-      </motion.div>
+                <img
+                  src={featuredHeroReels[prevReelIdx].thumb}
+                  onError={(e) => { e.currentTarget.src = featuredHeroReels[prevReelIdx].fallbackThumb; }}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-black/50" />
+              </button>
 
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 1 }}
-        className="hidden sm:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2"
-      >
-        <span className="text-[9px] text-white/25 uppercase tracking-[0.4em]">Scroll</span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          className="w-[1px] h-10 bg-gradient-to-b from-white/20 to-transparent"
-        />
-      </motion.div>
+              {/* Background Right Ghost Plate (Desktop) */}
+              <button
+                type="button"
+                onClick={() => setActiveReelIdx(nextReelIdx)}
+                aria-label={`Next cut: ${featuredHeroReels[nextReelIdx].title}`}
+                className="hidden sm:block absolute -right-7 top-6 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.12] opacity-55 hover:opacity-85 transition-opacity duration-300 -z-10 shadow-2xl"
+                style={{ transform: 'perspective(1100px) rotateY(-18deg) scale(0.88)' }}
+              >
+                <img
+                  src={featuredHeroReels[nextReelIdx].thumb}
+                  onError={(e) => { e.currentTarget.src = featuredHeroReels[nextReelIdx].fallbackThumb; }}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-black/50" />
+              </button>
+
+              {/* Active Cinema Monitor Shell */}
+              <div
+                ref={deckCardRef}
+                onPointerMove={handleDeckMove}
+                className="relative rounded-[22px] sm:rounded-[26px] bg-[#0b0c13] border border-white/[0.11] p-2.5 sm:p-3 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.08)] transition-transform duration-300 ease-out will-change-transform"
+              >
+                {/* Top Monitor Header Bar */}
+                <div className="flex items-center justify-between px-2 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-white/50">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0" />
+                    <span className="truncate text-white/75">{activeReel.discipline}</span>
+                  </div>
+                  <span className="tabular-nums flex-shrink-0">
+                    0{activeReelIdx + 1} / 0{featuredHeroReels.length}
+                  </span>
+                </div>
+
+                {/* 16:9 Cinema Frame Stage — Click to Play Immediately */}
+                <button
+                  type="button"
+                  onClick={() => openReel(activeReel)}
+                  data-cursor="PLAY"
+                  aria-label={`Play ${activeReel.title}`}
+                  className="cursor-hot group relative block w-full aspect-video rounded-[14px] sm:rounded-[18px] overflow-hidden bg-[#06060b] text-left"
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={activeReel.id}
+                      src={activeReel.thumb}
+                      onError={(e) => {
+                        if (e.currentTarget.src !== activeReel.fallbackThumb) {
+                          e.currentTarget.src = activeReel.fallbackThumb;
+                        }
+                      }}
+                      alt={activeReel.title}
+                      initial={prefersReducedMotion ? false : { opacity: 0.25, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: activeReel.aspect === 'vertical' ? 1.18 : 1 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0.2 }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  </AnimatePresence>
+
+                  {/* Specular optical glare layer */}
+                  <div
+                    ref={glareRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
+                  />
+
+                  {/* Subtle cinematic framing vignette */}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050508]/90 via-black/15 to-black/20" />
+
+                  {/* Corner viewfinders inside monitor */}
+                  <span className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-l border-t border-white/35" />
+                  <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-r border-t border-white/35" />
+
+                  {/* Center Tactile Play Control */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black/55 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shadow-[0_12px_36px_rgba(0,0,0,0.65)] group-hover:scale-110 group-hover:bg-white group-hover:text-black transition-all duration-300">
+                      <Play size={22} className="fill-current translate-x-[2px]" />
+                    </span>
+                  </div>
+
+                  {/* Active Cut Title & Specs */}
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[9.5px] sm:text-[10px] tracking-[0.2em] uppercase text-cyan-300/90 mb-1 truncate">
+                        {activeReel.meta}
+                      </p>
+                      <p className="font-display text-white font-semibold text-[15px] sm:text-[19px] leading-tight truncate">
+                        {activeReel.title}
+                      </p>
+                    </div>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 font-mono text-[10px] uppercase tracking-[0.14em] text-white/90 flex-shrink-0">
+                      Watch
+                    </span>
+                  </div>
+                </button>
+
+                {/* Interactive NLE Timeline Scrubber + Cut Switcher */}
+                <div className="mt-3 px-1.5 pb-1 flex items-center gap-2.5 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveReelIdx(prevReelIdx)}
+                    aria-label="Previous featured cut"
+                    className="pressable w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.09] flex items-center justify-center text-white/80 hover:text-white flex-shrink-0"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+
+                  {/* 6-Segment Interactive NLE Timeline */}
+                  <div className="flex-1 grid grid-cols-6 gap-1.5" role="tablist" aria-label="Featured reel cuts">
+                    {featuredHeroReels.map((reel, idx) => {
+                      const isCurrent = idx === activeReelIdx;
+                      return (
+                        <button
+                          key={reel.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isCurrent}
+                          aria-label={`Select ${reel.title}`}
+                          onClick={() => setActiveReelIdx(idx)}
+                          className="group py-2.5 flex items-center"
+                        >
+                          <span className="relative block w-full h-[3px] rounded-full bg-white/15 overflow-hidden">
+                            {isCurrent && (
+                              <span
+                                key={`${activeReelIdx}-${isHoveringDeck ? 'p' : 'r'}`}
+                                className="absolute inset-0 origin-left bg-gradient-to-r from-purple-400 to-cyan-300 rounded-full"
+                                style={
+                                  prefersReducedMotion || isHoveringDeck
+                                    ? { transform: 'scaleX(1)' }
+                                    : { animation: 'timelineFill 6.5s linear forwards' }
+                                }
+                              />
+                            )}
+                            {!isCurrent && idx < activeReelIdx && (
+                              <span className="absolute inset-0 bg-white/40 rounded-full" />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveReelIdx(nextReelIdx)}
+                    aria-label="Next featured cut"
+                    className="pressable w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.09] flex items-center justify-center text-white/80 hover:text-white flex-shrink-0"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Subtle Scroll Cue — Desktop Only */}
+      <div className="hidden lg:flex absolute bottom-5 left-1/2 -translate-x-1/2 items-center gap-3 pointer-events-none z-10">
+        <span className="w-8 h-px bg-gradient-to-r from-transparent to-white/25" />
+        <span className="font-mono text-[9.5px] uppercase tracking-[0.34em] text-white/40">Scroll to Explore</span>
+        <span className="w-8 h-px bg-gradient-to-l from-transparent to-white/25" />
+      </div>
     </section>
   );
 };
 
+// ─── EXPERIENCE & ABOUT SECTION (YOUTUBE IFRAME API PRESERVED INTACT) ───
 const experiences = [
   {
-    title: "Video Editor & Motion Graphics Artist",
-    company: "Degree 360, Delhi",
-    project: "West Central Railway (WCR)",
-    duration: "May 2026 - Present",
-    icon: "🎞️",
-    bgImage: "https://images.unsplash.com/photo-1492724441997-5dc865305da7?w=800&q=80",
+    title: 'Video Editor & Motion Graphics Artist',
+    company: 'Degree 360, Delhi',
+    project: 'West Central Railway (WCR)',
+    duration: 'May 2026 - Present',
+    icon: <Film size={18} className="text-purple-300" />,
   },
   {
-    title: "Video Editor, Graphics & Motion Designer",
-    company: "Business Culture, Jabalpur",
-    duration: "2023 - Present",
-    icon: "🎬",
-    bgImage: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&q=80",
+    title: 'Video Editor, Graphics & Motion Designer',
+    company: 'Business Culture, Jabalpur',
+    duration: '2023 - Present',
+    icon: <Clapperboard size={18} className="text-purple-300" />,
   },
   {
-    title: "Social Media Manager",
-    company: "CIN News Network, Jabalpur",
-    duration: "Nov 2020 - Aug 2023",
-    icon: "📡",
-    bgImage: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?w=800&q=80",
+    title: 'Social Media Manager',
+    company: 'CIN News Network, Jabalpur',
+    duration: 'Nov 2020 - Aug 2023',
+    icon: <Radio size={18} className="text-purple-300" />,
   },
   {
-    title: "UI/UX & Graphic Designer",
-    company: "Cubedots India, Indore",
-    duration: "Jan 2019 - Jun 2020",
-    icon: "🎨",
-    bgImage: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=800&q=80",
+    title: 'UI/UX & Graphic Designer',
+    company: 'Cubedots India, Indore',
+    duration: 'Jan 2019 - Jun 2020',
+    icon: <PenTool size={18} className="text-purple-300" />,
   },
 ];
 
 const About = () => {
   const playerRef = React.useRef<any>(null);
   const pauseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Mobile gets the vertical short, desktop keeps the original
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-  const aboutVideoId = isMobile ? "X0a5TWVw5Ns" : "HLwZQqF1xYE";
+  // Mobile gets the vertical short, desktop keeps the wide cut
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const aboutVideoId = isMobile ? 'X0a5TWVw5Ns' : 'HLwZQqF1xYE';
 
   useEffect(() => {
     const initPlayer = () => {
@@ -1343,316 +1203,348 @@ const About = () => {
   }, []);
 
   return (
-    <section id="about" className="relative py-16 md:py-32 px-4 overflow-hidden min-h-[600px] md:min-h-[780px] bg-black">
-      {/* ── FULL-BLEED VIDEO BACKGROUND ── */}
+    <section id="about" className="relative py-20 md:py-32 px-4 sm:px-6 overflow-hidden min-h-[600px] md:min-h-[760px] bg-[#050508] border-t border-white/[0.06]">
+      {/* Full-bleed YouTube background */}
       <div className="absolute inset-0 overflow-hidden">
-        {/* Mobile: vertical short — centered fill */}
         <div className="md:hidden absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="w-full h-full" id="about-bg-player" />
         </div>
-        {/* Desktop: wide video — lower-center position */}
         <div className="hidden md:block absolute top-[65%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[130%] h-[130%] pointer-events-none">
           <div id="about-bg-player-desktop" className="w-full h-full" />
         </div>
       </div>
 
-      {/* ── READABILITY OVERLAYS ── */}
-      <div className="absolute inset-0 bg-black/72 pointer-events-none" />
-      {/* Top/bottom fade for smooth blend with neighbouring sections */}
-      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black to-transparent pointer-events-none" />
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none" />
-      {/* Subtle color wash */}
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/25 via-transparent to-cyan-900/15 mix-blend-overlay pointer-events-none" />
+      {/* Readability overlays */}
+      <div className="absolute inset-0 bg-[#050508]/78 pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#050508] to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050508] to-transparent pointer-events-none" />
 
-      {/* ── CONTENT — fully centered ── */}
+      {/* Centered content */}
       <div className="relative z-10 max-w-3xl mx-auto text-center">
-
-        {/* Who I Am badge */}
-        <span className="inline-flex items-center gap-3 text-purple-400 text-[11px] font-semibold tracking-[0.3em] uppercase mb-5">
-          <span className="w-8 h-[2px] bg-gradient-to-r from-transparent to-purple-500 inline-block" />
+        <span className="inline-flex items-center gap-3 font-mono text-purple-300/85 text-[10.5px] font-medium tracking-[0.28em] uppercase mb-4">
+          <span className="w-7 h-px bg-purple-400/50 inline-block" />
           Who I Am
-          <span className="w-8 h-[2px] bg-gradient-to-l from-transparent to-purple-500 inline-block" />
+          <span className="w-7 h-px bg-purple-400/50 inline-block" />
         </span>
 
-        {/* Heading */}
-        <h2 className="text-[clamp(2rem,7vw,4.5rem)] font-bold text-white mb-5 md:mb-7 leading-[1.02] tracking-tight drop-shadow-lg">
-          About{" "}
-          <span className="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-purple-300 bg-clip-text text-transparent">
+        <h2 className="font-display text-[clamp(2.1rem,6.5vw,4.25rem)] font-bold text-white mb-5 md:mb-6 leading-[1.0] tracking-tight">
+          About{' '}
+          <span className="bg-gradient-to-r from-purple-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
             Me
           </span>
         </h2>
 
-        {/* Divider */}
-        <div className="flex items-center justify-center gap-3 mb-6">
-          <span className="h-[1px] w-12 bg-gradient-to-r from-transparent to-purple-500/60" />
-          <span className="w-1.5 h-1.5 rounded-full bg-purple-500/60" />
-          <span className="h-[1px] w-12 bg-gradient-to-l from-transparent to-purple-500/60" />
-        </div>
-
-        {/* Paragraph */}
-        <p className="text-gray-200 text-base md:text-[17px] leading-relaxed drop-shadow-md max-w-xl mx-auto mb-10 md:mb-14">
-          With <span className="text-white font-semibold">6+ years</span> of experience in video production, motion graphics, and digital design, I create compelling visual content that tells powerful stories. Currently producing broadcast-grade video editing and dynamic motion visuals at <span className="text-white font-semibold">Degree 360, Delhi</span> for the{" "}
-          <span className="text-cyan-300 font-medium">West Central Railway (WCR)</span> project, I combine traditional editing craft with AI-assisted video tools and motion design to build fast, broadcast-quality production pipelines.
+        <p className="text-white/80 text-[15.5px] md:text-[17px] leading-[1.72] max-w-2xl mx-auto mb-12 md:mb-14">
+          With <span className="text-white font-semibold">6+ years</span> of experience in video production, motion graphics, and digital design, I create compelling visual content that tells clear, memorable stories. Currently producing broadcast-grade video editing and dynamic motion visuals at <span className="text-white font-semibold">Degree 360, Delhi</span> for the{' '}
+          <span className="text-cyan-300 font-medium">West Central Railway (WCR)</span> project, I combine hands-on editing craft with AI-assisted video workflows and motion design to deliver broadcast-quality results.
         </p>
 
-        {/* Experience label */}
-        <span className="inline-flex items-center gap-3 text-purple-400 text-[11px] font-semibold tracking-[0.3em] uppercase mb-5">
-          <span className="w-8 h-[2px] bg-gradient-to-r from-transparent to-purple-500 inline-block" />
+        {/* Experience Timeline */}
+        <span className="inline-flex items-center gap-3 font-mono text-purple-300/80 text-[10.5px] font-medium tracking-[0.28em] uppercase mb-5">
+          <span className="w-7 h-px bg-purple-400/45 inline-block" />
           Experience
-          <span className="w-8 h-[2px] bg-gradient-to-l from-transparent to-purple-500 inline-block" />
+          <span className="w-7 h-px bg-purple-400/45 inline-block" />
         </span>
 
-        {/* Experience cards */}
-        <div className="flex flex-col gap-3 text-left mt-1">
+        <div className="flex flex-col gap-3 text-left">
           {experiences.map((card, i) => (
             <div
-              key={i}
-              className={`relative group flex items-center gap-3 pr-3 sm:pr-5 py-3 sm:py-3.5 rounded-xl border bg-black/50 backdrop-blur-md hover:bg-black/65 transition-all duration-300 ${
-                i === 0 ? "border-purple-500/40" : "border-white/10 hover:border-purple-500/40"
+              key={card.company}
+              className={`group flex flex-col sm:flex-row sm:items-center gap-3.5 px-4 sm:px-5 py-4 rounded-2xl border bg-[#090a11]/75 backdrop-blur-md transition-colors duration-200 ${
+                i === 0
+                  ? 'border-purple-400/35 hover:border-purple-400/55'
+                  : 'border-white/[0.09] hover:border-white/[0.2]'
               }`}
             >
-              <div className="flex-shrink-0 ml-3">
-                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500/25 to-blue-500/15 border border-purple-500/40 flex items-center justify-center text-base group-hover:scale-110 group-hover:border-purple-400/70 group-hover:shadow-[0_0_20px_rgba(168,85,247,0.4)] transition-all duration-300">
+              <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/12 border border-purple-400/25 flex items-center justify-center flex-shrink-0">
                   {card.icon}
                 </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-white font-semibold text-[14.5px] sm:text-[15.5px] leading-snug">
+                    {card.title}
+                  </h3>
+                  <p className="text-[13.5px] mt-0.5 text-purple-200/90 font-medium">
+                    {card.company}
+                  </p>
+                  {card.project && (
+                    <p className="text-[12px] text-cyan-300/90 font-medium mt-0.5">
+                      Project: {card.project}
+                    </p>
+                  )}
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-white font-semibold text-[13.5px] sm:text-[15px] leading-snug sm:leading-tight">{card.title}</h3>
-                <p className="text-[13px] mt-0.5 truncate bg-gradient-to-r from-purple-300 to-fuchsia-300 bg-clip-text text-transparent font-medium">{card.company}</p>
-                {(card as any).project && (
-                  <p className="text-[11.5px] text-cyan-300/85 font-medium truncate mt-0.5">Project: {(card as any).project}</p>
-                )}
-              </div>
-              <span className="hidden sm:block flex-shrink-0 text-[10px] text-gray-400 font-medium tracking-wider uppercase whitespace-nowrap">{card.duration}</span>
+              <span className="font-mono text-[10.5px] text-white/55 tracking-wider uppercase sm:text-right flex-shrink-0 pl-[54px] sm:pl-0">
+                {card.duration}
+              </span>
             </div>
           ))}
         </div>
-
       </div>
     </section>
   );
 };
 
+// ─── SOFTWARE & TOOLS ───
 const ToolIcon = ({ label, glow, children }: { label: string; glow: string; children: React.ReactNode }) => (
   <motion.div
-    initial={{ opacity: 0, y: 24 }}
+    initial={{ opacity: 0, y: 18 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
-    className="flex flex-col items-center gap-3 cursor-default"
+    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+    className="flex flex-col items-center gap-3 cursor-default group"
   >
-    <motion.div
-      whileHover={{ scale: 1.07, y: -6 }}
-      transition={{ type: "spring", stiffness: 280, damping: 20 }}
-      className="w-[56px] h-[56px] sm:w-[90px] sm:h-[90px] rounded-[14px] sm:rounded-[22px] overflow-hidden relative flex-shrink-0"
-      style={{ boxShadow: `0 4px 20px rgba(0,0,0,0.5)` }}
-      onHoverStart={e => (e.target as HTMLElement).style.boxShadow = `0 8px 28px ${glow}`}
-      onHoverEnd={e => (e.target as HTMLElement).style.boxShadow = `0 4px 20px rgba(0,0,0,0.5)`}
+    <div
+      className="w-[60px] h-[60px] sm:w-[86px] sm:h-[86px] rounded-[16px] sm:rounded-[22px] overflow-hidden relative flex-shrink-0 border border-white/[0.08] transition-transform duration-300 ease-out group-hover:-translate-y-1.5"
+      style={{ boxShadow: `0 10px 26px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04)` }}
+      onMouseEnter={(e) => {
+        if (window.matchMedia('(hover: hover)').matches) {
+          e.currentTarget.style.boxShadow = `0 14px 34px ${glow}`;
+        }
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.boxShadow = `0 10px 26px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04)`;
+      }}
     >
       {children}
-    </motion.div>
-    <span className="text-[10px] sm:text-[12px] text-white/40 font-medium hover:text-white/70 transition-colors duration-300 whitespace-nowrap">
+    </div>
+    <span className="text-[11px] sm:text-[12.5px] text-white/60 font-medium group-hover:text-white transition-colors duration-200 whitespace-nowrap">
       {label}
     </span>
   </motion.div>
 );
 
-const ToolsMarquee = () => {
-  return (
-    <section className="py-16 md:py-24 bg-black relative border-t border-white/[0.05]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-10 md:mb-16">
-          <motion.p initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            className="text-[10px] tracking-[0.35em] uppercase text-purple-400/70 font-medium mb-3">
-            My Toolkit
-          </motion.p>
-          <motion.h2 initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            transition={{ delay: 0.08 }} className="text-2xl md:text-3xl font-bold text-white">
-            Software &amp; Tools
-          </motion.h2>
-          <motion.p initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            transition={{ delay: 0.14 }} className="text-white/35 text-sm mt-2">
-            Industry-standard tools I use to bring ideas to life.
-          </motion.p>
-        </div>
-
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-6 sm:gap-10 md:gap-14 px-1 sm:px-0">
-
-          {/* Premiere Pro */}
-          <ToolIcon label="Premiere Pro" glow="rgba(153,120,255,0.35)">
-            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-              <rect width="88" height="88" fill="#1b1464"/>
-              <rect width="88" height="88" fill="url(#prGrad)"/>
-              <defs><linearGradient id="prGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#2a1f8c"/><stop offset="100%" stopColor="#0d0d3b"/>
-              </linearGradient></defs>
-              <text x="44" y="58" textAnchor="middle" fill="#9999ff" fontSize="32" fontWeight="900" fontFamily="'Adobe Clean', Arial, sans-serif" letterSpacing="-1">Pr</text>
-            </svg>
-          </ToolIcon>
-
-          {/* After Effects */}
-          <ToolIcon label="After Effects" glow="rgba(120,100,255,0.35)">
-            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-              <rect width="88" height="88" fill="url(#aeGrad)"/>
-              <defs><linearGradient id="aeGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#1c1464"/><stop offset="100%" stopColor="#09093a"/>
-              </linearGradient></defs>
-              <text x="44" y="58" textAnchor="middle" fill="#8f8fff" fontSize="32" fontWeight="900" fontFamily="'Adobe Clean', Arial, sans-serif" letterSpacing="-1">Ae</text>
-            </svg>
-          </ToolIcon>
-
-          {/* Photoshop */}
-          <ToolIcon label="Photoshop" glow="rgba(49,168,255,0.3)">
-            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-              <rect width="88" height="88" fill="url(#psGrad)"/>
-              <defs><linearGradient id="psGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#001e36"/><stop offset="100%" stopColor="#00111f"/>
-              </linearGradient></defs>
-              <text x="44" y="58" textAnchor="middle" fill="#31a8ff" fontSize="32" fontWeight="900" fontFamily="'Adobe Clean', Arial, sans-serif" letterSpacing="-1">Ps</text>
-            </svg>
-          </ToolIcon>
-
-          {/* Illustrator */}
-          <ToolIcon label="Illustrator" glow="rgba(255,154,0,0.3)">
-            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-              <rect width="88" height="88" fill="url(#aiGrad)"/>
-              <defs><linearGradient id="aiGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#2d1000"/><stop offset="100%" stopColor="#1a0800"/>
-              </linearGradient></defs>
-              <text x="44" y="58" textAnchor="middle" fill="#ff9a00" fontSize="32" fontWeight="900" fontFamily="'Adobe Clean', Arial, sans-serif" letterSpacing="-1">Ai</text>
-            </svg>
-          </ToolIcon>
-
-          {/* OBS Studio — correct logo: camera/record circle design */}
-          <ToolIcon label="OBS Studio" glow="rgba(100,100,180,0.3)">
-            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-              <rect width="88" height="88" fill="#12121e"/>
-              {/* Outer ring */}
-              <circle cx="44" cy="44" r="28" stroke="white" strokeWidth="3.5" fill="none" opacity="0.9"/>
-              {/* Middle ring */}
-              <circle cx="44" cy="44" r="18" stroke="white" strokeWidth="2.5" fill="none" opacity="0.6"/>
-              {/* Inner filled dot */}
-              <circle cx="44" cy="44" r="9" fill="white" opacity="0.95"/>
-              {/* Top-right small dot */}
-              <circle cx="63" cy="25" r="4" fill="#cc4444"/>
-            </svg>
-          </ToolIcon>
-
-          {/* VS Code — code editor & workflow scripting */}
-          <ToolIcon label="VS Code" glow="rgba(0,122,204,0.35)">
-            <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-              <rect width="88" height="88" fill="#111827"/>
-              <defs>
-                <linearGradient id="vscGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#2489ca"/>
-                  <stop offset="100%" stopColor="#007acc"/>
-                </linearGradient>
-              </defs>
-              <g transform="translate(19.8, 19.8) scale(2.035)">
-                <path
-                  d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"
-                  fill="url(#vscGrad)"
-                />
-              </g>
-            </svg>
-          </ToolIcon>
-
-        </div>
+const ToolsMarquee = () => (
+  <section className="py-16 md:py-24 bg-[#050508] relative border-t border-white/[0.06]">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6">
+      <div className="text-center mb-10 md:mb-14">
+        <p className="font-mono text-[10.5px] tracking-[0.32em] uppercase text-purple-300/80 font-medium mb-3">
+          My Toolkit
+        </p>
+        <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white">
+          Software &amp; Tools
+        </h2>
+        <p className="text-white/55 text-sm sm:text-[15px] mt-2">
+          Industry-standard post-production and design software used daily.
+        </p>
       </div>
-    </section>
-  );
-};
 
+      <div className="flex flex-wrap justify-center gap-x-6 gap-y-7 sm:gap-10 md:gap-14 px-1 sm:px-0">
+        <ToolIcon label="Premiere Pro" glow="rgba(153,120,255,0.32)">
+          <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+            <rect width="88" height="88" fill="url(#prGrad)" />
+            <defs>
+              <linearGradient id="prGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#2a1f8c" /><stop offset="100%" stopColor="#0d0d3b" />
+              </linearGradient>
+            </defs>
+            <text x="44" y="58" textAnchor="middle" fill="#9999ff" fontSize="32" fontWeight="900" fontFamily="'Adobe Clean', Arial, sans-serif" letterSpacing="-1">Pr</text>
+          </svg>
+        </ToolIcon>
 
+        <ToolIcon label="After Effects" glow="rgba(120,100,255,0.32)">
+          <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+            <rect width="88" height="88" fill="url(#aeGrad)" />
+            <defs>
+              <linearGradient id="aeGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#1c1464" /><stop offset="100%" stopColor="#09093a" />
+              </linearGradient>
+            </defs>
+            <text x="44" y="58" textAnchor="middle" fill="#8f8fff" fontSize="32" fontWeight="900" fontFamily="'Adobe Clean', Arial, sans-serif" letterSpacing="-1">Ae</text>
+          </svg>
+        </ToolIcon>
+
+        <ToolIcon label="Photoshop" glow="rgba(49,168,255,0.3)">
+          <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+            <rect width="88" height="88" fill="url(#psGrad)" />
+            <defs>
+              <linearGradient id="psGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#001e36" /><stop offset="100%" stopColor="#00111f" />
+              </linearGradient>
+            </defs>
+            <text x="44" y="58" textAnchor="middle" fill="#31a8ff" fontSize="32" fontWeight="900" fontFamily="'Adobe Clean', Arial, sans-serif" letterSpacing="-1">Ps</text>
+          </svg>
+        </ToolIcon>
+
+        <ToolIcon label="Illustrator" glow="rgba(255,154,0,0.3)">
+          <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+            <rect width="88" height="88" fill="url(#aiGrad)" />
+            <defs>
+              <linearGradient id="aiGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#2d1000" /><stop offset="100%" stopColor="#1a0800" />
+              </linearGradient>
+            </defs>
+            <text x="44" y="58" textAnchor="middle" fill="#ff9a00" fontSize="32" fontWeight="900" fontFamily="'Adobe Clean', Arial, sans-serif" letterSpacing="-1">Ai</text>
+          </svg>
+        </ToolIcon>
+
+        <ToolIcon label="OBS Studio" glow="rgba(120,120,190,0.28)">
+          <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+            <rect width="88" height="88" fill="#12121e" />
+            <circle cx="44" cy="44" r="28" stroke="white" strokeWidth="3.5" fill="none" opacity="0.9" />
+            <circle cx="44" cy="44" r="18" stroke="white" strokeWidth="2.5" fill="none" opacity="0.6" />
+            <circle cx="44" cy="44" r="9" fill="white" opacity="0.95" />
+            <circle cx="63" cy="25" r="4" fill="#cc4444" />
+          </svg>
+        </ToolIcon>
+
+        <ToolIcon label="VS Code" glow="rgba(0,122,204,0.32)">
+          <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+            <rect width="88" height="88" fill="#111827" />
+            <defs>
+              <linearGradient id="vscGrad" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#2489ca" /><stop offset="100%" stopColor="#007acc" />
+              </linearGradient>
+            </defs>
+            <g transform="translate(19.8, 19.8) scale(2.035)">
+              <path
+                d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"
+                fill="url(#vscGrad)"
+              />
+            </g>
+          </svg>
+        </ToolIcon>
+      </div>
+    </div>
+  </section>
+);
+
+// ─── AI-POWERED CREATIVE STUDIO ("CREATIVE INTELLIGENCE. HUMAN DIRECTION.") ───
+// Preserves strictly the 5 Pure AI Pillars with bespoke mode-morphing 3D studio artifacts
 type StudioMode = 'visuals' | 'audio' | 'avatar' | 'automations' | 'agentic';
 
 interface ModeData {
   id: StudioMode;
+  index: string;
   label: string;
-  badge: string;
-  icon: string;
+  shortLabel: string;
+  category: string;
+  stageTag: string;
   tagline: string;
   accentHex: number;
+  accentCss: string;
+  accentSoft: string;
+  accentBorder: string;
+  pipeline: [string, string, string];
   tools: string[];
-  capabilities: string[];
+  capabilities: { title: string; detail: string }[];
 }
 
 const studioModes: ModeData[] = [
   {
     id: 'visuals',
+    index: '01',
     label: 'AI Image & Video',
-    badge: 'Generative Visuals',
-    icon: '🎬',
-    tagline: 'Directing multi-shot cinematic video, dynamic camera physics, and photoreal image generation.',
-    accentHex: 0x06b6d4, // Cyan
+    shortLabel: 'Image & Video',
+    category: 'Generative Visuals',
+    stageTag: 'ANAMORPHIC LENS & FRAME RIG',
+    tagline: 'Human-directed multi-shot cinema, deliberate camera optics, and photoreal campaign stills built for commercial finishing.',
+    accentHex: 0x22d3ee,
+    accentCss: '#22d3ee',
+    accentSoft: 'rgba(34, 211, 238, 0.14)',
+    accentBorder: 'rgba(34, 211, 238, 0.38)',
+    pipeline: ['Shot Direction', 'Multi-Model Synthesis', 'Editorial Grade'],
     tools: ['Seedance', 'Kling', 'Google Omni Flash', 'Runway', 'Midjourney'],
     capabilities: [
-      'Multi-shot cinematic scene pacing and visual continuity',
-      'Photorealistic image synthesis & concept keyframe direction',
-      'Camera optics, focal lengths, lighting ratios & physics',
-      'Character consistency and image-to-video scene expansion',
+      { title: 'Multi-Shot Continuity', detail: 'Coherent pacing, framing rhythm, and scene-to-scene visual locks.' },
+      { title: 'Keyframes & Concept Plates', detail: 'Photoreal hero imagery, lighting ratios, and art-directed style frames.' },
+      { title: 'Camera Optics & Physics', detail: 'Controlled focal lengths, lens falloff, and grounded physical motion.' },
+      { title: 'Character & Brand Locks', detail: 'Consistent subjects and product geometry across image-to-video scenes.' },
     ],
   },
   {
     id: 'audio',
+    index: '02',
     label: 'AI Music & Voice',
-    badge: 'Neural Audio & Music',
-    icon: '🎙️',
-    tagline: 'Crafting expressive neural voiceovers, generative background scores, and synchronized diegetic sound.',
-    accentHex: 0xf59e0b, // Amber/Gold
+    shortLabel: 'Music & Voice',
+    category: 'Neural Audio & Scoring',
+    stageTag: 'ACOUSTIC HARMONIC RING',
+    tagline: 'Expressive voice direction, custom mood-matched scores, and clean diegetic sound mixes tuned to broadcast loudness.',
+    accentHex: 0xf59e0b,
+    accentCss: '#f59e0b',
+    accentSoft: 'rgba(245, 158, 11, 0.14)',
+    accentBorder: 'rgba(245, 158, 11, 0.38)',
+    pipeline: ['Script & Cadence', 'Neural Voice & Score', 'Broadcast Mix'],
     tools: ['ElevenLabs', 'Suno', 'Adobe Audition', 'Premiere Pro Sound'],
     capabilities: [
-      'Expressive emotional voice cloning with breath & cadence control',
-      'Generative cinematic background scores tailored to scene tempo',
-      'Diegetic sound effects, foley & atmospheric audio layering',
-      'Broadcast loudness mastering (-14 LUFS standard for web & TV)',
+      { title: 'Expressive Voice Direction', detail: 'Natural breath, pause pacing, and regional pronunciation control.' },
+      { title: 'Bespoke Background Scores', detail: 'Scene-tempo music beds shaped around edit beats and transitions.' },
+      { title: 'Diegetic SFX & Foley', detail: 'Atmospheric room tone and synchronized sound accents that anchor cuts.' },
+      { title: 'Broadcast Mastering', detail: 'Clean dialogue clarity and balanced -14 LUFS loudness for web and TV.' },
     ],
   },
   {
     id: 'avatar',
+    index: '03',
     label: 'AI Avatar & Presenter',
-    badge: 'Digital Humans',
-    icon: '👤',
-    tagline: 'Generating lifelike digital presenters, photoreal lip-sync, and localized multilingual video.',
-    accentHex: 0xec4899, // Neon Pink/Rose
+    shortLabel: 'Avatar & Presenter',
+    category: 'Digital Humans',
+    stageTag: 'STUDIO RIM-LIGHT RIG',
+    tagline: 'Natural digital presenters with realistic eye movement, tight lip-sync, and scalable multilingual delivery.',
+    accentHex: 0xf472b6,
+    accentCss: '#f472b6',
+    accentSoft: 'rgba(244, 114, 182, 0.14)',
+    accentBorder: 'rgba(244, 114, 182, 0.38)',
+    pipeline: ['Presenter Casting', 'Performance Lip-Sync', 'Composite Polish'],
     tools: ['Hedra', 'LivePortrait', 'OmniHuman', 'ElevenLabs'],
     capabilities: [
-      'Photoreal facial micro-expressions and natural eye blinks',
-      'Sub-frame accurate lip-sync matching multi-language voice tracks',
-      'Scalable explainer & educational video production without studio shoot',
-      'Consistent digital presenter preservation across multi-episode series',
+      { title: 'Natural Facial Cadence', detail: 'Authentic blinks, micro-expressions, and unforced eye contact.' },
+      { title: 'Tight Multilingual Lip-Sync', detail: 'Frame-aligned mouth performance across Hindi and English tracks.' },
+      { title: 'Scalable Explainer Delivery', detail: 'Fast studio-clean presenter videos without reshooting every update.' },
+      { title: 'Series Visual Consistency', detail: 'Same presenter identity, framing, and lighting across full episodes.' },
     ],
   },
   {
     id: 'automations',
+    index: '04',
     label: 'AI Editing Automations',
-    badge: 'Pipeline Automation',
-    icon: '⚡',
-    tagline: 'Accelerating post-production with automated cutting, smart transcriptions, and batch processing.',
-    accentHex: 0x10b981, // Emerald Green
+    shortLabel: 'Editing Automations',
+    category: 'Smart Post-Production',
+    stageTag: 'MULTI-TRACK NLE TIMELINE',
+    tagline: 'Removing repetitive assembly bottlenecks — automated rough cuts, accurate transcription, and multi-aspect versioning.',
+    accentHex: 0x34d399,
+    accentCss: '#34d399',
+    accentSoft: 'rgba(52, 211, 153, 0.14)',
+    accentBorder: 'rgba(52, 211, 153, 0.38)',
+    pipeline: ['Ingest & Sync', 'Automated Assembly', 'Human Final Cut'],
     tools: ['Automated Pipelines', 'Whisper AI', 'Smart Scene Detection', 'Auto-Captions'],
     capabilities: [
-      'Automated silence & filler word removal with instant rough cuts',
-      'Accurate speech-to-text transcriptions and styled vertical subtitles',
-      'Batch media renaming, metadata tagging, and ingest organization',
-      'Automated multi-aspect reframing (16:9 widescreen to 9:16 vertical)',
+      { title: 'Rough-Cut Acceleration', detail: 'Automated silence trimming and filler removal to reach story cuts faster.' },
+      { title: 'Precision Subtitles', detail: 'Word-accurate speech transcription and clean vertical reel captions.' },
+      { title: 'Structured Media Ingest', detail: 'Batch footage sorting, clean asset naming, and scene boundary detection.' },
+      { title: 'Multi-Format Delivery', detail: 'Smart reframing from 16:9 widescreen masters into 9:16 vertical cuts.' },
     ],
   },
   {
     id: 'agentic',
+    index: '05',
     label: 'AI Agentic Workflows',
-    badge: 'Autonomous Tools & IDE',
-    icon: '🤖',
-    tagline: 'Leveraging modern IDEs, autonomous AI agents, and custom scripts for high-speed creative workflows.',
-    accentHex: 0x8b5cf6, // Electric Violet
+    shortLabel: 'Agentic Workflows',
+    category: 'Creative Systems & QC',
+    stageTag: 'ORCHESTRATED NODE PIPELINE',
+    tagline: 'Connecting creative judgment with modern agent-assisted tools to research, structure, and verify repeatable studio workflows.',
+    accentHex: 0xc084fc,
+    accentCss: '#c084fc',
+    accentSoft: 'rgba(192, 132, 252, 0.14)',
+    accentBorder: 'rgba(192, 132, 252, 0.42)',
+    pipeline: ['Creative Spec', 'Agent-Assisted Flow', 'Quality Control'],
     tools: ['VS Code', 'Cursor IDE', 'Autonomous Agents', 'Workflow Scripts'],
     capabilities: [
-      'Autonomous agent-driven prompt engineering and asset pipeline integration',
-      'Custom video helper scripts executed in VS Code and Cursor IDE',
-      'Rapid iterative debugging and automated asset packaging',
-      'Seamless bridge between generative AI tools and video post-production',
+      { title: 'Structured Creative Systems', detail: 'Reusable prompt architecture and visual consistency rules per brand.' },
+      { title: 'Custom Production Helpers', detail: 'Lightweight workflow utilities run directly inside VS Code and Cursor IDE.' },
+      { title: 'Automated Quality Control', detail: 'Pre-delivery verification across audio levels, framing, and exports.' },
+      { title: 'AI-to-Edit Bridge', detail: 'Smooth handoff between generative visual outputs and Premiere & After Effects.' },
     ],
   },
 ];
+
+const modeIcons: Record<StudioMode, React.ReactNode> = {
+  visuals: <Clapperboard size={15} />,
+  audio: <AudioLines size={15} />,
+  avatar: <ScanFace size={15} />,
+  automations: <SlidersHorizontal size={15} />,
+  agentic: <Workflow size={15} />,
+};
 
 const studioMarquee = [
   'Seedance', 'Kling', 'Google Omni Flash', 'Runway', 'ElevenLabs', 'Midjourney',
@@ -1661,407 +1553,773 @@ const studioMarquee = [
   'VS Code', 'Cursor IDE', 'Workflow Automation', 'Hedra', 'Suno', 'Whisper AI', 'LivePortrait', 'Autonomous Agents',
 ];
 
-const badgeStyles: Record<StudioMode, { bg: string; text: string; border: string; dot: string; glow: string }> = {
-  visuals: {
-    bg: 'bg-cyan-500/15',
-    text: 'text-cyan-300',
-    border: 'border-cyan-500/30',
-    dot: 'bg-cyan-400',
-    glow: 'shadow-[0_0_24px_rgba(6,182,212,0.35)] border-cyan-500/40',
-  },
-  audio: {
-    bg: 'bg-amber-500/15',
-    text: 'text-amber-300',
-    border: 'border-amber-500/30',
-    dot: 'bg-amber-400',
-    glow: 'shadow-[0_0_24px_rgba(245,158,11,0.35)] border-amber-500/40',
-  },
-  avatar: {
-    bg: 'bg-pink-500/15',
-    text: 'text-pink-300',
-    border: 'border-pink-500/30',
-    dot: 'bg-pink-400',
-    glow: 'shadow-[0_0_24px_rgba(236,72,153,0.35)] border-pink-500/40',
-  },
-  automations: {
-    bg: 'bg-emerald-500/15',
-    text: 'text-emerald-300',
-    border: 'border-emerald-500/30',
-    dot: 'bg-emerald-400',
-    glow: 'shadow-[0_0_24px_rgba(16,185,129,0.35)] border-emerald-500/40',
-  },
-  agentic: {
-    bg: 'bg-purple-500/15',
-    text: 'text-purple-300',
-    border: 'border-purple-500/30',
-    dot: 'bg-purple-400',
-    glow: 'shadow-[0_0_24px_rgba(139,92,246,0.35)] border-purple-500/40',
-  },
-};
-
-const AiToolsSection = () => {
-  const [activeMode, setActiveMode] = useState<StudioMode>('visuals');
+// Bespoke Mode-Morphing 3D Cinema Artifact Stage (Zero-allocation loop, ACESFilmic, offscreen pause)
+const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const currentAccentRef = useRef<number>(0x06b6d4);
+  const activeModeRef = useRef<StudioMode>(activeMode);
+  const [webglReady, setWebglReady] = useState(true);
 
-  // Sync mode accent color
   useEffect(() => {
-    const current = studioModes.find((m) => m.id === activeMode);
-    if (current) {
-      currentAccentRef.current = current.accentHex;
-    }
+    activeModeRef.current = activeMode;
   }, [activeMode]);
 
-  // Three.js interactive 3D WebGL Canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    let width = container.clientWidth;
-    let height = container.clientHeight;
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.z = 4.8;
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // 1. Center Crystal / Prism Geometry
-    const prismGeo = new THREE.IcosahedronGeometry(1.25, 1);
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.38,
-    });
-    const prismMesh = new THREE.Mesh(prismGeo, wireMat);
-    scene.add(prismMesh);
-
-    // 2. Inner Glowing Core
-    const coreGeo = new THREE.OctahedronGeometry(0.55, 0);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.85,
-    });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    scene.add(coreMesh);
-
-    // 3. Orbiting Particle Nebula
-    const particleCount = 700;
-    const particleGeo = new THREE.BufferGeometry();
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-
-    const baseColor = new THREE.Color(0x06b6d4);
-    const purpleColor = new THREE.Color(0xa855f7);
-
-    for (let i = 0; i < particleCount; i++) {
-      const u = Math.random();
-      const v = Math.random();
-      const theta = u * 2.0 * Math.PI;
-      const phi = Math.acos(2.0 * v - 1.0);
-      const r = 1.6 + Math.random() * 1.25;
-
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi);
-
-      const mixed = baseColor.clone().lerp(purpleColor, Math.random());
-      colors[i * 3] = mixed.r;
-      colors[i * 3 + 1] = mixed.g;
-      colors[i * 3 + 2] = mixed.b;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setWebglReady(false);
+      return;
     }
 
-    particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
 
-    const particleMat = new THREE.PointsMaterial({
-      size: 0.035,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.75,
-      blending: THREE.AdditiveBlending,
-    });
-    const particlePoints = new THREE.Points(particleGeo, particleMat);
-    scene.add(particlePoints);
+    let width = container.clientWidth || 360;
+    let height = container.clientHeight || 360;
+    const isTouch = window.matchMedia('(hover: none)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2));
+    renderer.setSize(width, height, false);
 
-    // 4. Outer Gimbal Rings (Camera & Film Reel feel)
-    const ringGeo1 = new THREE.RingGeometry(2.1, 2.13, 64);
-    const ringMat1 = new THREE.MeshBasicMaterial({
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
+    camera.position.set(0, 0.25, 5.4);
+
+    // 3-point cinema studio lighting
+    const ambient = new THREE.AmbientLight(0xd8dcff, 0.55);
+    scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+    keyLight.position.set(3.5, 4.2, 4.5);
+    scene.add(keyLight);
+
+    const accentLight = new THREE.PointLight(0x22d3ee, 6.5, 14);
+    accentLight.position.set(-2.8, 1.4, 2.8);
+    scene.add(accentLight);
+
+    const rimLight = new THREE.PointLight(0xa855f7, 4.5, 14);
+    rimLight.position.set(2.6, -2.0, -2.2);
+    scene.add(rimLight);
+
+    // Subtle studio floor turntable ring
+    const floorRingGeo = new THREE.RingGeometry(1.75, 1.77, 72);
+    const floorRingMat = new THREE.MeshBasicMaterial({
       color: 0xffffff,
-      side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.12,
-    });
-    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
-    ring1.rotation.x = Math.PI / 3;
-    scene.add(ring1);
-
-    const ringGeo2 = new THREE.RingGeometry(2.35, 2.37, 64);
-    const ringMat2 = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4,
+      opacity: 0.08,
       side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.22,
     });
-    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
-    ring2.rotation.y = Math.PI / 4;
-    scene.add(ring2);
+    const floorRing = new THREE.Mesh(floorRingGeo, floorRingMat);
+    floorRing.rotation.x = Math.PI / 2;
+    floorRing.position.y = -1.45;
+    scene.add(floorRing);
 
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetX = 0;
-    let targetY = 0;
+    const masterRig = new THREE.Group();
+    scene.add(masterRig);
 
-    const onMouseMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      targetX = x * 0.45;
-      targetY = y * 0.35;
+    // Shared sculptural obsidian metal material
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x161824,
+      metalness: 0.85,
+      roughness: 0.24,
+    });
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.92,
+      roughness: 0.16,
+    });
+
+    // ── ARTIFACT 1: VISUALS — Anamorphic Cinema Lens + Storyboard Frames ──
+    const visualsGroup = new THREE.Group();
+    const barrelOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.15, 0.72, 48, 1, true), darkMetalMat);
+    barrelOuter.rotation.x = Math.PI / 2;
+    visualsGroup.add(barrelOuter);
+
+    const focusRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.055, 16, 64), chromeMat);
+    focusRing.position.z = 0.24;
+    visualsGroup.add(focusRing);
+
+    const accentLensRingMat = new THREE.MeshStandardMaterial({
+      color: 0x22d3ee,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.8,
+      metalness: 0.6,
+      roughness: 0.2,
+    });
+    const lensAccentRing = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.028, 14, 64), accentLensRingMat);
+    lensAccentRing.position.z = 0.36;
+    visualsGroup.add(lensAccentRing);
+
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x183448,
+      emissive: 0x0c4a6e,
+      emissiveIntensity: 0.45,
+      metalness: 0.15,
+      roughness: 0.06,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+    });
+    const lensGlass = new THREE.Mesh(new THREE.SphereGeometry(0.9, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.45), glassMat);
+    lensGlass.rotation.x = Math.PI / 2;
+    lensGlass.position.z = -0.18;
+    visualsGroup.add(lensGlass);
+
+    // Iris aperture blades
+    const irisGroup = new THREE.Group();
+    irisGroup.position.z = 0.16;
+    const bladeGeo = new THREE.BoxGeometry(0.44, 0.11, 0.025);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const blade = new THREE.Mesh(bladeGeo, darkMetalMat);
+      blade.position.set(Math.cos(a) * 0.56, Math.sin(a) * 0.56, 0);
+      blade.rotation.z = a + 0.62;
+      irisGroup.add(blade);
+    }
+    visualsGroup.add(irisGroup);
+
+    // Orbiting 16:9 and 9:16 storyboard frames
+    const makeFrameOutline = (w: number, h: number, hex: number) => {
+      const g = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, 0.03));
+      return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.72 }));
+    };
+    const wideFrame = makeFrameOutline(1.25, 0.7, 0x22d3ee);
+    wideFrame.position.set(-1.35, 0.62, -0.35);
+    wideFrame.rotation.set(0.1, 0.38, -0.06);
+    visualsGroup.add(wideFrame);
+
+    const vertFrame = makeFrameOutline(0.56, 1.0, 0xc084fc);
+    vertFrame.position.set(1.38, -0.32, 0.15);
+    vertFrame.rotation.set(-0.08, -0.34, 0.08);
+    visualsGroup.add(vertFrame);
+    masterRig.add(visualsGroup);
+
+    // ── ARTIFACT 2: AUDIO — 24-Bar Radial Harmonic Wave Sculpture ──
+    const audioGroup = new THREE.Group();
+    const audioCoreMat = new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0xb45309,
+      emissiveIntensity: 0.55,
+      metalness: 0.75,
+      roughness: 0.2,
+    });
+    const audioCore = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.78, 12, 24), audioCoreMat);
+    audioGroup.add(audioCore);
+
+    const audioRing = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.025, 14, 64), chromeMat);
+    audioRing.rotation.x = Math.PI / 2.2;
+    audioGroup.add(audioRing);
+
+    const eqBars: THREE.Mesh[] = [];
+    const barGeo = new THREE.BoxGeometry(0.08, 1.0, 0.08);
+    const barMat = new THREE.MeshStandardMaterial({
+      color: 0xfbbf24,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.4,
+      metalness: 0.65,
+      roughness: 0.25,
+    });
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const bar = new THREE.Mesh(barGeo, barMat);
+      bar.position.set(Math.cos(a) * 1.28, 0, Math.sin(a) * 1.28);
+      bar.rotation.y = -a;
+      audioGroup.add(bar);
+      eqBars.push(bar);
+    }
+    audioGroup.scale.setScalar(0.001);
+    audioGroup.visible = false;
+    masterRig.add(audioGroup);
+
+    // ── ARTIFACT 3: AVATAR — Studio Ring-Light & Optical Tracking Gimbal ──
+    const avatarGroup = new THREE.Group();
+    const haloMat = new THREE.MeshStandardMaterial({
+      color: 0xf472b6,
+      emissive: 0xdb2777,
+      emissiveIntensity: 0.75,
+      metalness: 0.5,
+      roughness: 0.2,
+    });
+    const studioHalo = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.055, 18, 72), haloMat);
+    avatarGroup.add(studioHalo);
+
+    const gimbalRing = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.024, 14, 64), chromeMat);
+    gimbalRing.rotation.y = Math.PI / 3;
+    avatarGroup.add(gimbalRing);
+
+    const portraitPrismMat = new THREE.MeshStandardMaterial({
+      color: 0x261d34,
+      metalness: 0.8,
+      roughness: 0.18,
+      flatShading: true,
+    });
+    const portraitCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.66, 1), portraitPrismMat);
+    portraitCore.scale.set(0.84, 1.12, 0.88);
+    avatarGroup.add(portraitCore);
+
+    const scanRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.76, 0.015, 10, 48),
+      new THREE.MeshBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.78 }),
+    );
+    scanRing.rotation.x = Math.PI / 2;
+    avatarGroup.add(scanRing);
+    avatarGroup.scale.setScalar(0.001);
+    avatarGroup.visible = false;
+    masterRig.add(avatarGroup);
+
+    // ── ARTIFACT 4: AUTOMATIONS — 3D Multi-Track NLE Timeline & Precision Playhead ──
+    const autoGroup = new THREE.Group();
+    const trackClips: { mesh: THREE.Mesh; baseX: number; speed: number }[] = [];
+    const trackSpecs = [
+      { y: 0.62, z: 0.18, color: 0x34d399, widths: [0.85, 0.55, 0.95] },
+      { y: 0.0, z: 0.0, color: 0x10b981, widths: [0.65, 1.05, 0.55] },
+      { y: -0.62, z: -0.18, color: 0x6ee7b7, widths: [0.95, 0.6, 0.75] },
+    ];
+    trackSpecs.forEach((tr, rowIdx) => {
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.025, 0.04),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 }),
+      );
+      rail.position.set(0, tr.y, tr.z - 0.08);
+      autoGroup.add(rail);
+
+      let cursorX = -1.25;
+      tr.widths.forEach((w) => {
+        const clipMat = new THREE.MeshStandardMaterial({
+          color: tr.color,
+          emissive: tr.color,
+          emissiveIntensity: 0.25,
+          metalness: 0.45,
+          roughness: 0.25,
+          transparent: true,
+          opacity: 0.88,
+        });
+        const clip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.34, 0.14), clipMat);
+        const cx = cursorX + w / 2;
+        clip.position.set(cx, tr.y, tr.z);
+        autoGroup.add(clip);
+        trackClips.push({ mesh: clip, baseX: cx, speed: 0.35 + rowIdx * 0.12 });
+        cursorX += w + 0.22;
+      });
+    });
+
+    const playheadMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0x34d399,
+      emissiveIntensity: 1.2,
+      metalness: 0.5,
+      roughness: 0.15,
+    });
+    const playhead = new THREE.Mesh(new THREE.BoxGeometry(0.045, 2.2, 0.48), playheadMat);
+    autoGroup.add(playhead);
+    autoGroup.scale.setScalar(0.001);
+    autoGroup.visible = false;
+    masterRig.add(autoGroup);
+
+    // ── ARTIFACT 5: AGENTIC — Director Core + Orbital Pipeline Nodes ──
+    const agenticGroup = new THREE.Group();
+    const hubMat = new THREE.MeshStandardMaterial({
+      color: 0xc084fc,
+      emissive: 0x7e22ce,
+      emissiveIntensity: 0.65,
+      metalness: 0.72,
+      roughness: 0.18,
+      flatShading: true,
+    });
+    const hubMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.56, 0), hubMat);
+    agenticGroup.add(hubMesh);
+
+    const orbitalNodes: THREE.Mesh[] = [];
+    const nodeGeo = new THREE.IcosahedronGeometry(0.2, 0);
+    const nodeMat = new THREE.MeshStandardMaterial({
+      color: 0xe9d5ff,
+      emissive: 0x9333ea,
+      emissiveIntensity: 0.45,
+      metalness: 0.7,
+      roughness: 0.2,
+    });
+    const orbitTrack = new THREE.Mesh(
+      new THREE.TorusGeometry(1.32, 0.016, 12, 72),
+      new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.42 }),
+    );
+    orbitTrack.rotation.x = Math.PI / 2.6;
+    agenticGroup.add(orbitTrack);
+
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const nx = Math.cos(a) * 1.32;
+      const ny = Math.sin(a * 2) * 0.42;
+      const nz = Math.sin(a) * 1.32;
+      const node = new THREE.Mesh(nodeGeo, nodeMat);
+      node.position.set(nx, ny, nz);
+      agenticGroup.add(node);
+      orbitalNodes.push(node);
+
+      const conduitCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(nx * 0.5, ny * 0.65 + 0.24, nz * 0.5),
+        new THREE.Vector3(nx, ny, nz),
+      ]);
+      const conduit = new THREE.Mesh(
+        new THREE.TubeGeometry(conduitCurve, 18, 0.015, 6, false),
+        new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.48 }),
+      );
+      agenticGroup.add(conduit);
+    }
+    agenticGroup.scale.setScalar(0.001);
+    agenticGroup.visible = false;
+    masterRig.add(agenticGroup);
+
+    const modeGroups: Record<StudioMode, THREE.Group> = {
+      visuals: visualsGroup,
+      audio: audioGroup,
+      avatar: avatarGroup,
+      automations: autoGroup,
+      agentic: agenticGroup,
     };
 
-    container.addEventListener('mousemove', onMouseMove);
+    const modeColorMap: Record<StudioMode, number> = {
+      visuals: 0x22d3ee,
+      audio: 0xf59e0b,
+      avatar: 0xf472b6,
+      automations: 0x34d399,
+      agentic: 0xc084fc,
+    };
+
+    // Interactive pointer hover + drag orbit (zero allocations in rAF)
+    let isDragging = false;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    let dragRotY = 0;
+    let dragRotX = 0;
+    let hoverX = 0;
+    let hoverY = 0;
+    let curRotY = 0;
+    let curRotX = 0;
+    const _targetColor = new THREE.Color(0x22d3ee);
+
+    const onPointerDown = (e: PointerEvent) => {
+      isDragging = true;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      hoverX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.85;
+      hoverY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.55;
+      if (isDragging) {
+        dragRotY += (e.clientX - lastDragX) * 0.008;
+        dragRotX = THREE.MathUtils.clamp(dragRotX + (e.clientY - lastDragY) * 0.006, -0.65, 0.65);
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+      }
+    };
+    const onPointerUp = () => {
+      isDragging = false;
+    };
+
+    container.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp);
 
     const onResize = () => {
       if (!container) return;
-      width = container.clientWidth;
-      height = container.clientHeight;
+      width = container.clientWidth || 360;
+      height = container.clientHeight || 360;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
+      renderer.setSize(width, height, false);
     };
-    window.addEventListener('resize', onResize);
+    const ro = new ResizeObserver(onResize);
+    ro.observe(container);
 
-    let animId: number;
+    let onScreen = false;
+    let raf = 0;
+    let stopped = false;
+    let elapsed = 0;
     const clock = new THREE.Clock();
-    const targetColor = new THREE.Color();
 
-    const animate = () => {
-      animId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
-      const time = clock.getElapsedTime();
+    const renderFrame = (dt: number) => {
+      elapsed += dt;
+      const mode = activeModeRef.current;
 
-      mouseX += (targetX - mouseX) * 0.06;
-      mouseY += (targetY - mouseY) * 0.06;
+      // Frame-rate independent damping
+      curRotY = THREE.MathUtils.damp(curRotY, hoverX + dragRotY, 5.5, dt);
+      curRotX = THREE.MathUtils.damp(curRotX, hoverY + dragRotX, 5.5, dt);
+      masterRig.rotation.y = curRotY + elapsed * 0.22;
+      masterRig.rotation.x = curRotX + Math.sin(elapsed * 0.65) * 0.06;
 
-      targetColor.setHex(currentAccentRef.current);
-      wireMat.color.lerp(targetColor, 0.05);
-      ringMat2.color.lerp(targetColor, 0.05);
+      // Smooth accent light shift
+      _targetColor.setHex(modeColorMap[mode]);
+      accentLight.color.lerp(_targetColor, Math.min(1, dt * 6));
 
-      prismMesh.rotation.y += 0.35 * delta;
-      prismMesh.rotation.x = Math.sin(time * 0.4) * 0.15 + mouseY;
-      prismMesh.rotation.z = mouseX * 0.5;
+      // Cross-scale active vs inactive 3D studio sculptures
+      (Object.keys(modeGroups) as StudioMode[]).forEach((k) => {
+        const g = modeGroups[k];
+        const target = k === mode ? 1 : 0.001;
+        const nextScale = THREE.MathUtils.damp(g.scale.x, target, 8.5, dt);
+        g.scale.setScalar(nextScale);
+        g.visible = nextScale > 0.02;
+      });
 
-      coreMesh.rotation.y -= 0.6 * delta;
-      coreMesh.rotation.x += 0.3 * delta;
-
-      const pulse = 1 + Math.sin(time * 2.5) * 0.08;
-      coreMesh.scale.set(pulse, pulse, pulse);
-
-      particlePoints.rotation.y += 0.15 * delta;
-      particlePoints.rotation.x = mouseY * 0.2;
-      ring1.rotation.z += 0.1 * delta;
-      ring2.rotation.z -= 0.12 * delta;
+      // Mode-specific micro-choreography
+      if (visualsGroup.visible) {
+        irisGroup.rotation.z = Math.sin(elapsed * 0.9) * 0.24;
+        wideFrame.position.y = 0.62 + Math.sin(elapsed * 1.1) * 0.08;
+        vertFrame.position.y = -0.32 + Math.cos(elapsed * 1.0) * 0.08;
+      }
+      if (audioGroup.visible) {
+        for (let i = 0; i < eqBars.length; i++) {
+          const h = 0.38 + Math.abs(Math.sin(elapsed * 2.4 + i * 0.45)) * 0.95;
+          eqBars[i].scale.y = h;
+        }
+        audioRing.rotation.z = elapsed * 0.45;
+      }
+      if (avatarGroup.visible) {
+        gimbalRing.rotation.z = elapsed * 0.5;
+        scanRing.position.y = Math.sin(elapsed * 1.4) * 0.62;
+        portraitCore.rotation.y = -elapsed * 0.25;
+      }
+      if (autoGroup.visible) {
+        playhead.position.x = Math.sin(elapsed * 0.95) * 1.25;
+        for (let i = 0; i < trackClips.length; i++) {
+          const item = trackClips[i];
+          item.mesh.position.x = item.baseX + Math.sin(elapsed * item.speed + i) * 0.12;
+        }
+      }
+      if (agenticGroup.visible) {
+        hubMesh.rotation.y = -elapsed * 0.55;
+        hubMesh.rotation.x = Math.sin(elapsed * 0.7) * 0.25;
+        orbitTrack.rotation.z = elapsed * 0.35;
+        for (let i = 0; i < orbitalNodes.length; i++) {
+          orbitalNodes[i].rotation.y = elapsed * 0.8 + i;
+        }
+      }
 
       renderer.render(scene, camera);
     };
-    animate();
+
+    const tick = () => {
+      raf = 0;
+      const dt = Math.min(clock.getDelta(), 0.1);
+      renderFrame(dt);
+      if (!stopped && onScreen && !document.hidden && !reduced.matches) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const refresh = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (stopped) return;
+      clock.getDelta();
+      if (reduced.matches) {
+        // Snap immediately to active sculpture and render 1 still frame
+        (Object.keys(modeGroups) as StudioMode[]).forEach((k) => {
+          const g = modeGroups[k];
+          const on = k === activeModeRef.current;
+          g.scale.setScalar(on ? 1 : 0.001);
+          g.visible = on;
+        });
+        renderFrame(0.016);
+      } else if (onScreen && !document.hidden) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      refresh();
+    });
+    io.observe(container);
+    document.addEventListener('visibilitychange', refresh);
+    reduced.addEventListener('change', refresh);
+
+    // Ensure reduced-motion mode updates immediately on tab switch
+    const modePoll = reduced.matches
+      ? window.setInterval(() => {
+          refresh();
+        }, 250)
+      : 0;
 
     return () => {
-      cancelAnimationFrame(animId);
-      container.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('resize', onResize);
+      stopped = true;
+      cancelAnimationFrame(raf);
+      if (modePoll) window.clearInterval(modePoll);
+      container.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      ro.disconnect();
+      io.disconnect();
+      document.removeEventListener('visibilitychange', refresh);
+      reduced.removeEventListener('change', refresh);
       renderer.dispose();
-      prismGeo.dispose();
-      wireMat.dispose();
-      coreGeo.dispose();
-      coreMat.dispose();
-      particleGeo.dispose();
-      particleMat.dispose();
-      ringGeo1.dispose();
-      ringMat1.dispose();
-      ringGeo2.dispose();
-      ringMat2.dispose();
     };
   }, []);
 
-  const currentMode = studioModes.find((m) => m.id === activeMode) || studioModes[0];
-  const currentBadgeStyle = badgeStyles[currentMode.id];
+  if (!webglReady) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0e101a] to-[#07080d] text-white/40 font-mono text-xs uppercase tracking-widest">
+        Creative Pipeline Preview
+      </div>
+    );
+  }
 
   return (
-    <section id="ai-studio" className="py-20 md:py-28 bg-black relative border-t border-white/[0.05] overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_35%,rgba(168,85,247,0.08)_0%,transparent_70%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_75%_60%,rgba(34,211,238,0.06)_0%,transparent_70%)] pointer-events-none" />
+    <div
+      ref={containerRef}
+      data-cursor="DRAG"
+      className="relative w-full h-full cursor-grab active:cursor-grabbing select-none"
+    >
+      <canvas ref={canvasRef} className="w-full h-full block" />
+    </div>
+  );
+};
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-10 md:mb-14">
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[10px] tracking-[0.35em] uppercase text-purple-400/80 font-medium mb-3"
-          >
-            Creative Technology &amp; Innovation
-          </motion.p>
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.08 }}
-            className="font-display text-[clamp(2.2rem,6.5vw,4.5rem)] font-extrabold text-white leading-[0.96] tracking-tight mb-4"
-          >
-            AI-Powered{' '}
-            <span className="bg-gradient-to-r from-purple-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">
-              Creative Studio
+const AiToolsSection = () => {
+  const [activeMode, setActiveMode] = useState<StudioMode>('visuals');
+  const currentMode = studioModes.find((m) => m.id === activeMode) || studioModes[0];
+
+  return (
+    <section id="ai-studio" className="py-20 md:py-28 bg-[#050508] relative border-t border-white/[0.06] overflow-hidden">
+      {/* Subtle architectural top light */}
+      <div className="absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(168,85,247,0.09)_0%,transparent_75%)] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+        {/* Section Editorial Header */}
+        <div className="max-w-3xl mx-auto text-center mb-10 md:mb-14">
+          <p className="font-mono text-[10.5px] tracking-[0.3em] uppercase text-purple-300/85 font-medium mb-3.5">
+            AI-Powered Creative Studio
+          </p>
+          <h2 className="font-display text-[clamp(2.15rem,6vw,4.35rem)] font-bold text-white leading-[0.98] tracking-[-0.03em] mb-5">
+            Creative Intelligence.{' '}
+            <span className="block sm:inline bg-gradient-to-r from-purple-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+              Human Direction.
             </span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.14 }}
-            className="text-white/45 text-sm md:text-base max-w-xl mx-auto leading-relaxed"
-          >
-            Harnessing generative visual engines, neural audio, digital avatars, and agentic workflows to produce broadcast-grade creative stories at lightning speed.
-          </motion.p>
+          </h2>
+          <p className="text-white/68 text-[15px] md:text-[16.5px] leading-[1.68] max-w-2xl mx-auto">
+            I combine hands-on creative expertise with intelligent workflows to streamline production, explore visual ideas, and build more reliable creative systems. Technology expands the process while every editorial decision stays human-led.
+          </p>
         </div>
 
-        {/* Mode Selector Tabs (5 Pure AI Modes) */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-8">
-          {studioModes.map((m) => {
-            const isActive = activeMode === m.id;
-            const bStyle = badgeStyles[m.id];
-            return (
-              <button
-                key={m.id}
-                onClick={() => setActiveMode(m.id)}
-                className={`relative flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-[12px] sm:text-[13px] font-semibold transition-all duration-300 cursor-pointer ${
-                  isActive
-                    ? `text-white bg-white/[0.1] border ${bStyle.glow}`
-                    : 'text-white/50 bg-white/[0.03] border border-white/[0.07] hover:text-white/80 hover:bg-white/[0.06]'
-                }`}
-              >
-                <span>{m.icon}</span>
-                <span>{m.label}</span>
-                {isActive && (
-                  <motion.div
-                    layoutId="studioActiveTab"
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-500/20 to-cyan-500/20 -z-10"
-                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 3D Interactive Viewport + Capabilities Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center bg-[#06060c]/80 border border-white/[0.08] rounded-3xl p-6 sm:p-8 lg:p-10 backdrop-blur-xl relative overflow-hidden">
-          <div className="absolute top-4 right-6 font-mono text-[9px] text-white/20 tracking-widest uppercase pointer-events-none">
-            3D WEBGL ENGINE · INTERACTIVE VIEWPORT
-          </div>
-
-          {/* Left Column: 3D Three.js Viewport */}
+        {/* 5 Pure AI Mode Selector Rail — Crisp Lucide Icons, Horizontal Snap on Narrow Mobile */}
+        <div className="mb-7 md:mb-9">
           <div
-            ref={containerRef}
-            className="lg:col-span-5 h-[300px] sm:h-[360px] lg:h-[400px] w-full rounded-2xl bg-black/40 border border-white/[0.06] relative flex items-center justify-center overflow-hidden group cursor-grab active:cursor-grabbing shadow-[inset_0_0_40px_rgba(0,0,0,0.8)]"
+            role="tablist"
+            aria-label="Creative Intelligence studio modes"
+            className="flex md:flex-wrap md:justify-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0"
           >
-            <canvas ref={canvasRef} className="w-full h-full block" />
-
-            <div className="absolute top-3 left-3 w-4 h-4 border-l border-t border-white/20 pointer-events-none" />
-            <div className="absolute top-3 right-3 w-4 h-4 border-r border-t border-white/20 pointer-events-none" />
-            <div className="absolute bottom-3 left-3 w-4 h-4 border-l border-b border-white/20 pointer-events-none" />
-            <div className="absolute bottom-3 right-3 w-4 h-4 border-r border-b border-white/20 pointer-events-none" />
-
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[9px] text-white/35 tracking-widest uppercase pointer-events-none whitespace-nowrap bg-black/60 px-3 py-1 rounded-full border border-white/10">
-              Interactive 3D · Move Mouse to Tilt
-            </div>
-          </div>
-
-          {/* Right Column: Mode Details */}
-          <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className={`text-[10px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full ${currentBadgeStyle.bg} ${currentBadgeStyle.text} border ${currentBadgeStyle.border}`}>
-                  {currentMode.badge}
-                </span>
-                <span className="font-mono text-[11px] text-white/30">
-                  Mode: {currentMode.id.toUpperCase()}
-                </span>
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
-                {currentMode.label}
-              </h3>
-              <p className="text-white/60 text-sm sm:text-[15px] leading-relaxed mt-2">
-                {currentMode.tagline}
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              <span className="block text-[11px] font-mono uppercase tracking-wider text-white/40">
-                Core Production Strengths:
-              </span>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {currentMode.capabilities.map((cap, i) => (
-                  <li
-                    key={i}
-                    className="flex items-start gap-2.5 text-[12.5px] text-white/75 bg-white/[0.025] border border-white/[0.05] rounded-xl p-3 leading-snug hover:border-white/10 transition-colors"
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${currentBadgeStyle.dot} mt-1.5 flex-shrink-0`} />
-                    <span>{cap}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="border-t border-white/[0.06] pt-5">
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-white/35 mb-2.5">
-                Primary Software &amp; AI Engines:
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {currentMode.tools.map((tool, i) => (
-                  <span
-                    key={i}
-                    className="text-[11.5px] font-medium text-white/80 bg-white/[0.04] border border-white/[0.1] px-3 py-1 rounded-lg hover:border-white/20 transition-colors"
-                  >
-                    {tool}
+            {studioModes.map((m) => {
+              const isActive = activeMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveMode(m.id)}
+                  className={`pressable relative flex-shrink-0 min-h-[44px] flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-[13px] font-medium transition-colors duration-200 border ${
+                    isActive
+                      ? 'text-white border-white/25 bg-white/[0.08]'
+                      : 'text-white/60 border-white/[0.08] bg-white/[0.02] hover:text-white hover:bg-white/[0.05]'
+                  }`}
+                >
+                  <span style={{ color: isActive ? m.accentCss : undefined }} className="transition-colors">
+                    {modeIcons[m.id]}
                   </span>
-                ))}
+                  <span className="whitespace-nowrap">{m.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="aiStudioActivePill"
+                      className="absolute inset-0 rounded-full -z-10"
+                      style={{
+                        background: `linear-gradient(135deg, ${m.accentSoft}, rgba(255,255,255,0.03))`,
+                        boxShadow: `0 0 24px ${m.accentSoft}`,
+                      }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Architectural Split Studio Stage (ZERO nested cards-inside-cards) */}
+        <div className="rounded-[26px] sm:rounded-[30px] bg-[#090a11] border border-white/[0.09] overflow-hidden shadow-[0_32px_90px_-30px_rgba(0,0,0,0.9)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* LEFT 5 COLS — Bespoke Mode-Morphing 3D Sculpture Stage + 3-Step Workflow Strip */}
+            <div className="lg:col-span-5 flex flex-col border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#06070c]">
+              {/* Top Stage Readout Bar (Zero overlapping labels on mobile!) */}
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06] font-mono text-[10px] tracking-[0.2em] uppercase">
+                <span className="flex items-center gap-2 text-white/75 min-w-0">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: currentMode.accentCss }}
+                  />
+                  <span className="truncate">{currentMode.index} / 05 · {currentMode.stageTag}</span>
+                </span>
+                <span className="hidden sm:inline text-white/35 flex-shrink-0">Drag</span>
               </div>
+
+              {/* 3D Interactive Canvas Stage */}
+              <div className="relative h-[270px] sm:h-[330px] lg:h-[360px] w-full overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+                  style={{
+                    background: `radial-gradient(circle at 50% 50%, ${currentMode.accentSoft}, transparent 68%)`,
+                  }}
+                />
+                <Studio3DStage activeMode={activeMode} />
+
+                {/* Clean subtle frame corners */}
+                <span className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-l border-t border-white/15" />
+                <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-r border-t border-white/15" />
+                <span className="pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 border-l border-b border-white/15" />
+                <span className="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 border-r border-b border-white/15" />
+              </div>
+
+              {/* Real 3-Stage Human-in-the-Loop Process Bar */}
+              <div className="px-5 py-4 border-t border-white/[0.07] bg-[#080910]">
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-white/40 mb-2.5">
+                  Human-Led Production Flow
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {currentMode.pipeline.map((step, idx) => (
+                    <div key={step} className="min-w-0">
+                      <span
+                        className="block font-mono text-[10px] font-semibold mb-0.5 tabular-nums"
+                        style={{ color: currentMode.accentCss }}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span className="block text-[11.5px] sm:text-[12px] text-white/80 font-medium leading-tight">
+                        {step}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT 7 COLS — Clean Editorial Capabilities Dossier */}
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentMode.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="space-y-7"
+                >
+                  {/* Mode Header */}
+                  <div>
+                    <span
+                      className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] font-semibold px-3 py-1 rounded-full border mb-3.5"
+                      style={{
+                        color: currentMode.accentCss,
+                        backgroundColor: currentMode.accentSoft,
+                        borderColor: currentMode.accentBorder,
+                      }}
+                    >
+                      {modeIcons[currentMode.id]}
+                      <span>{currentMode.category}</span>
+                    </span>
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                      {currentMode.label}
+                    </h3>
+                    <p className="text-white/68 text-[14.5px] sm:text-[15.5px] leading-[1.65] mt-2.5 max-w-2xl">
+                      {currentMode.tagline}
+                    </p>
+                  </div>
+
+                  {/* 2x2 Architectural Hairline Capabilities Grid (No nested card boxes!) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-white/[0.08]">
+                    {currentMode.capabilities.map((cap, i) => (
+                      <div
+                        key={cap.title}
+                        className={`py-4 sm:py-5 border-b border-white/[0.08] ${
+                          i % 2 === 0 ? 'sm:pr-6 sm:border-r sm:border-white/[0.08]' : 'sm:pl-6'
+                        }`}
+                      >
+                        <div className="flex items-baseline gap-2.5 mb-1">
+                          <span
+                            className="font-mono text-[10.5px] tabular-nums font-semibold"
+                            style={{ color: currentMode.accentCss }}
+                          >
+                            0{i + 1}
+                          </span>
+                          <h4 className="font-display text-[15px] font-semibold text-white">
+                            {cap.title}
+                          </h4>
+                        </div>
+                        <p className="text-[13px] text-white/60 leading-relaxed pl-6">
+                          {cap.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Production Stack & Proof Action */}
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pt-1">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45 mb-2.5">
+                        Primary Production Tools
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {currentMode.tools.map((tool) => (
+                          <span
+                            key={tool}
+                            className="text-[12px] font-medium text-white/85 bg-white/[0.04] border border-white/[0.1] px-3 py-1.5 rounded-lg"
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection('creative-works')}
+                      className="pressable cursor-hot inline-flex items-center gap-2 text-[13px] font-semibold text-white/85 hover:text-white whitespace-nowrap self-start sm:self-end"
+                    >
+                      <span>See Live Work</span>
+                      <ArrowUpRight size={15} style={{ color: currentMode.accentCss }} />
+                    </button>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>
 
-        {/* Live Rolling Tool Marquee */}
+        {/* Clean Rolling AI Production Arsenal Marquee (mr-3 preserves seamless translate3d(-50%)) */}
         <div className="mt-12 relative overflow-hidden py-3">
-          <div className="text-center mb-3">
-            <span className="text-[10px] tracking-[0.3em] uppercase text-white/30 font-medium">
+          <div className="text-center mb-3.5">
+            <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40 font-medium">
               AI Production Arsenal
             </span>
           </div>
-          <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-black to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-black to-transparent z-10 pointer-events-none" />
-          <div
-            className="flex w-max"
-            style={{ willChange: 'transform', animation: 'marquee 28s linear infinite' }}
-          >
+          <div className="absolute inset-y-0 left-0 w-20 sm:w-28 bg-gradient-to-r from-[#050508] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-20 sm:w-28 bg-gradient-to-l from-[#050508] to-transparent z-10 pointer-events-none" />
+          <div className="flex w-max animate-marquee" style={{ willChange: 'transform' }}>
             {studioMarquee.map((tool, i) => (
               <div
                 key={i}
-                className="flex-shrink-0 mr-3 px-5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07] text-white/65 text-[12.5px] font-medium whitespace-nowrap hover:bg-white/[0.08] hover:border-purple-500/40 hover:text-white transition-all duration-200 cursor-default"
+                className="flex-shrink-0 mr-3 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.08] text-white/70 text-[12.5px] font-medium whitespace-nowrap"
               >
                 {tool}
               </div>
@@ -2073,241 +2331,178 @@ const AiToolsSection = () => {
   );
 };
 
+// ─── CLIENTS SECTION (LARGE WHITE LOGO CARDS PRESERVED PER OWNER PREFERENCE) ───
 const clientLogos = [
-  { name: "Century Group",        src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608072/portfolio/social/Century_Group_logo_02.png" },
-  { name: "CIN News Network",     src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608073/portfolio/social/cinn.png" },
-  { name: "Cubedots",             src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608074/portfolio/social/cubedots.png" },
-  { name: "Dainik Bhaskar",       src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608075/portfolio/social/dainik-bhaskar-seeklogo.png" },
-  { name: "HCET",                 src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608083/portfolio/social/HCET_copy.png" },
-  { name: "Hyundai",              src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608084/portfolio/social/Hyundai_Motor_Company_logo.svg.png" },
-  { name: "Inspire",              src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608087/portfolio/social/Inspire_copy.png" },
-  { name: "JK Lakshmi Cement",    src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608088/portfolio/social/jk_axmi_cement.png" },
-  { name: "Krishnashray",         src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608089/portfolio/social/Krishnashray.png" },
-  { name: "Dr. Paul",             src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608090/portfolio/social/logopaul.png" },
-  { name: "Nirmal Glasstech",     src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608091/portfolio/social/Nirma_Glass.png" },
-  { name: "South Avenue Mall",    src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608092/portfolio/social/Sam_Logo_1.png" },
-  { name: "Silk N Salt",          src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608094/portfolio/social/Silk_N_Salt.png" },
-  { name: "Udyam Realty",         src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608094/portfolio/social/Udyam_Realty_Logo.png" },
-  { name: "Vectus",               src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608096/portfolio/social/Vectus-Logo.png" },
-  { name: "West Central Railway", src: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608098/portfolio/social/wcr_logo.png" },
+  { name: 'Century Group', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608072/portfolio/social/Century_Group_logo_02.png' },
+  { name: 'CIN News Network', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608073/portfolio/social/cinn.png' },
+  { name: 'Cubedots', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608074/portfolio/social/cubedots.png' },
+  { name: 'Dainik Bhaskar', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608075/portfolio/social/dainik-bhaskar-seeklogo.png' },
+  { name: 'HCET', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608083/portfolio/social/HCET_copy.png' },
+  { name: 'Hyundai', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608084/portfolio/social/Hyundai_Motor_Company_logo.svg.png' },
+  { name: 'Inspire', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608087/portfolio/social/Inspire_copy.png' },
+  { name: 'JK Lakshmi Cement', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608088/portfolio/social/jk_axmi_cement.png' },
+  { name: 'Krishnashray', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608089/portfolio/social/Krishnashray.png' },
+  { name: 'Dr. Paul', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608090/portfolio/social/logopaul.png' },
+  { name: 'Nirmal Glasstech', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608091/portfolio/social/Nirma_Glass.png' },
+  { name: 'South Avenue Mall', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608092/portfolio/social/Sam_Logo_1.png' },
+  { name: 'Silk N Salt', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608094/portfolio/social/Silk_N_Salt.png' },
+  { name: 'Udyam Realty', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608094/portfolio/social/Udyam_Realty_Logo.png' },
+  { name: 'Vectus', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608096/portfolio/social/Vectus-Logo.png' },
+  { name: 'West Central Railway', src: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776608098/portfolio/social/wcr_logo.png' },
 ];
 
-// Split into 2 rows and double for seamless loop
-const _clRow1 = clientLogos.slice(0, 8);
-const _clRow2 = clientLogos.slice(8);
-const _clDoubled1 = [..._clRow1, ..._clRow1];
-const _clDoubled2 = [..._clRow2, ..._clRow2];
+const _clDoubled1 = [...clientLogos.slice(0, 8), ...clientLogos.slice(0, 8)];
+const _clDoubled2 = [...clientLogos.slice(8), ...clientLogos.slice(8)];
 
 const ClientsSection = () => (
-  <section className="py-16 md:py-20 bg-[#0b0b0b] relative border-t border-white/[0.05] overflow-hidden">
-    <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_50%,rgba(168,85,247,0.04)_0%,transparent_70%)] pointer-events-none" />
-
-    {/* Header */}
+  <section className="py-16 md:py-24 bg-[#08090f] relative border-t border-white/[0.06] overflow-hidden">
     <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center mb-10 md:mb-14 relative z-10">
-      <motion.p initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-        className="text-[10px] tracking-[0.35em] uppercase text-purple-400/70 font-medium mb-3">
+      <p className="font-mono text-[10.5px] tracking-[0.32em] uppercase text-purple-300/80 font-medium mb-3">
         Trusted By
-      </motion.p>
-      <motion.h2 initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-        transition={{ delay: 0.08 }} className="text-2xl md:text-3xl font-bold text-white">
-        Brands I've{" "}
-        <span className="bg-gradient-to-r from-purple-300 via-fuchsia-300 to-purple-200 bg-clip-text text-transparent">
+      </p>
+      <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white">
+        Brands I&apos;ve{' '}
+        <span className="bg-gradient-to-r from-purple-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
           Worked With
         </span>
-      </motion.h2>
-      <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-        transition={{ delay: 0.14 }} className="text-white/30 text-sm mt-2">
-        Delivering visual excellence for brands across industries.
-      </motion.p>
+      </h2>
+      <p className="text-white/55 text-sm sm:text-[15px] mt-2">
+        Delivering visual campaigns across retail, real estate, railways, education, and media.
+      </p>
     </div>
 
-    {/* Two-row marquee */}
     <div className="relative">
-      {/* Edge fades */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-24 sm:w-40 z-10 bg-gradient-to-r from-[#0b0b0b] to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-24 sm:w-40 z-10 bg-gradient-to-l from-[#0b0b0b] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-20 sm:w-40 z-10 bg-gradient-to-r from-[#08090f] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-20 sm:w-40 z-10 bg-gradient-to-l from-[#08090f] to-transparent" />
 
       <div className="flex flex-col gap-4 sm:gap-5">
-
-        {/* Row 1 — scrolls left — mr instead of gap for perfect seamless loop */}
         <div className="overflow-hidden">
-          <div
-            className="flex w-max"
-            style={{ willChange: "transform", animation: "marquee 26s linear infinite" }}
-          >
+          <div className="flex w-max animate-marquee" style={{ willChange: 'transform', animationDuration: '26s' }}>
             {_clDoubled1.map((c, i) => (
               <div
                 key={i}
-                className="relative flex-shrink-0 w-[140px] sm:w-[210px] h-[76px] sm:h-[110px] mr-3 sm:mr-5
-                           bg-gradient-to-br from-white via-white to-gray-50/95
-                           rounded-2xl px-4 sm:px-7 py-3 sm:py-5
-                           ring-1 ring-black/[0.06]
-                           shadow-[0_2px_14px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.9)]
-                           flex items-center justify-center
-                           transition-all duration-300 ease-out
-                           hover:scale-[1.05] hover:shadow-[0_10px_36px_rgba(0,0,0,0.45),0_0_0_1.5px_rgba(168,85,247,0.25)]
-                           hover:z-20 cursor-default"
+                className="relative flex-shrink-0 w-[142px] sm:w-[208px] h-[76px] sm:h-[108px] mr-3 sm:mr-5 bg-gradient-to-br from-white via-white to-gray-50/95 rounded-2xl px-4 sm:px-7 py-3 sm:py-5 ring-1 ring-black/[0.06] shadow-[0_6px_22px_rgba(0,0,0,0.28)] flex items-center justify-center transition-transform duration-300 ease-out hover:scale-[1.04]"
               >
-                <img src={c.src} alt={c.name} className="max-w-full max-h-full object-contain" loading="lazy" draggable="false" />
+                <img src={c.src} alt={c.name} className="max-w-full max-h-full object-contain" loading="lazy" draggable={false} />
               </div>
             ))}
           </div>
         </div>
 
-        {/* Row 2 — scrolls right */}
         <div className="overflow-hidden">
-          <div
-            className="flex w-max"
-            style={{ willChange: "transform", animation: "marquee-reverse 32s linear infinite" }}
-          >
+          <div className="flex w-max animate-marquee-reverse" style={{ willChange: 'transform', animationDuration: '32s' }}>
             {_clDoubled2.map((c, i) => (
               <div
                 key={i}
-                className="relative flex-shrink-0 w-[140px] sm:w-[210px] h-[76px] sm:h-[110px] mr-3 sm:mr-5
-                           bg-gradient-to-br from-white via-white to-gray-50/95
-                           rounded-2xl px-4 sm:px-7 py-3 sm:py-5
-                           ring-1 ring-black/[0.06]
-                           shadow-[0_2px_14px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.9)]
-                           flex items-center justify-center
-                           transition-all duration-300 ease-out
-                           hover:scale-[1.05] hover:shadow-[0_10px_36px_rgba(0,0,0,0.45),0_0_0_1.5px_rgba(168,85,247,0.25)]
-                           hover:z-20 cursor-default"
+                className="relative flex-shrink-0 w-[142px] sm:w-[208px] h-[76px] sm:h-[108px] mr-3 sm:mr-5 bg-gradient-to-br from-white via-white to-gray-50/95 rounded-2xl px-4 sm:px-7 py-3 sm:py-5 ring-1 ring-black/[0.06] shadow-[0_6px_22px_rgba(0,0,0,0.28)] flex items-center justify-center transition-transform duration-300 ease-out hover:scale-[1.04]"
               >
-                <img src={c.src} alt={c.name} className="max-w-full max-h-full object-contain" loading="lazy" draggable="false" />
+                <img src={c.src} alt={c.name} className="max-w-full max-h-full object-contain" loading="lazy" draggable={false} />
               </div>
             ))}
           </div>
         </div>
-
       </div>
     </div>
   </section>
 );
 
+// ─── EXPERTISE SECTION (8 AUTHENTIC PILLARS, COHESIVE EDITORIAL BENTO) ───
 const serviceCards = [
   {
-    icon: <Film size={22} />,
-    title: "Video Editing",
-    tag: "Video Production",
-    desc: "Raw footage transformed into compelling visual stories — precision cuts, color grading, and seamless pacing that keeps audiences hooked.",
-    accent: "from-purple-500/20 to-purple-500/0",
-    border: "hover:border-purple-500/40",
-    iconBg: "bg-purple-500/10 text-purple-400",
+    icon: <Film size={20} />,
+    title: 'Video Editing',
+    tag: 'Video Production',
+    desc: 'Raw footage shaped into compelling stories — precision cuts, color grading, and seamless pacing that holds attention.',
   },
   {
-    icon: <Layers size={22} />,
-    title: "Motion Design & Animation",
-    tag: "Motion Graphics",
-    desc: "Dynamic animations, kinetic typography, and motion graphics that breathe life into brands and make ideas impossible to ignore.",
-    accent: "from-fuchsia-500/20 to-fuchsia-500/0",
-    border: "hover:border-fuchsia-500/40",
-    iconBg: "bg-fuchsia-500/10 text-fuchsia-400",
+    icon: <Layers size={20} />,
+    title: 'Motion Design & Animation',
+    tag: 'Motion Graphics',
+    desc: 'Dynamic animations, kinetic typography, and broadcast motion systems that give brands unmistakable energy.',
   },
   {
-    icon: <Palette size={22} />,
-    title: "Graphics & Visual Design",
-    tag: "Design",
-    desc: "Bold identities, print collateral, and digital assets crafted to communicate brand values with clarity, purpose, and visual impact.",
-    accent: "from-pink-500/20 to-pink-500/0",
-    border: "hover:border-pink-500/40",
-    iconBg: "bg-pink-500/10 text-pink-400",
+    icon: <Palette size={20} />,
+    title: 'Graphics & Visual Design',
+    tag: 'Design',
+    desc: 'Bold campaign visuals, print collateral, and digital assets crafted in Photoshop and Illustrator with sharp hierarchy.',
   },
   {
-    icon: <MonitorPlay size={22} />,
-    title: "Social Media Ads & Management",
-    tag: "Paid Media",
-    desc: "High-converting ad creatives paired with consistent page management — building brand presence and turning scrollers into loyal customers.",
-    accent: "from-yellow-500/20 to-yellow-500/0",
-    border: "hover:border-yellow-500/40",
-    iconBg: "bg-yellow-500/10 text-yellow-400",
+    icon: <MonitorPlay size={20} />,
+    title: 'Social Media Ads & Management',
+    tag: 'Paid Media',
+    desc: 'High-converting ad creatives paired with structured channel publishing — turning scrollers into engaged audiences.',
   },
   {
-    icon: <Tv2 size={22} />,
-    title: "Live Media Broadcasting",
-    tag: "Live Production",
-    desc: "Professional live streaming and broadcast production for events, news segments, and online platforms — delivered with broadcast-grade quality.",
-    accent: "from-red-500/20 to-red-500/0",
-    border: "hover:border-red-500/40",
-    iconBg: "bg-red-500/10 text-red-400",
+    icon: <Tv2 size={20} />,
+    title: 'Live Media Broadcasting',
+    tag: 'Live Production',
+    desc: 'Multi-camera live streaming and studio broadcast direction for events, news segments, and digital platforms.',
   },
   {
-    icon: <ImagePlay size={22} />,
-    title: "AI Image Generation",
-    tag: "Generative AI",
-    desc: "Photorealistic visuals, concept art, and brand imagery generated using cutting-edge AI models — fast, scalable, and creatively limitless.",
-    accent: "from-cyan-500/20 to-cyan-500/0",
-    border: "hover:border-cyan-500/40",
-    iconBg: "bg-cyan-500/10 text-cyan-400",
+    icon: <ImagePlay size={20} />,
+    title: 'AI Image Generation',
+    tag: 'Generative AI',
+    desc: 'Photoreal campaign visuals, concept frames, and brand imagery directed with modern generative models.',
   },
   {
-    icon: <Wand2 size={22} />,
-    title: "AI Video Generation",
-    tag: "Generative AI",
-    desc: "Next-generation video content produced using tools like Runway, Kling, Google Omni Flash, and Wan — pushing the creative boundaries of what's possible.",
-    accent: "from-blue-500/20 to-blue-500/0",
-    border: "hover:border-blue-500/40",
-    iconBg: "bg-blue-500/10 text-blue-400",
+    icon: <Wand2 size={20} />,
+    title: 'AI Video Generation',
+    tag: 'Generative AI',
+    desc: 'Commercial video production combining Seedance, Kling, Google Omni Flash, and Runway with editorial finishing.',
   },
   {
-    icon: <Camera size={22} />,
-    title: "Camera Operation",
-    tag: "Cinematography",
-    desc: "Skilled camera handling for shoots, corporate events, and productions — bringing a cinematic eye and technical precision to every frame.",
-    accent: "from-emerald-500/20 to-emerald-500/0",
-    border: "hover:border-emerald-500/40",
-    iconBg: "bg-emerald-500/10 text-emerald-400",
+    icon: <Camera size={20} />,
+    title: 'Camera Operation',
+    tag: 'Cinematography',
+    desc: 'On-set camera handling for shoots, corporate coverage, and events — bringing framing discipline to every take.',
   },
 ];
 
 const ServicesSection = () => (
-  <section id="services" className="py-14 md:py-20 bg-black relative border-t border-white/[0.05]">
-    <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_0%,rgba(168,85,247,0.06)_0%,transparent_70%)] pointer-events-none" />
-
+  <section id="services" className="py-16 md:py-24 bg-[#050508] relative border-t border-white/[0.06]">
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
-      {/* Header — centered */}
-      <div className="flex flex-col items-center text-center gap-3 mb-10">
-        <motion.p initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="text-[10px] tracking-[0.35em] uppercase text-purple-400/70 font-medium">
+      <div className="flex flex-col items-center text-center gap-3 mb-12">
+        <p className="font-mono text-[10.5px] tracking-[0.32em] uppercase text-purple-300/80 font-medium">
           What I Do
-        </motion.p>
-        <motion.h2 initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          transition={{ delay: 0.07 }} className="text-3xl md:text-4xl font-bold text-white">
-          My{" "}
-          <span className="bg-gradient-to-r from-purple-300 via-fuchsia-300 to-purple-200 bg-clip-text text-transparent">Expertise</span>
-        </motion.h2>
-        <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-          transition={{ delay: 0.12 }} className="text-white/30 text-sm max-w-sm leading-relaxed">
-          From concept to final output — crafted with intention and a relentless eye for quality.
-        </motion.p>
+        </p>
+        <h2 className="font-display text-3xl md:text-4xl font-bold text-white">
+          My{' '}
+          <span className="bg-gradient-to-r from-purple-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+            Expertise
+          </span>
+        </h2>
+        <p className="text-white/55 text-sm sm:text-[15px] max-w-md leading-relaxed">
+          From concept to final master — crafted with editorial discipline and a relentless eye for visual impact.
+        </p>
       </div>
 
-      {/* 8 cards — premium uniform bento */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4">
         {serviceCards.map((s, i) => (
           <motion.div
             key={s.title}
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.45, delay: (i % 4) * 0.06 }}
-            className="cursor-hot group relative rounded-2xl p-5 md:p-6 overflow-hidden border border-white/[0.07] bg-gradient-to-b from-white/[0.04] to-white/[0.01] hover:border-white/20 transition-all duration-300 hover:-translate-y-1.5"
+            transition={{ duration: 0.42, delay: (i % 4) * 0.05, ease: [0.16, 1, 0.3, 1] }}
+            className="group relative rounded-2xl p-5 md:p-6 border border-white/[0.08] bg-[#0a0b12] hover:border-purple-400/35 hover:bg-[#0d0e18] transition-all duration-250"
           >
-            {/* hover glow */}
-            <div className={`absolute -top-16 -right-10 w-40 h-40 rounded-full bg-gradient-to-br ${s.accent} opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500 pointer-events-none`} />
-            {/* index */}
-            <span className="absolute top-4 right-4 font-display text-[12px] font-bold text-white/15 group-hover:text-white/35 transition-colors duration-300">0{i + 1}</span>
-            {/* icon */}
-            <div className={`relative w-11 h-11 md:w-12 md:h-12 rounded-xl flex items-center justify-center ${s.iconBg} mb-5 ring-1 ring-white/10 group-hover:scale-110 group-hover:ring-white/25 transition-all duration-300`}>
-              {s.icon}
+            <div className="flex items-center justify-between mb-5">
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white/[0.04] border border-white/[0.09] text-purple-300 group-hover:border-purple-400/40 group-hover:text-white transition-colors">
+                {s.icon}
+              </div>
+              <span className="font-mono text-[11px] font-medium text-white/25 tabular-nums group-hover:text-purple-300/70 transition-colors">
+                0{i + 1}
+              </span>
             </div>
-            <span className="relative block text-[9.5px] font-semibold uppercase tracking-[0.18em] text-white/35 mb-2">{s.tag}</span>
-            <h3 className="relative text-[13.5px] md:text-[15px] font-bold text-white/85 group-hover:text-white leading-snug mb-2 transition-colors duration-200">
+            <span className="block font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45 mb-1.5">
+              {s.tag}
+            </span>
+            <h3 className="font-display text-[15.5px] font-semibold text-white leading-snug mb-2">
               {s.title}
             </h3>
-            <p className="relative hidden sm:block text-[12px] text-white/35 leading-relaxed group-hover:text-white/55 transition-colors duration-300">
+            <p className="text-[13px] text-white/58 leading-relaxed group-hover:text-white/75 transition-colors">
               {s.desc}
             </p>
-            <span className={`absolute left-5 right-5 bottom-4 h-px bg-gradient-to-r ${s.accent} scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500`} />
           </motion.div>
         ))}
       </div>
@@ -2315,69 +2510,73 @@ const ServicesSection = () => (
   </section>
 );
 
+// ─── VIDEO & IMAGE MODALS ───
 function getItemTag(item: WorkItem): string {
-  return item.type === "image" ? "Graphics" : "Video & Motion";
+  return item.type === 'image' ? 'Graphics' : 'Video & Motion';
 }
 
-// ─── MODAL COMPONENT ───
 function VideoModal({ item, onClose }: { item: WorkItem; onClose: () => void }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
     };
   }, [onClose]);
 
-  const isVertical = item.aspect === "vertical";
+  const isVertical = item.aspect === 'vertical';
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.title || 'Video player'}
       className="fixed inset-0 z-[999] bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fadeIn"
       onClick={onClose}
     >
-      {/* CLOSE BUTTON */}
       <button
+        type="button"
         onClick={onClose}
-        className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white text-lg z-50 hover:bg-white/20 transition-all duration-200"
+        aria-label="Close video player"
+        className="pressable absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 flex items-center justify-center rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-white z-50 hover:bg-white/22"
       >
-        ✕
+        <X size={19} />
       </button>
 
-      {/* VIDEO CONTAINER */}
       <div
-        className={`relative rounded-xl overflow-hidden bg-black ${isVertical ? "" : "w-full max-w-5xl aspect-video"}`}
-        style={isVertical ? { width: "min(94vw, 440px)", aspectRatio: "9 / 16", maxHeight: "92vh" } : undefined}
+        className={`relative rounded-2xl overflow-hidden bg-[#06060b] border border-white/10 shadow-2xl ${isVertical ? '' : 'w-full max-w-5xl aspect-video'}`}
+        style={isVertical ? { width: 'min(94vw, 430px)', aspectRatio: '9 / 16', maxHeight: '90vh' } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Loading skeleton */}
         {!loaded && (
-          <div className="absolute inset-0 bg-[#0d0d0d] flex flex-col items-center justify-center gap-4 z-10">
-            <div className="w-12 h-12 rounded-full border-2 border-white/10 border-t-purple-400 animate-spin" />
-            <p className="text-white/30 text-xs tracking-widest uppercase">Loading</p>
+          <div className="absolute inset-0 bg-[#090a10] flex flex-col items-center justify-center gap-3 z-10">
+            <div className="w-11 h-11 rounded-full border-2 border-white/15 border-t-purple-400 animate-spin" />
+            <p className="font-mono text-white/45 text-[11px] tracking-[0.22em] uppercase">Loading Video</p>
           </div>
         )}
         <iframe
-          className={`transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"}`}
+          className={`transition-opacity duration-400 ${loaded ? 'opacity-100' : 'opacity-0'}`}
           style={
             isVertical
               ? {
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                  height: "100%",
-                  width: "316%",
-                  border: "0",
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  height: '100%',
+                  width: '316%',
+                  border: '0',
                 }
-              : { width: "100%", height: "100%", border: "0" }
+              : { width: '100%', height: '100%', border: '0' }
           }
           src={`https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1&controls=${isVertical ? 0 : 1}&modestbranding=1&rel=0&playsinline=1&mute=0&fs=0`}
-          title={item.title || "Video"}
+          title={item.title || 'Video'}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
           allowFullScreen
           onLoad={() => setLoaded(true)}
@@ -2387,372 +2586,661 @@ function VideoModal({ item, onClose }: { item: WorkItem; onClose: () => void }) 
   );
 }
 
+function ImageModal({ src, title, onClose }: { src: string; title?: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || 'Artwork preview'}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[999] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close image preview"
+        className="pressable absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full bg-white/12 border border-white/20 flex items-center justify-center text-white hover:bg-white/22 z-[60]"
+      >
+        <X size={19} />
+      </button>
+      <motion.img
+        initial={{ scale: 0.94, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        src={src}
+        alt={title || 'Portfolio artwork'}
+        className="max-h-[90vh] max-w-[92vw] object-contain rounded-xl shadow-2xl cursor-default"
+        onClick={(e) => e.stopPropagation()}
+        referrerPolicy="no-referrer"
+      />
+    </motion.div>
+  );
+}
+
+// ─── VIDEO CARD (STATIC THUMBNAIL + CLICK-TO-PLAY MODAL, ZERO MOBILE AUTOPLAY) ───
 const VideoCard: React.FC<{
   item: WorkItem;
   onCardClick: (item: WorkItem) => void;
   eager?: boolean;
 }> = ({ item, onCardClick, eager }) => {
-  const isVertical = item.aspect === "vertical";
-  const isSquare = item.aspect === "aspect-square";
+  const isVertical = item.aspect === 'vertical';
+  const isSquare = item.aspect === 'aspect-square';
 
-  // Hover preview — muted iframe autoplay (browsers only allow autoplay when muted).
-  // Animated webp thumbnails are hotlink-blocked by YouTube, so iframe is the reliable path.
-  const [preview, setPreview] = useState(false);
-  const [previewReady, setPreviewReady] = useState(false);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const canHover = useRef(typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches);
-
-  const startPreview = () => {
-    if (!canHover.current) return;
-    hoverTimer.current = setTimeout(() => setPreview(true), 350);
-  };
-  const stopPreview = () => {
-    if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    setPreview(false);
-    setPreviewReady(false);
-  };
-
-  // 16:9 embed must overflow-fill non-16:9 cards (same trick as VideoModal)
-  const previewStyle: React.CSSProperties = isVertical
-    ? { position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", height: "100%", width: "316%", border: 0 }
-    : isSquare
-      ? { position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", height: "100%", width: "178%", border: 0 }
-      : { position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 };
-
-  // Priority: custom thumbnail -> for vertical/shorts use hqdefault directly (100% fast & zero 404s) -> for horizontal try maxres
-  const initialThumb = item.thumbnail || (
-    isVertical
+  const initialThumb =
+    item.thumbnail ||
+    (isVertical
       ? `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`
-      : `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`
-  );
+      : `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`);
 
   const fallbackThumbnail = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
-    // Fast direct fallback to hqdefault (skipping 404-prone sddefault), then mqdefault
-    if (img.src.includes("maxresdefault") || img.src.includes("sddefault")) {
+    if (img.src.includes('maxresdefault') || img.src.includes('sddefault')) {
       img.src = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
-    } else if (img.src.includes("hqdefault")) {
+    } else if (img.src.includes('hqdefault')) {
       img.src = `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`;
     }
   };
 
   return (
-    <div
-      className="break-inside-avoid cursor-pointer group"
+    <button
+      type="button"
+      data-cursor="PLAY"
+      aria-label={`Play video: ${item.title}`}
+      className="break-inside-avoid block w-full text-left cursor-pointer group"
       onClick={() => onCardClick(item)}
-      onMouseEnter={startPreview}
-      onMouseLeave={stopPreview}
     >
-      <div className={`
-        relative overflow-hidden rounded-xl md:rounded-2xl bg-[#080808]
-        ${isVertical ? "aspect-[9/16]" : isSquare ? "aspect-square" : "aspect-video"}
-        ring-1 ring-white/[0.05] transition-all duration-300
-        group-hover:ring-white/[0.15] group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.7)]
-      `}>
-
+      <div
+        className={`relative overflow-hidden rounded-xl md:rounded-2xl bg-[#0c0d14] ${
+          isVertical ? 'aspect-[9/16]' : isSquare ? 'aspect-square' : 'aspect-video'
+        } ring-1 ring-white/[0.07] transition-all duration-300 group-hover:ring-purple-400/35 group-hover:shadow-[0_18px_46px_rgba(0,0,0,0.72)]`}
+      >
         <img
           src={initialThumb}
           onLoad={(e) => {
             const img = e.currentTarget;
-            if (img.naturalWidth <= 120 && !img.src.includes("hqdefault") && !img.src.includes("mqdefault")) {
+            if (img.naturalWidth <= 120 && !img.src.includes('hqdefault') && !img.src.includes('mqdefault')) {
               img.src = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
             }
           }}
           onError={fallbackThumbnail}
-          className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out ${isVertical ? "scale-[1.4] origin-center" : ""} group-hover:scale-[1.04]`}
-          alt={item.title || ""}
-          loading={eager ? "eager" : "lazy"}
+          className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out ${
+            isVertical ? 'scale-[1.36] origin-center group-hover:scale-[1.42]' : 'group-hover:scale-[1.04]'
+          }`}
+          alt={item.title || 'Portfolio video'}
+          loading={eager ? 'eager' : 'lazy'}
           decoding="async"
         />
 
-        {/* Hover preview — muted autoplay iframe, fades in over the thumbnail */}
-        {preview && (
-          <div className={`absolute inset-0 z-[5] overflow-hidden pointer-events-none transition-opacity duration-500 ${previewReady ? "opacity-100" : "opacity-0"}`}>
-            <iframe
-              style={previewStyle}
-              src={`https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&fs=0`}
-              title=""
-              tabIndex={-1}
-              allow="autoplay; encrypted-media"
-              onLoad={() => setPreviewReady(true)}
-            />
-          </div>
-        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
 
-        {/* Subtle bottom-to-top gradient for depth */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
-
-        {/* Tag badge */}
-        <span className="absolute top-2 left-2 z-20 px-2 py-[3px] rounded-full bg-black/55 backdrop-blur-sm text-[8px] sm:text-[9px] font-semibold uppercase tracking-widest text-white/60 border border-white/[0.1] pointer-events-none">
+        <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-[3px] rounded-full bg-black/60 backdrop-blur-sm font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.14em] text-white/80 border border-white/[0.12] pointer-events-none">
           {getItemTag(item)}
         </span>
 
-        {/* Title — always faintly visible on mobile, fades in on desktop hover */}
         {item.title && (
-          <div className="absolute bottom-0 left-0 right-0 z-10 p-3 md:p-4
-                          bg-gradient-to-t from-black/90 via-black/40 to-transparent
-                          opacity-100 md:opacity-0 md:group-hover:opacity-100
-                          translate-y-0 md:translate-y-1 md:group-hover:translate-y-0
-                          transition-all duration-300 ease-out">
-            <p className="text-white text-[11px] md:text-[13px] font-semibold leading-snug drop-shadow-md line-clamp-2">{item.title}</p>
+          <div className="absolute bottom-0 left-0 right-0 z-10 p-3.5 md:p-4 bg-gradient-to-t from-black/92 via-black/45 to-transparent">
+            <p className="text-white text-[12px] md:text-[13.5px] font-semibold leading-snug drop-shadow-md line-clamp-2">
+              {item.title}
+            </p>
           </div>
         )}
 
-        {/* Play button — always visible, scales on hover */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-          <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-black/55 backdrop-blur-md border border-white/30 flex items-center justify-center
-                          shadow-[0_4px_24px_rgba(0,0,0,0.5)]
-                          group-hover:bg-white/15 group-hover:scale-110 group-hover:border-white/50
-                          transition-all duration-300">
-            <svg className="w-5 h-5 md:w-6 md:h-6 text-white translate-x-[2px]" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
+          <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-black/55 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-[0_6px_26px_rgba(0,0,0,0.55)] group-hover:bg-white group-hover:text-black group-hover:scale-105 text-white transition-all duration-250">
+            <Play size={18} className="fill-current translate-x-[1.5px]" />
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-// ─── MAIN CREATIVE WORKS COMPONENT ───
-const CreativeWorks = () => {
-  const [activeCategory, setActiveCategory] = useState("All Work");
-  const [modalItem, setModalItem] = useState<WorkItem | null>(null);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-
-  const filtered = useMemo(
-    () => activeCategory === "All Work" ? allWorks : allWorks.filter(item => item.category === activeCategory),
-    [activeCategory]
-  );
-
-  return (
-    <>
-      <section id="creative-works" className="py-16 md:py-24 px-4 sm:px-6 bg-black border-t border-white/[0.05]">
-        <div className="max-w-7xl mx-auto">
-
-          {/* Header — centered on all screens */}
-          <div className="flex flex-col items-center text-center gap-5 mb-10 md:mb-12">
-            <div>
-              <motion.p initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                className="text-[10px] tracking-[0.35em] uppercase text-purple-400/70 font-medium mb-3">
-                Portfolio
-              </motion.p>
-              <motion.h2 initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                transition={{ delay: 0.07 }}
-                className="text-3xl md:text-4xl font-bold text-white">
-                Creative{" "}
-                <span className="bg-gradient-to-r from-purple-300 via-fuchsia-300 to-purple-200 bg-clip-text text-transparent">Works</span>
-              </motion.h2>
-              <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-                transition={{ delay: 0.13 }}
-                className="text-white/35 text-sm mt-2 max-w-sm leading-relaxed mx-auto">
-                Projects blending technology and creativity — where artistry meets innovation.
-              </motion.p>
-            </div>
-
-            {/* Filter pills */}
-            <div className="flex flex-wrap justify-center gap-2">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-4 md:px-5 py-2 md:py-2 rounded-xl text-[12px] md:text-[13px] font-medium transition-all duration-200 ${
-                    activeCategory === cat
-                      ? "bg-white text-black shadow-lg"
-                      : "bg-white/[0.05] text-white/50 border border-white/[0.08] hover:bg-white/[0.09] hover:text-white/80"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Masonry Grid */}
-          <motion.div layout className="columns-1 sm:columns-2 lg:columns-3 gap-3 md:gap-4">
-            <AnimatePresence mode="popLayout">
-              {filtered.map((item, index) => (
-                <motion.div
-                  layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3, delay: Math.min(index * 0.025, 0.28) }}
-                  key={item.id || item.src}
-                  className="break-inside-avoid mb-3 md:mb-4"
-                >
-                  {item.type === "image" ? (
-                    <div
-                      className="relative overflow-hidden rounded-2xl cursor-pointer group"
-                      onClick={() => setSelectedImage(item.src || null)}
-                    >
-                      <img
-                        src={item.src}
-                        className="w-full h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                        referrerPolicy="no-referrer"
-                        loading={index < 4 ? "eager" : "lazy"}
-                      />
-                      {/* Tag */}
-                      <span className="absolute top-2 left-2 z-20 px-2 py-[3px] rounded-full bg-black/55 backdrop-blur-sm text-[8px] sm:text-[9px] font-semibold uppercase tracking-widest text-white/55 border border-white/[0.1] pointer-events-none">
-                        {getItemTag(item)}
-                      </span>
-                      {/* Hover overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-350 ease-out" />
-                      {item.title && (
-                        <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-out">
-                          <p className="text-white text-[13px] font-semibold leading-snug drop-shadow-md">{item.title}</p>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <VideoCard item={item} onCardClick={(item) => setModalItem(item)} eager={index < 8} />
-                  )}
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Video Modal */}
-      {modalItem && (
-        <VideoModal
-          item={modalItem}
-          onClose={() => setModalItem(null)}
-        />
-      )}
-
-      {/* Image Modal */}
-      {selectedImage && (
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
-          onClick={() => setSelectedImage(null)}
-        >
-          <button
-            onClick={() => setSelectedImage(null)}
-            className="absolute top-6 right-6 text-white text-3xl hover:opacity-70 transition-opacity z-[60]"
-          >
-            ✕
-          </button>
-          <motion.img
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.3 }}
-            src={selectedImage}
-            className="max-h-[90vh] max-w-[90vw] object-contain rounded-xl shadow-2xl cursor-default"
-            onClick={(e) => e.stopPropagation()}
-            referrerPolicy="no-referrer"
-          />
-        </motion.div>
-      )}
-    </>
+    </button>
   );
 };
 
+// ─── CREATIVE WORKS GALLERY (ALL 135+ REAL ITEMS PRESERVED IN LOCKED CURATED ORDER) ───
+const INITIAL_VISIBLE_COUNT = 24;
 
+const CreativeWorks = ({
+  onPlayVideo,
+  onPreviewImage,
+}: {
+  onPlayVideo: (item: WorkItem) => void;
+  onPreviewImage: (src: string, title?: string) => void;
+}) => {
+  const [activeCategory, setActiveCategory] = useState('All Work');
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+
+  const counts = useMemo(
+    () => ({
+      'All Work': allWorks.length,
+      'Video & Motion': allWorks.filter((w) => w.category === 'Video & Motion').length,
+      'Graphics & Design': allWorks.filter((w) => w.category === 'Graphics & Design').length,
+    }),
+    [],
+  );
+
+  const filtered = useMemo(
+    () => (activeCategory === 'All Work' ? allWorks : allWorks.filter((item) => item.category === activeCategory)),
+    [activeCategory],
+  );
+
+  const displayed = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+  const remaining = filtered.length - displayed.length;
+
+  const handleCategoryChange = (cat: string) => {
+    setActiveCategory(cat);
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
+  };
+
+  return (
+    <section id="creative-works" className="py-18 md:py-24 px-4 sm:px-6 bg-[#050508] border-t border-white/[0.06]">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="flex flex-col items-center text-center gap-5 mb-10 md:mb-12">
+          <div>
+            <p className="font-mono text-[10.5px] tracking-[0.32em] uppercase text-purple-300/80 font-medium mb-3">
+              Portfolio Archive
+            </p>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-white">
+              My{' '}
+              <span className="bg-gradient-to-r from-purple-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+                Work
+              </span>
+            </h2>
+            <p className="text-white/55 text-sm sm:text-[15px] mt-2 max-w-md leading-relaxed mx-auto">
+              Selected commercial videos, railway PSAs, motion graphics, and brand design campaigns.
+            </p>
+          </div>
+
+          {/* Filter pills with item counts */}
+          <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter portfolio work">
+            {categories.map((cat) => {
+              const active = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleCategoryChange(cat)}
+                  className={`pressable min-h-[42px] px-4 md:px-5 py-2 rounded-full text-[13px] font-medium flex items-center gap-2 border ${
+                    active
+                      ? 'bg-white text-[#06060b] border-white shadow-[0_8px_24px_rgba(255,255,255,0.14)]'
+                      : 'bg-white/[0.04] text-white/65 border-white/[0.09] hover:bg-white/[0.08] hover:text-white'
+                  }`}
+                >
+                  <span>{cat}</span>
+                  <span
+                    className={`font-mono text-[10.5px] tabular-nums ${
+                      active ? 'text-black/55' : 'text-white/35'
+                    }`}
+                  >
+                    {counts[cat as keyof typeof counts]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Masonry Grid */}
+        <div className="columns-1 sm:columns-2 lg:columns-3 gap-3.5 md:gap-4">
+          {displayed.map((item, index) => (
+            <div
+              key={`${item.id || item.src}-${index}`}
+              className="break-inside-avoid mb-3.5 md:mb-4"
+            >
+              {item.type === 'image' ? (
+                <button
+                  type="button"
+                  data-cursor="VIEW"
+                  aria-label={`View artwork: ${item.title}`}
+                  className="relative block w-full overflow-hidden rounded-2xl bg-[#0c0d14] ring-1 ring-white/[0.07] hover:ring-purple-400/35 cursor-pointer group text-left transition-all duration-300"
+                  onClick={() => item.src && onPreviewImage(item.src, item.title)}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.title}
+                    className="w-full h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    referrerPolicy="no-referrer"
+                    loading={index < 6 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                  <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-[3px] rounded-full bg-black/60 backdrop-blur-sm font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.14em] text-white/80 border border-white/[0.12] pointer-events-none">
+                    {getItemTag(item)}
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
+                    <p className="text-white text-[13px] font-semibold leading-snug drop-shadow-md">
+                      {item.title !== 'Creative Design' ? item.title : 'Inspect Artwork'}
+                    </p>
+                    <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white flex-shrink-0">
+                      <Eye size={14} />
+                    </span>
+                  </div>
+                </button>
+              ) : (
+                <VideoCard item={item} onCardClick={onPlayVideo} eager={index < 8} />
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Progressive Load Controls — Keeps Initial DOM Fast While Keeping 100% of Work 1 Click Away */}
+        {remaining > 0 && (
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((c) => c + 24)}
+              className="pressable cursor-hot min-h-[48px] px-7 rounded-full bg-white text-[#06060b] font-semibold text-[13.5px] hover:bg-purple-50"
+            >
+              Load More Work ({Math.min(24, remaining)} more)
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisibleCount(filtered.length)}
+              className="pressable cursor-hot min-h-[48px] px-6 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-white/80 hover:text-white font-medium text-[13.5px]"
+            >
+              Show All ({filtered.length})
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// ─── SHOWCASE TRIAD — 3 INTERACTIVE DISCIPLINE BANDS (EVERY CARD CLICKABLE!) ───
+const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const thumbFallback = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const t = e.currentTarget;
+  if (t.src.includes('maxresdefault') || t.src.includes('sddefault')) {
+    const vidId = t.src.split('/vi/')[1]?.split('/')[0];
+    if (vidId) t.src = `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
+  }
+};
+
+type ShowItem = {
+  kind: 'video' | 'image';
+  id?: string;
+  aspect?: 'vertical' | 'horizontal' | 'aspect-square';
+  img: string;
+  t: string;
+  k: string;
+};
+type Tone = { glow: string; chip: string; grad: string };
+type Band = {
+  id: string;
+  n: string;
+  eyebrow: string;
+  word1: string;
+  word2: string;
+  copy: string;
+  tone: Tone;
+  stats: [string, string][];
+  items: ShowItem[];
+  dir: 'left' | 'right';
+};
+
+const showcaseBands: Band[] = [
+  {
+    id: 'video-editing',
+    n: '01',
+    eyebrow: 'Cut · Grade · Pace',
+    word1: 'Video',
+    word2: 'Editing',
+    copy: 'Raw footage authored into rhythm — precision cuts, cinematic colour, and sound design tuned so the viewer stays locked in.',
+    tone: { glow: 'rgba(168,85,247,0.36)', chip: '#c084fc', grad: 'linear-gradient(90deg,#c084fc,#e879f9)' },
+    stats: [['120+', 'Projects edited'], ['8M+', 'Views driven'], ['6+ yrs', 'Behind the cut']],
+    dir: 'left',
+    items: [
+      { kind: 'video', id: 'aMfbbqBKJFk', aspect: 'horizontal', img: ytThumb('aMfbbqBKJFk'), t: 'Cinematic 4K Showreel', k: 'Showreel' },
+      { kind: 'video', id: 'lGdFXT4YXNE', aspect: 'vertical', img: ytThumb('lGdFXT4YXNE'), t: 'Nakshatra — Launch Film', k: 'Real Estate' },
+      { kind: 'video', id: 'NyyMRQHWfcE', aspect: 'horizontal', img: ytThumb('NyyMRQHWfcE'), t: 'Cinematic Ad Film', k: 'Advertising' },
+      { kind: 'video', id: 'KK-4B8JKzBQ', aspect: 'horizontal', img: ytThumb('KK-4B8JKzBQ'), t: 'Krishnashray — Senior Living', k: 'Real Estate' },
+      { kind: 'video', id: 'UVlZmflV9Kw', aspect: 'vertical', img: ytThumb('UVlZmflV9Kw'), t: 'WCR — Railway Safety PSA', k: 'Public Service' },
+      { kind: 'video', id: 'iDjxRU1tiUw', aspect: 'horizontal', img: ytThumb('iDjxRU1tiUw'), t: 'HCET — Campus Promo', k: 'Education' },
+      { kind: 'video', id: '_v_U-I4VKG4', aspect: 'vertical', img: ytThumb('_v_U-I4VKG4'), t: 'Dr. Paul — Brand Reel', k: 'Healthcare' },
+      { kind: 'video', id: 'xknHIGn7GA4', aspect: 'horizontal', img: ytThumb('xknHIGn7GA4'), t: 'SAM — Cricket World Cup', k: 'Sports' },
+    ],
+  },
+  {
+    id: 'graphic-design',
+    n: '02',
+    eyebrow: 'Type · Grid · Brand',
+    word1: 'Graphic',
+    word2: 'Design',
+    copy: 'Posters, campaigns, and identity systems — disciplined grids, controlled palettes, and zero wasted pixels.',
+    tone: { glow: 'rgba(236,72,153,0.36)', chip: '#f0abfc', grad: 'linear-gradient(90deg,#f0abfc,#fb7185)' },
+    stats: [['300+', 'Creatives shipped'], ['40+', 'Brands served'], ['100%', 'On-brand']],
+    dir: 'right',
+    items: [
+      { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776607927/MAR26_JKLC056_IPL_CAMP_MKV2B_OOH_ADPT_1-1_gwj2xs.jpg', t: 'JK Lakshmi — IPL Campaign', k: 'OOH' },
+      { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355393/portfolio/social/file_1.webp', t: 'Social Creative Set', k: 'Social' },
+      { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355439/portfolio/social/vectus.jpg', t: 'Vectus — Brand Post', k: 'Brand' },
+      { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg', t: 'Udyam Villas — Brand Campaign', k: 'Campaign' },
+      { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355437/portfolio/social/new.webp', t: 'Festival Creative', k: 'Festive' },
+      { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355394/portfolio/social/file_2.webp', t: 'Identity System', k: 'Branding' },
+    ],
+  },
+  {
+    id: 'motion-design',
+    n: '03',
+    eyebrow: 'Keyframe · Kinetic · Flow',
+    word1: 'Motion',
+    word2: 'Design',
+    copy: 'Title sequences, kinetic typography, and logo animations — every curve eased to give a brand its own pulse.',
+    tone: { glow: 'rgba(34,211,238,0.36)', chip: '#67e8f9', grad: 'linear-gradient(90deg,#67e8f9,#818cf8)' },
+    stats: [['90+', 'Animations'], ['24 FPS', 'Award · MAAC'], ['60fps', 'Broadcast polish']],
+    dir: 'left',
+    items: [
+      { kind: 'video', id: 'hgdI993TCwE', aspect: 'aspect-square', img: ytThumb('hgdI993TCwE'), t: 'Krishnashray — Motion Graphics', k: 'Mograph' },
+      { kind: 'video', id: 'ckqwp5DZ154', aspect: 'aspect-square', img: 'https://i.ytimg.com/vi/ckqwp5DZ154/hqdefault.jpg', t: 'Motion Book Animation', k: '2D Animation' },
+      { kind: 'video', id: 'TDVAYyk_rWU', aspect: 'aspect-square', img: ytThumb('TDVAYyk_rWU'), t: 'Brain Discovery — Explainer', k: 'Explainer' },
+      { kind: 'video', id: '4ooLnEDfc1s', aspect: 'horizontal', img: ytThumb('4ooLnEDfc1s'), t: 'World Environment Day — PSA', k: 'Kinetic' },
+      { kind: 'video', id: 'HygEDCPohh8', aspect: 'aspect-square', img: ytThumb('HygEDCPohh8'), t: 'Udyam Villa — Promo', k: 'Title Seq' },
+      { kind: 'video', id: '85ahifvJFXo', aspect: 'aspect-square', img: ytThumb('85ahifvJFXo'), t: 'UCB — Brand Film', k: 'Logo Anim' },
+    ],
+  },
+];
+
+const ShowStrip = ({
+  items,
+  dir,
+  glow,
+  onSelectItem,
+}: {
+  items: ShowItem[];
+  dir: 'left' | 'right';
+  glow: string;
+  onSelectItem: (item: ShowItem) => void;
+}) => {
+  const doubled = [...items, ...items];
+  const offsets = ['0px', '20px', '10px', '26px'];
+  const rots = ['-2.2deg', '1.8deg', '-1.1deg', '2.2deg'];
+
+  return (
+    <div
+      className="overflow-hidden perspective -mx-4 sm:-mx-6 px-4 sm:px-6 strip-paused py-6"
+      style={{
+        WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)',
+        maskImage: 'linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)',
+      }}
+    >
+      <div
+        className={`tilt-row flex w-max ${dir === 'left' ? 'animate-strip' : 'animate-strip-rev'}`}
+        style={{ transform: 'rotateX(6deg) rotateZ(-0.6deg)', willChange: 'transform' }}
+      >
+        {doubled.map((it, i) => (
+          <button
+            key={i}
+            type="button"
+            data-cursor={it.kind === 'video' ? 'PLAY' : 'VIEW'}
+            aria-label={`Open ${it.t}`}
+            onClick={() => onSelectItem(it)}
+            className="show-card cursor-hot mr-5 sm:mr-6 w-[160px] h-[226px] sm:w-[200px] sm:h-[282px] text-left cursor-pointer"
+            style={{
+              marginTop: offsets[i % 4],
+              ['--rot' as any]: rots[i % 4],
+              ['--glow' as any]: glow,
+            }}
+          >
+            <img
+              src={it.img}
+              onError={it.img.includes('ytimg') ? thumbFallback : undefined}
+              loading="eager"
+              decoding="async"
+              draggable={false}
+              alt={it.t}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <span className="glare" aria-hidden="true" />
+            <div className="absolute top-3 left-3 z-[3] px-2.5 py-[3px] rounded-full bg-black/55 backdrop-blur-sm border border-white/15">
+              <span className="font-mono text-[8.5px] font-medium uppercase tracking-[0.15em] text-white/85">
+                {it.k}
+              </span>
+            </div>
+            {it.kind === 'video' && (
+              <div className="absolute top-3 right-3 z-[3] w-7 h-7 rounded-full bg-black/55 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white">
+                <Play size={11} className="fill-current translate-x-[0.5px]" />
+              </div>
+            )}
+            <div className="absolute bottom-0 left-0 right-0 z-[3] p-3.5">
+              <p className="text-white text-[13px] font-semibold leading-snug drop-shadow-md">
+                {it.t}
+              </p>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const ShowcaseTriad = ({
+  onPlayVideo,
+  onPreviewImage,
+}: {
+  onPlayVideo: (item: WorkItem) => void;
+  onPreviewImage: (src: string, title?: string) => void;
+}) => {
+  const handleSelect = (item: ShowItem) => {
+    if (item.kind === 'video' && item.id) {
+      onPlayVideo({
+        id: item.id,
+        title: item.t,
+        category: 'Video & Motion',
+        aspect: item.aspect || 'horizontal',
+        thumbnail: item.img,
+      });
+    } else {
+      onPreviewImage(item.img, item.t);
+    }
+  };
+
+  return (
+    <section id="showreel" className="relative overflow-hidden bg-[#050508] border-t border-white/[0.06] py-20 md:py-32">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,rgba(168,85,247,0.07)_0%,transparent_70%)] pointer-events-none" />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-16 md:mb-24">
+          <p className="font-mono text-[10.5px] tracking-[0.34em] uppercase text-purple-300/80 font-medium mb-4">
+            Showreel — Three Disciplines
+          </p>
+          <h2 className="font-display text-[clamp(2.25rem,7vw,4.9rem)] font-bold leading-[0.94] tracking-[-0.03em] text-white">
+            Three crafts.
+            <br />
+            <span className="bg-gradient-to-r from-purple-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+              One obsession.
+            </span>
+          </h2>
+          <p className="text-white/58 max-w-md mx-auto mt-5 text-[15px] leading-relaxed">
+            Click any card below to play the cut or inspect the campaign artwork full-screen.
+          </p>
+        </div>
+
+        <div className="space-y-24 md:space-y-32">
+          {showcaseBands.map((b, idx) => (
+            <motion.div
+              key={b.id}
+              id={b.id}
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="scroll-mt-24"
+            >
+              <div
+                className={`flex flex-col gap-5 mb-8 items-center text-center ${
+                  idx % 2 ? 'md:items-end md:text-right' : 'md:items-start md:text-left'
+                }`}
+              >
+                <div
+                  className={`flex items-center gap-3 sm:gap-6 justify-center ${
+                    idx % 2 ? 'md:flex-row-reverse md:justify-end' : 'md:justify-start'
+                  }`}
+                >
+                  <span className="num3d font-display text-[clamp(2rem,5.5vw,4.5rem)] font-bold leading-none select-none flex-shrink-0">
+                    {b.n}
+                  </span>
+                  <div className="min-w-0">
+                    <p
+                      className="font-mono text-[10px] tracking-[0.28em] uppercase mb-2 font-medium"
+                      style={{ color: b.tone.chip }}
+                    >
+                      {b.eyebrow}
+                    </p>
+                    <h3 className="font-display text-[clamp(1.85rem,6vw,4.2rem)] font-bold leading-[0.92] tracking-[-0.03em] text-white">
+                      {b.word1}{' '}
+                      <span className="bg-clip-text text-transparent" style={{ backgroundImage: b.tone.grad }}>
+                        {b.word2}.
+                      </span>
+                    </h3>
+                  </div>
+                </div>
+                <p className={`text-white/62 text-[14.5px] sm:text-[15.5px] leading-relaxed max-w-lg ${idx % 2 ? 'md:ml-auto' : ''}`}>
+                  {b.copy}
+                </p>
+                <div className={`flex flex-wrap gap-x-9 gap-y-3 justify-center ${idx % 2 ? 'md:justify-end' : 'md:justify-start'}`}>
+                  {b.stats.map(([v, l], i) => (
+                    <div key={i} className="flex flex-col">
+                      <span className="font-display text-2xl sm:text-[1.9rem] font-bold leading-none text-white tabular-nums">
+                        {v}
+                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45 mt-1.5">
+                        {l}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <ShowStrip items={b.items} dir={b.dir} glow={b.tone.glow} onSelectItem={handleSelect} />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ─── CONTACT & FOOTER ───
 const Contact = () => {
   const contactCards = [
     {
-      icon: <Mail size={24} />,
+      icon: <Mail size={22} />,
       title: 'Email',
-      subtitle: "Let's get in touch.",
+      subtitle: 'Direct project inquiries.',
       value: 'borntoflyrj@gmail.com',
       href: 'mailto:borntoflyrj@gmail.com',
     },
     {
-      icon: <Phone size={24} />,
+      icon: <Phone size={22} />,
       title: 'Phone',
-      subtitle: 'Give me a call.',
+      subtitle: 'Call or WhatsApp directly.',
       value: '+91 99936 81478',
       href: 'tel:+919993681478',
     },
     {
-      icon: <MapPin size={24} />,
+      icon: <MapPin size={22} />,
       title: 'Location',
-      subtitle: 'Where to find me.',
+      subtitle: 'Available across India & remote.',
       value: 'Jabalpur, Madhya Pradesh',
       href: null,
     },
   ];
 
   return (
-    <section id="contact" className="relative py-20 md:py-32 bg-[#050505] overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_100%,rgba(168,85,247,0.08)_0%,transparent_70%)] pointer-events-none" />
+    <section id="contact" className="relative py-20 md:py-28 bg-[#08090f] border-t border-white/[0.06] overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_100%,rgba(168,85,247,0.09)_0%,transparent_70%)] pointer-events-none" />
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12 md:mb-16">
-          <motion.p initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            className="text-[10px] tracking-[0.35em] uppercase text-purple-400/70 font-medium mb-5">
+        <div className="text-center mb-12 md:mb-14">
+          <p className="font-mono text-[10.5px] tracking-[0.32em] uppercase text-purple-300/80 font-medium mb-4">
             Get In Touch
-          </motion.p>
-          <span className="block overflow-hidden pb-[0.1em]">
-            <motion.h2
-              initial={{ y: "108%" }}
-              whileInView={{ y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[clamp(2.2rem,7vw,4.8rem)] font-bold leading-[1.04] tracking-tight"
-            >
-              Let's make something{" "}
-              <span className="italic bg-gradient-to-r from-purple-300 via-fuchsia-300 to-purple-200 bg-clip-text text-transparent">extraordinary</span>
-            </motion.h2>
-          </span>
-          <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
-            className="text-white/40 max-w-xl mx-auto mt-5">
-            Ready to bring your vision to life? Let's discuss your project.
-          </motion.p>
-          <motion.a
-            initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }}
+          </p>
+          <h2 className="font-display text-[clamp(2.15rem,6.5vw,4.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-white">
+            Let&apos;s craft something{' '}
+            <span className="bg-gradient-to-r from-purple-300 via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+              unforgettable.
+            </span>
+          </h2>
+          <p className="text-white/60 max-w-lg mx-auto mt-4 text-[15px]">
+            Have a commercial film, brand campaign, or motion project in mind? Reach out directly.
+          </p>
+          <a
             href="mailto:borntoflyrj@gmail.com"
-            className="group inline-block mt-7 text-[clamp(1.05rem,3vw,1.6rem)] font-display font-medium text-white/85 hover:text-white transition-colors duration-300"
+            className="pressable cursor-hot group inline-block mt-6 text-[clamp(1.1rem,3vw,1.55rem)] font-display font-medium text-white hover:text-purple-200 transition-colors"
           >
             borntoflyrj@gmail.com
-            <span className="block h-[1.5px] mt-1 bg-gradient-to-r from-purple-400 to-fuchsia-400 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-400 ease-out" />
-          </motion.a>
+            <span className="block h-[1.5px] mt-1 bg-gradient-to-r from-purple-400 to-cyan-300 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
+          </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-12">
-          {contactCards.map((card, i) => {
-            const Wrap: any = card.href ? "a" : "div";
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          {contactCards.map((card) => {
+            const Wrap: any = card.href ? 'a' : 'div';
             return (
-              <motion.div
+              <Wrap
                 key={card.title}
-                initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: i * 0.08 }}
+                href={card.href || undefined}
+                className="pressable cursor-hot group relative h-full overflow-hidden rounded-2xl p-6 sm:p-7 border border-white/[0.09] bg-[#0b0c13] hover:border-purple-400/40 transition-colors duration-250 flex flex-col items-start gap-5"
               >
-                <Wrap
-                  href={card.href || undefined}
-                  className="cursor-hot group relative h-full overflow-hidden rounded-2xl p-6 sm:p-7 border border-white/[0.08] bg-gradient-to-b from-white/[0.05] to-transparent hover:border-purple-500/40 transition-all duration-300 hover:-translate-y-1.5 flex flex-col items-start gap-5"
-                >
-                  <div className="absolute -top-16 -right-12 w-40 h-40 rounded-full bg-purple-600/20 opacity-0 group-hover:opacity-100 blur-3xl transition-opacity duration-500 pointer-events-none" />
-                  <div className="w-12 h-12 rounded-xl bg-purple-500/12 border border-purple-500/25 flex items-center justify-center text-purple-300 group-hover:scale-110 group-hover:border-purple-400/50 transition-all duration-300">
-                    {card.icon}
-                  </div>
-                  <div className="relative">
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-white/35 mb-1.5">{card.title}</p>
-                    <p className="text-white font-semibold text-[15px] group-hover:text-purple-200 transition-colors break-all">{card.value}</p>
-                    <p className="text-white/35 text-[12px] mt-1.5">{card.subtitle}</p>
-                  </div>
-                  {card.href && (
-                    <span className="absolute top-6 right-6 text-white/25 text-lg group-hover:text-purple-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300">↗</span>
-                  )}
-                </Wrap>
-              </motion.div>
+                <div className="w-12 h-12 rounded-xl bg-purple-500/12 border border-purple-400/25 flex items-center justify-center text-purple-300 group-hover:text-white group-hover:border-purple-400/50 transition-colors">
+                  {card.icon}
+                </div>
+                <div className="relative">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45 mb-1.5">
+                    {card.title}
+                  </p>
+                  <p className="text-white font-semibold text-[15.5px] group-hover:text-purple-200 transition-colors break-all">
+                    {card.value}
+                  </p>
+                  <p className="text-white/55 text-[12.5px] mt-1.5">{card.subtitle}</p>
+                </div>
+                {card.href && (
+                  <ArrowUpRight
+                    size={18}
+                    className="absolute top-6 right-6 text-white/30 group-hover:text-purple-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                  />
+                )}
+              </Wrap>
             );
           })}
         </div>
-
       </div>
     </section>
   );
 };
 
 const Footer = () => (
-  <footer className="py-8 border-t border-white/[0.07] bg-black">
-    <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-      <p className="text-white/25 text-[13px]">© {new Date().getFullYear()} Rahul Jain. All rights reserved.</p>
-      <p className="text-white/15 text-[12px] tracking-wide">Video Editor &amp; Motion Designer · Jabalpur</p>
+  <footer className="py-8 border-t border-white/[0.07] bg-[#050508]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <p className="text-white/45 text-[13px]">
+        © {new Date().getFullYear()} Rahul Jain. All rights reserved.
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-5 text-[12.5px] text-white/45">
+        <span>Video Editor &amp; Motion Designer · Jabalpur, India</span>
+        <a
+          href="/resume.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-white/75 hover:text-white underline underline-offset-4 decoration-white/25 hover:decoration-purple-400 transition-colors"
+        >
+          Resume
+        </a>
+      </div>
     </div>
   </footer>
 );
@@ -2761,8 +3249,8 @@ const ScrollToTop = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setVisible(window.scrollY > 500);
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setVisible(window.scrollY > 520);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -2770,270 +3258,154 @@ const ScrollToTop = () => {
     <AnimatePresence>
       {visible && (
         <motion.button
-          initial={{ opacity: 0, scale: 0.8 }}
+          type="button"
+          initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.8 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          transition={{ duration: 0.2 }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/20 transition-colors z-40"
+          className="pressable fixed bottom-5 right-5 sm:bottom-6 sm:right-6 w-11 h-11 rounded-full bg-[#0d0e16]/90 backdrop-blur-md border border-white/18 flex items-center justify-center text-white hover:bg-white hover:text-black transition-colors z-40 shadow-lg"
           aria-label="Scroll to top"
         >
-          <ArrowUp size={20} />
+          <ArrowUp size={18} />
         </motion.button>
       )}
     </AnimatePresence>
   );
 };
 
-// ─── CUSTOM MAGNETIC CURSOR (desktop pointer only) ───
+// ─── CUSTOM STUDIO CURSOR — STRICTLY DESKTOP POINTER-FINE ONLY (ZERO MOBILE ARTIFACTS) ───
 const CustomCursor = () => {
+  const [enabled, setEnabled] = useState(false);
+  const [label, setLabel] = useState('');
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    document.body.classList.add("has-custom-cursor");
-    let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, raf = 0;
+    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isFinePointer || isReduced) return;
+    setEnabled(true);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    document.body.classList.add('has-custom-cursor');
+    let x = -100;
+    let y = -100;
+    let rx = -100;
+    let ry = -100;
+    let shown = false;
+    let raf = 0;
+
     const move = (e: MouseEvent) => {
-      x = e.clientX; y = e.clientY;
-      if (dot.current) dot.current.style.transform = `translate(${x - 3}px, ${y - 3}px)`;
+      x = e.clientX;
+      y = e.clientY;
+      if (!shown) {
+        shown = true;
+        rx = x;
+        ry = y;
+        dot.current?.classList.add('visible');
+        ring.current?.classList.add('visible');
+      }
+      if (dot.current) dot.current.style.transform = `translate3d(${x - 3}px, ${y - 3}px, 0)`;
     };
+
     const loop = () => {
-      rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-      if (ring.current) ring.current.style.transform = `translate(${rx - 19}px, ${ry - 19}px)`;
+      rx += (x - rx) * 0.18;
+      ry += (y - ry) * 0.18;
+      if (ring.current) {
+        const half = ring.current.offsetWidth / 2 || 17;
+        ring.current.style.transform = `translate3d(${rx - half}px, ${ry - half}px, 0)`;
+      }
       raf = requestAnimationFrame(loop);
     };
+
     const over = (e: MouseEvent) => {
-      const hot = (e.target as HTMLElement)?.closest?.("a, button, .cursor-hot");
-      ring.current?.classList.toggle("hot", !!hot);
+      const target = e.target as HTMLElement | null;
+      const labeledEl = target?.closest?.('[data-cursor]') as HTMLElement | null;
+      const nextLabel = labeledEl?.getAttribute('data-cursor') || '';
+      setLabel(nextLabel);
+      const hot = !!target?.closest?.('a, button, .cursor-hot');
+      ring.current?.classList.toggle('labeled', !!nextLabel);
+      ring.current?.classList.toggle('hot', !nextLabel && hot);
     };
-    addEventListener("mousemove", move, { passive: true });
-    addEventListener("mouseover", over, { passive: true });
+
+    window.addEventListener('mousemove', move, { passive: true });
+    window.addEventListener('mouseover', over, { passive: true });
     raf = requestAnimationFrame(loop);
+
     return () => {
       cancelAnimationFrame(raf);
-      removeEventListener("mousemove", move);
-      removeEventListener("mouseover", over);
-      document.body.classList.remove("has-custom-cursor");
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseover', over);
+      document.body.classList.remove('has-custom-cursor');
     };
-  }, []);
-  return (<>
-    <div ref={dot} className="cursor-dot" aria-hidden="true" />
-    <div ref={ring} className="cursor-ring" aria-hidden="true" />
-  </>);
+  }, [enabled]);
+
+  if (!enabled) return null;
+
+  return (
+    <>
+      <div ref={dot} className="cursor-dot" aria-hidden="true" />
+      <div ref={ring} className="cursor-ring" aria-hidden="true">
+        {label && (
+          <span className="font-mono text-[9.5px] font-semibold tracking-[0.18em] text-white uppercase">
+            {label}
+          </span>
+        )}
+      </div>
+    </>
+  );
 };
 
-// ─── TOP SCROLL-PROGRESS BAR ───
 const ScrollProgress = () => {
   const { scrollYProgress } = useScroll();
   return <motion.div className="scroll-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />;
 };
 
-// ─── SHOWCASE TRIAD — 3 animated discipline sections (additive, gallery untouched) ───
-const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const thumbFallback = (e: React.SyntheticEvent<HTMLImageElement>) => {
-  const t = e.currentTarget;
-  if (t.src.includes("maxresdefault") || t.src.includes("sddefault")) {
-    const vidId = t.src.split("/vi/")[1]?.split("/")[0];
-    if (vidId) t.src = `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
-  }
-};
-
-type ShowItem = { img: string; t: string; k: string };
-type Tone = { glow: string; chip: string; grad: string };
-type Band = { id: string; n: string; eyebrow: string; word1: string; word2: string; copy: string; tone: Tone; stats: [string, string][]; items: ShowItem[]; dir: "left" | "right" };
-
-const showcaseBands: Band[] = [
-  {
-    id: "video-editing", n: "01", eyebrow: "Cut · Grade · Pace", word1: "Video", word2: "Editing",
-    copy: "Raw footage re-authored into rhythm — precision cuts, cinematic colour and sound design tuned so the viewer never looks away.",
-    tone: { glow: "rgba(168,85,247,0.42)", chip: "#c084fc", grad: "linear-gradient(90deg,#c084fc,#e879f9)" },
-    stats: [["120+", "Projects edited"], ["8M+", "Views driven"], ["6+ yrs", "Behind the cut"]],
-    dir: "left",
-    items: [
-      { img: ytThumb("aMfbbqBKJFk"), t: "Cinematic 4K Showreel", k: "Showreel" },
-      { img: ytThumb("lGdFXT4YXNE"), t: "Nakshatra — Launch Film", k: "Real Estate" },
-      { img: ytThumb("NyyMRQHWfcE"), t: "Cinematic Ad Film", k: "Advertising" },
-      { img: ytThumb("KK-4B8JKzBQ"), t: "Krishnashray — Senior Living", k: "Real Estate" },
-      { img: ytThumb("UVlZmflV9Kw"), t: "WCR — Railway Safety PSA", k: "Public Service" },
-      { img: ytThumb("iDjxRU1tiUw"), t: "HCET — Campus Promo", k: "Education" },
-      { img: ytThumb("_v_U-I4VKG4"), t: "Dr. Paul — Brand Reel", k: "Healthcare" },
-      { img: ytThumb("xknHIGn7GA4"), t: "SAM — Cricket World Cup", k: "Sports" },
-    ],
-  },
-  {
-    id: "graphic-design", n: "02", eyebrow: "Type · Grid · Brand", word1: "Graphic", word2: "Design",
-    copy: "Posters, campaigns and identity systems — bold typography on disciplined grids, a controlled palette and zero wasted pixels.",
-    tone: { glow: "rgba(236,72,153,0.42)", chip: "#f0abfc", grad: "linear-gradient(90deg,#f0abfc,#fb7185)" },
-    stats: [["300+", "Creatives shipped"], ["40+", "Brands served"], ["100%", "On-brand"]],
-    dir: "right",
-    items: [
-      { img: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776607927/MAR26_JKLC056_IPL_CAMP_MKV2B_OOH_ADPT_1-1_gwj2xs.jpg", t: "JK Lakshmi — IPL Campaign", k: "OOH" },
-      { img: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355393/portfolio/social/file_1.webp", t: "Social Creative Set", k: "Social" },
-      { img: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355439/portfolio/social/vectus.jpg", t: "Vectus — Brand Post", k: "Brand" },
-      { img: "https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg", t: "Udyam Villas — Brand Campaign", k: "Campaign" },
-      { img: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355437/portfolio/social/new.webp", t: "Festival Creative", k: "Festive" },
-      { img: "https://res.cloudinary.com/dijteej5k/image/upload/v1776355394/portfolio/social/file_2.webp", t: "Identity System", k: "Branding" },
-    ],
-  },
-  {
-    id: "motion-design", n: "03", eyebrow: "Keyframe · Kinetic · Flow", word1: "Motion", word2: "Design",
-    copy: "Title sequences, kinetic type and logo animation — every keyframe eased and timed to give a brand its heartbeat.",
-    tone: { glow: "rgba(34,211,238,0.42)", chip: "#67e8f9", grad: "linear-gradient(90deg,#67e8f9,#818cf8)" },
-    stats: [["90+", "Animations"], ["24 FPS", "Award · MAAC"], ["∞", "Ideas in motion"]],
-    dir: "left",
-    items: [
-      { img: ytThumb("hgdI993TCwE"), t: "Krishnashray — Motion Graphics", k: "Mograph" },
-      { img: "https://i.ytimg.com/vi/ckqwp5DZ154/hqdefault.jpg", t: "Motion Book Animation", k: "2D Animation" },
-      { img: ytThumb("TDVAYyk_rWU"), t: "Brain Discovery — Explainer", k: "Explainer" },
-      { img: ytThumb("4ooLnEDfc1s"), t: "World Environment Day — PSA", k: "Kinetic" },
-      { img: ytThumb("HygEDCPohh8"), t: "Udyam Villa — Promo", k: "Title Seq" },
-      { img: ytThumb("85ahifvJFXo"), t: "UCB — Brand Film", k: "Logo Anim" },
-    ],
-  },
-];
-
-const ShowStrip = ({ items, dir, glow }: { items: ShowItem[]; dir: "left" | "right"; glow: string }) => {
-  const doubled = [...items, ...items];
-  const offsets = ["0px", "26px", "12px", "32px"];
-  const rots = ["-3deg", "2.2deg", "-1.4deg", "3deg"];
-  return (
-    <div
-      className="overflow-hidden perspective -mx-4 sm:-mx-6 px-4 sm:px-6 strip-paused py-6"
-      style={{ WebkitMaskImage: "linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)", maskImage: "linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)" }}
-    >
-      <div
-        className={`tilt-row flex w-max ${dir === "left" ? "animate-strip" : "animate-strip-rev"}`}
-        style={{ transform: "rotateX(8deg) rotateZ(-1deg)", willChange: "transform" }}
-      >
-        {doubled.map((it, i) => (
-          <div
-            key={i}
-            className="show-card cursor-hot mr-5 sm:mr-6 w-[158px] h-[224px] sm:w-[196px] sm:h-[278px]"
-            style={{ marginTop: offsets[i % 4], ["--rot" as any]: rots[i % 4], ["--glow" as any]: glow }}
-          >
-            <img
-              src={it.img}
-              onError={it.img.includes("ytimg") ? thumbFallback : undefined}
-              loading="lazy" decoding="async" draggable={false} alt={it.t}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-            <span className="glare" aria-hidden="true" />
-            <div className="absolute top-3 left-3 z-[2] px-2 py-[3px] rounded-full bg-black/45 backdrop-blur-sm border border-white/15">
-              <span className="text-[8px] font-semibold uppercase tracking-[0.16em] text-white/80">{it.k}</span>
-            </div>
-            <div className="absolute bottom-0 left-0 right-0 z-[2] p-3.5">
-              <p className="text-white text-[13px] font-semibold leading-snug drop-shadow-md">{it.t}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const ShowcaseTriad = () => (
-  <section id="showreel" className="relative overflow-hidden bg-black border-t border-white/[0.05] py-20 md:py-32">
-    {/* Aurora gradient-mesh */}
-    <div className="aurora-field">
-      <div className="blob" style={{ width: 520, height: 520, left: "-8%", top: "4%", background: "radial-gradient(circle,#7c3aed,transparent 70%)", opacity: 0.4, animation: "auroraDrift 24s ease-in-out infinite" }} />
-      <div className="blob" style={{ width: 440, height: 440, right: "-6%", top: "34%", background: "radial-gradient(circle,#22d3ee,transparent 70%)", opacity: 0.32, animation: "auroraDrift2 28s ease-in-out infinite" }} />
-      <div className="blob" style={{ width: 560, height: 560, left: "24%", bottom: "-12%", background: "radial-gradient(circle,#db2777,transparent 70%)", opacity: 0.3, animation: "auroraDrift 32s ease-in-out infinite" }} />
-    </div>
-    <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:34px_34px] pointer-events-none" />
-
-    <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
-      {/* Triad header */}
-      <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16 md:mb-24">
-        <p className="text-[10px] tracking-[0.4em] uppercase text-purple-400/70 font-medium mb-5">( 02 ) — Showreel</p>
-        <h2 className="font-display text-[clamp(2.3rem,7.5vw,5.2rem)] font-extrabold leading-[0.92] tracking-tight text-white">
-          Three crafts.<br /><span className="text-shimmer">One obsession.</span>
-        </h2>
-        <p className="text-white/45 max-w-md mx-auto mt-6 text-sm leading-relaxed">
-          Every frame, every pixel, every keyframe — engineered to make people stop scrolling.
-        </p>
-      </motion.div>
-
-      <div className="space-y-24 md:space-y-36">
-        {showcaseBands.map((b, idx) => (
-          <motion.div
-            key={b.id} id={b.id}
-            initial={{ opacity: 0, y: 44 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="scroll-mt-24"
-          >
-            <div className={`flex flex-col gap-5 mb-9 items-center text-center ${idx % 2 ? "md:items-end md:text-right" : "md:items-start md:text-left"}`}>
-              <div className={`flex items-center gap-3 sm:gap-6 justify-center ${idx % 2 ? "md:flex-row-reverse md:justify-end" : "md:justify-start"}`}>
-                <span className="num3d font-display text-[clamp(1.9rem,6vw,5rem)] font-extrabold text-white/[0.08] leading-none select-none flex-shrink-0">{b.n}</span>
-                <div className="min-w-0">
-                  <p className="text-[10px] tracking-[0.34em] uppercase mb-2.5 font-medium" style={{ color: b.tone.chip }}>{b.eyebrow}</p>
-                  <h3 className="font-display text-[clamp(1.7rem,6.5vw,4.6rem)] font-extrabold leading-[0.9] tracking-tight text-white">
-                    {b.word1}{" "}
-                    <span className="bg-clip-text text-transparent" style={{ backgroundImage: b.tone.grad }}>{b.word2}.</span>
-                  </h3>
-                </div>
-              </div>
-              <p className={`text-white/50 text-[14px] sm:text-[15px] leading-relaxed max-w-lg ${idx % 2 ? "md:ml-auto" : ""}`}>{b.copy}</p>
-              <div className={`flex flex-wrap gap-x-9 gap-y-3 justify-center ${idx % 2 ? "md:justify-end" : "md:justify-start"}`}>
-                {b.stats.map(([v, l], i) => (
-                  <div key={i} className="flex flex-col">
-                    <span className="font-display text-2xl sm:text-[2rem] font-extrabold leading-none text-white">{v}</span>
-                    <span className="text-[10.5px] uppercase tracking-wider text-white/35 mt-1.5">{l}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <ShowStrip items={b.items} dir={b.dir} glow={b.tone.glow} />
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  </section>
-);
-
 export default function App() {
-  const [loading, setLoading] = useState(true);
-  const [showResume, setShowResume] = useState(false);
+  const [modalItem, setModalItem] = useState<WorkItem | null>(null);
+  const [selectedImage, setSelectedImage] = useState<{ src: string; title?: string } | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2400);
-    return () => clearTimeout(timer);
+  const handlePlayVideo = useCallback((item: WorkItem) => {
+    setModalItem(item);
+  }, []);
+
+  const handlePreviewImage = useCallback((src: string, title?: string) => {
+    setSelectedImage({ src, title });
   }, []);
 
   return (
-    <>
-      <AnimatePresence>
-        {loading && <Preloader />}
-      </AnimatePresence>
+    <div className="min-h-screen bg-[#050508] text-[#f4f4f8] font-sans">
+      <div className="vignette" aria-hidden="true" />
+      <ScrollProgress />
+      <CustomCursor />
+      <Header />
+      <main id="main-content">
+        <Hero onPlayVideo={handlePlayVideo} />
+        <About />
+        <ToolsMarquee />
+        <AiToolsSection />
+        <ServicesSection />
+        <ShowcaseTriad onPlayVideo={handlePlayVideo} onPreviewImage={handlePreviewImage} />
+        <ClientsSection />
+        <CreativeWorks onPlayVideo={handlePlayVideo} onPreviewImage={handlePreviewImage} />
+        <Contact />
+      </main>
+      <Footer />
+      <ScrollToTop />
 
+      {modalItem && <VideoModal item={modalItem} onClose={() => setModalItem(null)} />}
       <AnimatePresence>
-        {showResume && <ResumeModal onClose={() => setShowResume(false)} />}
+        {selectedImage && (
+          <ImageModal
+            src={selectedImage.src}
+            title={selectedImage.title}
+            onClose={() => setSelectedImage(null)}
+          />
+        )}
       </AnimatePresence>
-
-      {!loading && (
-        <div className="min-h-screen bg-black text-[#F0F0F0] font-sans selection:bg-white/30">
-          {/* Cinematic overlays — grain + vignette */}
-          <div className="film-grain" aria-hidden="true" />
-          <div className="vignette" aria-hidden="true" />
-          <ScrollProgress />
-          <CustomCursor />
-          <Header onOpenResume={() => window.open("/resume.html", "_blank", "noopener,noreferrer")} />
-          <main>
-            <Hero />
-            <About />
-            <ToolsMarquee />
-            <AiToolsSection />
-            <ServicesSection />
-            <ShowcaseTriad />
-            <ClientsSection />
-            <CreativeWorks />
-            <Contact />
-          </main>
-          <Footer />
-          <ScrollToTop />
-        </div>
-      )}
-    </>
+    </div>
   );
 }
