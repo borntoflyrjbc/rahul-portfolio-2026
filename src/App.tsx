@@ -1,11 +1,11 @@
-import * as THREE from 'three';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import {
   Menu, X, Mail, Layers, MonitorPlay, PenTool, ArrowUp, Film, Palette,
   Phone, MapPin, Download, Camera, Wand2, ImagePlay, Tv2, ArrowUpRight,
   Play, ChevronLeft, ChevronRight, Clapperboard, AudioLines, ScanFace,
-  SlidersHorizontal, Workflow, Radio, ArrowRight, Eye,
+  SlidersHorizontal, Workflow, Radio, ArrowRight, Eye, Sparkles, Scissors,
+  Aperture, Activity, CheckCircle2, Zap, Cpu, Volume2,
 } from 'lucide-react';
 
 type WorkItem = {
@@ -169,73 +169,6 @@ const allWorks: WorkItem[] = [
   { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355460/portfolio/social/WhatsApp_Image_2025-08-21_at_14.11.01_b0fba0ff.jpg', title: 'Creative Design', category: 'Graphics & Design' },
   { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg', title: 'Creative Design', category: 'Graphics & Design' },
   { type: 'image', src: 'https://res.cloudinary.com/dijteej5k/image/upload/v1776355462/portfolio/social/bbrxrcumu8ru7e0u9dw8.jpg', title: 'Creative Design', category: 'Graphics & Design' },
-];
-
-type HeroReelItem = {
-  id: string;
-  title: string;
-  discipline: string;
-  meta: string;
-  aspect: 'horizontal' | 'vertical';
-  thumb: string;
-  fallbackThumb: string;
-};
-
-const featuredHeroReels: HeroReelItem[] = [
-  {
-    id: 'aMfbbqBKJFk',
-    title: 'Cinematic 4K Showreel',
-    discipline: 'Showreel',
-    meta: '4K · 24 FPS · EDIT & MOTION',
-    aspect: 'horizontal',
-    thumb: 'https://i.ytimg.com/vi/aMfbbqBKJFk/maxresdefault.jpg',
-    fallbackThumb: 'https://i.ytimg.com/vi/aMfbbqBKJFk/hqdefault.jpg',
-  },
-  {
-    id: 'DxlG4S1B7jI',
-    title: 'CGI AI Product Commercial',
-    discipline: 'AI Commercial',
-    meta: '9:16 · GENERATIVE CGI & COMP',
-    aspect: 'vertical',
-    thumb: 'https://i.ytimg.com/vi/DxlG4S1B7jI/hqdefault.jpg',
-    fallbackThumb: 'https://i.ytimg.com/vi/DxlG4S1B7jI/mqdefault.jpg',
-  },
-  {
-    id: 'OEVnJtqnaLc',
-    title: 'SAM — End of Season Sale',
-    discipline: 'Brand Film',
-    meta: '16:9 · RETAIL CAMPAIGN CUT',
-    aspect: 'horizontal',
-    thumb: 'https://i.ytimg.com/vi/OEVnJtqnaLc/maxresdefault.jpg',
-    fallbackThumb: 'https://i.ytimg.com/vi/OEVnJtqnaLc/hqdefault.jpg',
-  },
-  {
-    id: 'UVlZmflV9Kw',
-    title: 'WCR — Railway Safety PSA',
-    discipline: 'Public Service',
-    meta: 'WEST CENTRAL RAILWAY',
-    aspect: 'vertical',
-    thumb: 'https://i.ytimg.com/vi/UVlZmflV9Kw/hqdefault.jpg',
-    fallbackThumb: 'https://i.ytimg.com/vi/UVlZmflV9Kw/mqdefault.jpg',
-  },
-  {
-    id: '4ooLnEDfc1s',
-    title: 'World Environment Day 2026',
-    discipline: 'Motion Graphics',
-    meta: '16:9 · KINETIC & GRADE',
-    aspect: 'horizontal',
-    thumb: 'https://i.ytimg.com/vi/4ooLnEDfc1s/maxresdefault.jpg',
-    fallbackThumb: 'https://i.ytimg.com/vi/4ooLnEDfc1s/hqdefault.jpg',
-  },
-  {
-    id: 'NyyMRQHWfcE',
-    title: 'Cinematic Brand Ad',
-    discipline: 'Advertising',
-    meta: '16:9 · COMMERCIAL EDIT',
-    aspect: 'horizontal',
-    thumb: 'https://i.ytimg.com/vi/NyyMRQHWfcE/maxresdefault.jpg',
-    fallbackThumb: 'https://i.ytimg.com/vi/NyyMRQHWfcE/hqdefault.jpg',
-  },
 ];
 
 const scrollToSection = (id: string) => {
@@ -529,41 +462,6 @@ const HeroAtmosphereShader = () => {
   );
 };
 
-// ─── PROCEDURAL STUDIO SOFTBOX REFLECTION MAP (0KB NETWORK, GLOSSY LUSION/MOTIONSITES METALS) ───
-function createStudioEnvMap(renderer: THREE.WebGLRenderer): THREE.Texture {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x06070d);
-
-  const panels: { pos: [number, number, number]; rot: [number, number, number]; size: [number, number]; color: number }[] = [
-    { pos: [0, 6, 2], rot: [Math.PI / 2, 0, 0], size: [10, 4], color: 0xffffff },
-    { pos: [-7, 2, 3], rot: [0, Math.PI / 2, 0], size: [8, 5], color: 0xa855f7 },
-    { pos: [7, 1, 3], rot: [0, -Math.PI / 2, 0], size: [8, 5], color: 0x22d3ee },
-    { pos: [0, -5, 4], rot: [-Math.PI / 2, 0, 0], size: [8, 3], color: 0x3b1d6b },
-    { pos: [0, 2, -7], rot: [0, 0, 0], size: [10, 4], color: 0xe879f9 },
-  ];
-
-  const geos: THREE.BufferGeometry[] = [];
-  const mats: THREE.Material[] = [];
-  panels.forEach((p) => {
-    const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
-    const mat = new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
-    mesh.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
-    envScene.add(mesh);
-    geos.push(geo);
-    mats.push(mat);
-  });
-
-  const rt = pmrem.fromScene(envScene, 0.04);
-  geos.forEach((g) => g.dispose());
-  mats.forEach((m) => m.dispose());
-  pmrem.dispose();
-  return rt.texture;
-}
-
 // ─── 3D SPECULAR TILT CARD WRAPPER (DESKTOP POINTER-FINE ONLY) ───
 const TiltCard3D: React.FC<{
   children: React.ReactNode;
@@ -614,375 +512,6 @@ const TiltCard3D: React.FC<{
       />
       <div className="relative z-10 h-full">{children}</div>
     </div>
-  );
-};
-
-// ─── HERO 3D CINEMA RIG (THREE.JS APERTURE RINGS + KEYFRAME SPLINE PULSES + SCROLL DEPTH) ───
-const Hero3DCinemaRig = () => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const parent = canvas.parentElement;
-    if (!parent) return;
-
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      return;
-    }
-
-    const isTouch = window.matchMedia('(hover: none)').matches;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 1.75));
-
-    let width = parent.clientWidth || window.innerWidth;
-    let height = parent.clientHeight || window.innerHeight;
-    renderer.setSize(width, height, false);
-
-    const scene = new THREE.Scene();
-    const envTex = createStudioEnvMap(renderer);
-    scene.environment = envTex;
-
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
-    camera.position.set(0, 0, 8.2);
-
-    // Cinema lights
-    scene.add(new THREE.AmbientLight(0xd8dcff, 0.4));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    keyLight.position.set(4, 5, 6);
-    scene.add(keyLight);
-    const violetLight = new THREE.PointLight(0xa855f7, 8, 22);
-    violetLight.position.set(-4.5, 2.2, 3.2);
-    scene.add(violetLight);
-    const cyanLight = new THREE.PointLight(0x22d3ee, 7, 22);
-    cyanLight.position.set(4.5, -1.8, 3.0);
-    scene.add(cyanLight);
-
-    const rig = new THREE.Group();
-    scene.add(rig);
-
-    const metalDark = new THREE.MeshStandardMaterial({
-      color: 0x171926,
-      metalness: 0.9,
-      roughness: 0.22,
-      envMapIntensity: 1.4,
-    });
-    const metalGlowViolet = new THREE.MeshStandardMaterial({
-      color: 0xc084fc,
-      emissive: 0x7e22ce,
-      emissiveIntensity: 0.7,
-      metalness: 0.78,
-      roughness: 0.18,
-      transparent: true,
-      opacity: 0.62,
-    });
-    const metalGlowCyan = new THREE.MeshStandardMaterial({
-      color: 0x67e8f9,
-      emissive: 0x0891b2,
-      emissiveIntensity: 0.65,
-      metalness: 0.75,
-      roughness: 0.2,
-      transparent: true,
-      opacity: 0.55,
-    });
-
-    // 1. Concentric 3D Anamorphic Aperture Rings in Deep Z-Space
-    const outerAperture = new THREE.Group();
-    outerAperture.position.set(isTouch ? 0 : 1.75, isTouch ? -0.4 : 0.05, -2.2);
-    const ringMain = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.026, 16, 96), metalDark);
-    const ringGlow = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.014, 12, 96), metalGlowViolet);
-    const ringInner = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.012, 12, 84), metalGlowCyan);
-    ringInner.rotation.y = 0.28;
-    outerAperture.add(ringMain, ringGlow, ringInner);
-
-    // 24 precision machined optical ticks via single-draw-call InstancedMesh
-    const tickGeo = new THREE.BoxGeometry(0.022, 0.14, 0.025);
-    const tickMat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      metalness: 0.9,
-      roughness: 0.2,
-      transparent: true,
-      opacity: 0.55,
-    });
-    const ticks = new THREE.InstancedMesh(tickGeo, tickMat, 24);
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      dummy.position.set(Math.cos(a) * 2.54, Math.sin(a) * 2.54, 0);
-      dummy.rotation.set(0, 0, a + Math.PI / 2);
-      dummy.scale.set(1, i % 3 === 0 ? 1.45 : 0.75, 1);
-      dummy.updateMatrix();
-      ticks.setMatrixAt(i, dummy.matrix);
-    }
-    ticks.instanceMatrix.needsUpdate = true;
-    outerAperture.add(ticks);
-    rig.add(outerAperture);
-
-    // 2. Dual 3D After-Effects Keyframe Bezier Spline Curves + Traveling Diamond Pulses
-    const pts1: THREE.Vector3[] = [];
-    const pts2: THREE.Vector3[] = [];
-    for (let i = 0; i <= 40; i++) {
-      const u = (i / 40) * 2 - 1;
-      pts1.push(new THREE.Vector3(u * 7.6, Math.sin(u * Math.PI * 1.35) * 1.05 - 0.55, Math.cos(u * Math.PI) * 1.15 - 1.6));
-      pts2.push(new THREE.Vector3(u * 7.2, -Math.sin(u * Math.PI * 1.15) * 0.88 + 0.65, -Math.cos(u * Math.PI) * 0.95 - 2.2));
-    }
-    const curve1 = new THREE.CatmullRomCurve3(pts1);
-    const curve2 = new THREE.CatmullRomCurve3(pts2);
-
-    const ribbon1 = new THREE.Mesh(
-      new THREE.TubeGeometry(curve1, 72, 0.016, 8, false),
-      new THREE.MeshStandardMaterial({
-        color: 0xa855f7,
-        emissive: 0x9333ea,
-        emissiveIntensity: 0.9,
-        transparent: true,
-        opacity: 0.34,
-        roughness: 0.25,
-      }),
-    );
-    const ribbon2 = new THREE.Mesh(
-      new THREE.TubeGeometry(curve2, 72, 0.012, 8, false),
-      new THREE.MeshStandardMaterial({
-        color: 0x22d3ee,
-        emissive: 0x06b6d4,
-        emissiveIntensity: 0.85,
-        transparent: true,
-        opacity: 0.28,
-        roughness: 0.25,
-      }),
-    );
-    rig.add(ribbon1, ribbon2);
-
-    // 6 Luminous 3D Keyframe Diamonds gliding along the Bezier curves
-    const keyframeGeo = new THREE.OctahedronGeometry(0.085, 0);
-    const kfMat1 = new THREE.MeshStandardMaterial({
-      color: 0xf5d0fe,
-      emissive: 0xc084fc,
-      emissiveIntensity: 1.4,
-      metalness: 0.6,
-      roughness: 0.15,
-    });
-    const kfMat2 = new THREE.MeshStandardMaterial({
-      color: 0xcffafe,
-      emissive: 0x22d3ee,
-      emissiveIntensity: 1.4,
-      metalness: 0.6,
-      roughness: 0.15,
-    });
-    const pulses: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; offset: number; speed: number }[] = [];
-    for (let i = 0; i < 6; i++) {
-      const onFirst = i % 2 === 0;
-      const mesh = new THREE.Mesh(keyframeGeo, onFirst ? kfMat1 : kfMat2);
-      rig.add(mesh);
-      pulses.push({
-        mesh,
-        curve: onFirst ? curve1 : curve2,
-        offset: i / 6,
-        speed: onFirst ? 0.075 : 0.06,
-      });
-    }
-
-    // 3. Sculpted Floating Glass Aspect Prisms (Left background depth)
-    const prismGroup = new THREE.Group();
-    const makeBeveledFrame = (w: number, h: number, accent: number) => {
-      const g = new THREE.Group();
-      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, 0.06));
-      g.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.42 })));
-      const glass = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, h),
-        new THREE.MeshPhysicalMaterial({
-          color: 0x0d1020,
-          metalness: 0.2,
-          roughness: 0.12,
-          clearcoat: 1,
-          transparent: true,
-          opacity: 0.22,
-          side: THREE.DoubleSide,
-        }),
-      );
-      g.add(glass);
-      return g;
-    };
-    const widePrism = makeBeveledFrame(1.85, 1.04, 0xc084fc);
-    widePrism.position.set(-4.1, 1.55, -2.1);
-    widePrism.rotation.set(0.14, 0.36, -0.08);
-    const vertPrism = makeBeveledFrame(0.82, 1.45, 0x22d3ee);
-    vertPrism.position.set(4.55, -1.35, -1.5);
-    vertPrism.rotation.set(-0.1, -0.35, 0.1);
-    if (!isTouch) {
-      prismGroup.add(widePrism, vertPrism);
-      rig.add(prismGroup);
-    }
-
-    // 4. Restrained 3D Cinema Bokeh Dust Motes (160 depth-layered particles)
-    const pCount = isTouch ? 75 : 160;
-    const pGeo = new THREE.BufferGeometry();
-    const pPos = new Float32Array(pCount * 3);
-    const pCol = new Float32Array(pCount * 3);
-    const cV = new THREE.Color(0xc084fc);
-    const cC = new THREE.Color(0x22d3ee);
-    const cW = new THREE.Color(0xf8fafc);
-    for (let i = 0; i < pCount; i++) {
-      pPos[i * 3] = (Math.random() - 0.5) * 14;
-      pPos[i * 3 + 1] = (Math.random() - 0.5) * 8.5;
-      pPos[i * 3 + 2] = (Math.random() - 0.5) * 5.5 - 1.2;
-      const pick = Math.random();
-      const c = pick < 0.45 ? cV : pick < 0.8 ? cC : cW;
-      pCol[i * 3] = c.r;
-      pCol[i * 3 + 1] = c.g;
-      pCol[i * 3 + 2] = c.b;
-    }
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
-    const dust = new THREE.Points(
-      pGeo,
-      new THREE.PointsMaterial({
-        size: 0.032,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.46,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    rig.add(dust);
-
-    // Pre-allocated scratch vector (zero GC in animation loop)
-    const _pt = new THREE.Vector3();
-    let targetMouseX = 0;
-    let targetMouseY = 0;
-    let curMouseX = 0;
-    let curMouseY = 0;
-    let targetScroll = 0;
-    let curScroll = 0;
-
-    const onMouseMove = (e: MouseEvent) => {
-      targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMouseY = (e.clientY / window.innerHeight - 0.5) * -2;
-    };
-    const onScroll = () => {
-      targetScroll = Math.min(1, window.scrollY / Math.max(window.innerHeight, 600));
-    };
-    if (!isTouch) window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    const onResize = () => {
-      if (!parent) return;
-      width = parent.clientWidth || window.innerWidth;
-      height = parent.clientHeight || window.innerHeight;
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
-    };
-    const ro = new ResizeObserver(onResize);
-    ro.observe(parent);
-
-    let onScreen = true;
-    let raf = 0;
-    let stopped = false;
-    let elapsed = 0;
-    const clock = new THREE.Clock();
-
-    const renderFrame = (dt: number) => {
-      elapsed += dt;
-      curMouseX = THREE.MathUtils.damp(curMouseX, targetMouseX, 3.8, dt);
-      curMouseY = THREE.MathUtils.damp(curMouseY, targetMouseY, 3.8, dt);
-      curScroll = THREE.MathUtils.damp(curScroll, targetScroll, 5.0, dt);
-
-      // Camera crane push-in on scroll + smooth pointer parallax
-      camera.position.x = curMouseX * 0.48;
-      camera.position.y = curMouseY * 0.32 - curScroll * 0.6;
-      camera.position.z = 8.2 - curScroll * 2.1;
-      camera.lookAt(0, -curScroll * 0.25, -1.2);
-
-      // Kinetic rotation on aperture rings & prisms
-      rig.rotation.y = curMouseX * 0.14;
-      rig.rotation.x = curMouseY * 0.09 + curScroll * 0.22;
-
-      outerAperture.rotation.z = elapsed * 0.08;
-      ringInner.rotation.z = -elapsed * 0.14;
-      ringGlow.rotation.x = Math.sin(elapsed * 0.4) * 0.18;
-
-      widePrism.position.y = 1.55 + Math.sin(elapsed * 0.7) * 0.16;
-      widePrism.rotation.z = -0.08 + Math.cos(elapsed * 0.5) * 0.04;
-      vertPrism.position.y = -1.35 + Math.cos(elapsed * 0.65) * 0.16;
-      vertPrism.rotation.z = 0.1 + Math.sin(elapsed * 0.55) * 0.04;
-
-      // Move 3D keyframe diamonds continuously along Bezier spline curves
-      for (let i = 0; i < pulses.length; i++) {
-        const p = pulses[i];
-        const t = (elapsed * p.speed + p.offset) % 1;
-        p.curve.getPointAt(t, _pt);
-        p.mesh.position.copy(_pt);
-        p.mesh.rotation.y = elapsed * 1.6 + i;
-        p.mesh.rotation.x = elapsed * 1.1;
-      }
-
-      dust.rotation.y = elapsed * 0.025;
-      renderer.render(scene, camera);
-    };
-
-    const tick = () => {
-      raf = 0;
-      const dt = Math.min(clock.getDelta(), 0.1);
-      renderFrame(dt);
-      if (!stopped && onScreen && !document.hidden && !reduced.matches) {
-        raf = requestAnimationFrame(tick);
-      }
-    };
-
-    const refresh = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      if (stopped) return;
-      clock.getDelta();
-      if (reduced.matches) {
-        renderFrame(0.016);
-      } else if (onScreen && !document.hidden) {
-        raf = requestAnimationFrame(tick);
-      }
-    };
-
-    const io = new IntersectionObserver((entries) => {
-      onScreen = entries[entries.length - 1].isIntersecting;
-      refresh();
-    });
-    io.observe(canvas);
-    document.addEventListener('visibilitychange', refresh);
-    reduced.addEventListener('change', refresh);
-    refresh();
-
-    return () => {
-      stopped = true;
-      cancelAnimationFrame(raf);
-      if (!isTouch) window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('scroll', onScroll);
-      ro.disconnect();
-      io.disconnect();
-      document.removeEventListener('visibilitychange', refresh);
-      reduced.removeEventListener('change', refresh);
-      envTex.dispose();
-      renderer.dispose();
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="absolute inset-0 w-full h-full block pointer-events-none z-[1] opacity-50 lg:opacity-95"
-    />
   );
 };
 
@@ -1171,57 +700,167 @@ const Header = () => {
   );
 };
 
-// ─── HERO SECTION — DIRECTOR'S DARKROOM + INTERACTIVE 3D SHOWREEL STAGE ───
-const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
+// ─── HERO SECTION — DIRECTOR'S DARKROOM + 3D SPATIAL POST-PRODUCTION SUITE (VIDEO-FREE) ───
+type HeroSuiteMode = 'cut' | 'motion' | 'finish';
+
+interface HeroTrackClip {
+  start: number;
+  width: number;
+  label: string;
+}
+
+interface HeroSuitePreset {
+  id: HeroSuiteMode;
+  index: string;
+  tab: string;
+  badge: string;
+  spec: string;
+  curveLabel: string;
+  curveSvg: string;
+  p1: [number, number];
+  p2: [number, number];
+  accent: string;
+  accentGlow: string;
+  tracks: { code: string; name: string; color: string; clips: HeroTrackClip[] }[];
+}
+
+const HERO_SUITE_PRESETS: HeroSuitePreset[] = [
+  {
+    id: 'cut',
+    index: '01',
+    tab: 'Editorial Cut',
+    badge: 'FRAME-ACCURATE STORY RHYTHM',
+    spec: '4K DCI · 24.00 FPS · J-CUT & BEAT LOCK',
+    curveLabel: 'cubic-bezier(0.16, 1, 0.3, 1) · Speed Ramp',
+    curveSvg: 'M 14 78 C 52 78, 56 14, 206 14',
+    p1: [52, 78],
+    p2: [56, 14],
+    accent: '#c084fc',
+    accentGlow: 'rgba(192, 132, 252, 0.25)',
+    tracks: [
+      { code: 'V3', name: 'AI & VFX SYNTH', color: '#22d3ee', clips: [{ start: 8, width: 28, label: 'CGI Plate' }, { start: 48, width: 38, label: 'Composite Lock' }] },
+      { code: 'V2', name: 'MOTION OVERLAY', color: '#c084fc', clips: [{ start: 4, width: 34, label: 'Title Reveal' }, { start: 44, width: 24, label: 'Lower Third' }, { start: 72, width: 24, label: 'Brand Sting' }] },
+      { code: 'V1', name: 'MASTER STORY CUT', color: '#818cf8', clips: [{ start: 0, width: 22, label: 'Hook' }, { start: 23, width: 29, label: 'Build' }, { start: 53, width: 25, label: 'Climax' }, { start: 79, width: 21, label: 'Resolve' }] },
+      { code: 'CC', name: 'COLOR & GRAIN', color: '#f472b6', clips: [{ start: 0, width: 100, label: '35mm Film Contrast & Halation Pass' }] },
+    ],
+  },
+  {
+    id: 'motion',
+    index: '02',
+    tab: 'Motion Graph',
+    badge: 'KINETIC TYPOGRAPHY & GRAPH CURVES',
+    spec: '60.00 FPS · SPRING & BEZIER CHOREOGRAPHY',
+    curveLabel: 'cubic-bezier(0.34, 1.42, 0.44, 1) · Snap Overshoot',
+    curveSvg: 'M 14 78 C 68 78, 76 6, 206 18',
+    p1: [68, 78],
+    p2: [76, 6],
+    accent: '#22d3ee',
+    accentGlow: 'rgba(34, 211, 238, 0.24)',
+    tracks: [
+      { code: 'K3', name: 'CAMERA & 3D NULL', color: '#22d3ee', clips: [{ start: 0, width: 42, label: 'Dolly Push-In' }, { start: 45, width: 52, label: 'Parallax Orbit' }] },
+      { code: 'K2', name: 'KINETIC TYPE RIG', color: '#e879f9', clips: [{ start: 6, width: 28, label: 'Mask Wipe' }, { start: 38, width: 32, label: 'Kerning Snap' }, { start: 73, width: 24, label: 'Lockup' }] },
+      { code: 'K1', name: 'SHAPE & VECTOR', color: '#a855f7', clips: [{ start: 2, width: 46, label: 'Morph Sequence' }, { start: 51, width: 45, label: 'Glow Sweep' }] },
+      { code: 'FX', name: 'OPTICAL GLOW', color: '#38bdf8', clips: [{ start: 12, width: 78, label: 'Anamorphic Specular Highlight' }] },
+    ],
+  },
+  {
+    id: 'finish',
+    index: '03',
+    tab: 'Color & Sound',
+    badge: 'BROADCAST GRADE & -14 LUFS MASTER',
+    spec: 'REC.709 / ACES · STEREO BROADCAST MIX',
+    curveLabel: 'S-Curve Tonal Contrast · Highlight Roll-Off',
+    curveSvg: 'M 14 78 C 92 76, 114 16, 206 14',
+    p1: [92, 76],
+    p2: [114, 16],
+    accent: '#34d399',
+    accentGlow: 'rgba(52, 211, 153, 0.22)',
+    tracks: [
+      { code: 'GD', name: 'TONAL LOOK LUT', color: '#34d399', clips: [{ start: 0, width: 56, label: 'Skin-Tone Isolation' }, { start: 58, width: 42, label: 'Shadow Lift & Rim' }] },
+      { code: 'VO', name: 'DIALOGUE TRACK', color: '#fbbf24', clips: [{ start: 4, width: 38, label: 'Voice Clarity' }, { start: 47, width: 46, label: 'Broadcast Presence' }] },
+      { code: 'SF', name: 'DIEGETIC FOLEY', color: '#22d3ee', clips: [{ start: 10, width: 20, label: 'Whoosh' }, { start: 40, width: 18, label: 'Impact Hit' }, { start: 70, width: 24, label: 'Riser Tail' }] },
+      { code: 'MX', name: 'SCORE -14 LUFS', color: '#c084fc', clips: [{ start: 0, width: 100, label: 'Auto-Ducked Stereo Commercial Master' }] },
+    ],
+  },
+];
+
+const HERO_WAVE_BARS = [
+  0.34, 0.62, 0.85, 0.52, 0.94, 0.74, 0.41, 0.68, 0.91, 0.56, 0.35, 0.77,
+  0.96, 0.64, 0.48, 0.82, 0.59, 0.38, 0.73, 0.89, 0.67, 0.44, 0.86, 0.95,
+  0.58, 0.42, 0.76, 0.88, 0.51, 0.69, 0.83, 0.47,
+];
+
+function evalCubicBezier1D(p0: number, p1: number, p2: number, p3: number, t: number): number {
+  const u = 1 - t;
+  return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+}
+
+const Hero = () => {
   const tools = ['Premiere Pro', 'After Effects', 'Photoshop', 'Illustrator', 'AI Video & Motion'];
   const prefersReducedMotion = useReducedMotion();
-  const [activeReelIdx, setActiveReelIdx] = useState(0);
-  const [isHoveringDeck, setIsHoveringDeck] = useState(false);
+  const [suiteMode, setSuiteMode] = useState<HeroSuiteMode>('cut');
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [playheadPct, setPlayheadPct] = useState(34);
+  const isScrubbingRef = useRef(false);
 
   const tcRef = useRef<HTMLSpanElement | null>(null);
   const deckCardRef = useRef<HTMLDivElement | null>(null);
   const glareRef = useRef<HTMLDivElement | null>(null);
+  const timelineRef = useRef<HTMLDivElement | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
 
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroSectionRef,
     offset: ['start start', 'end start'],
   });
-  const heroStageY = useTransform(heroScroll, [0, 1], [0, 56]);
-  const heroDeckScale = useTransform(heroScroll, [0, 1], [1, 0.94]);
+  const heroStageY = useTransform(heroScroll, [0, 1], [0, 48]);
+  const heroDeckScale = useTransform(heroScroll, [0, 1], [1, 0.95]);
 
-  // Live 24fps director timecode — DOM-direct, zero React re-renders
+  const preset = HERO_SUITE_PRESETS.find((p) => p.id === suiteMode) || HERO_SUITE_PRESETS[0];
+
+  useEffect(() => {
+    if (prefersReducedMotion || isInteracting) return;
+    const id = window.setInterval(() => {
+      setSuiteMode((prev) => {
+        const idx = HERO_SUITE_PRESETS.findIndex((p) => p.id === prev);
+        return HERO_SUITE_PRESETS[(idx + 1) % HERO_SUITE_PRESETS.length].id;
+      });
+    }, 6200);
+    return () => window.clearInterval(id);
+  }, [prefersReducedMotion, isInteracting]);
+
   useEffect(() => {
     if (prefersReducedMotion) return;
     let raf = 0;
-    const start = performance.now();
+    let last = performance.now();
+    const start = last;
     const tick = (now: number) => {
-      const el = tcRef.current;
-      if (el) {
-        const t = (now - start) / 1000;
-        const f = Math.floor((t % 1) * 24);
-        const s = Math.floor(t % 60);
-        const m = Math.floor(t / 60) % 60;
-        el.textContent = `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+
+      if (!isScrubbingRef.current) {
+        setPlayheadPct((p) => (p + dt * 11.5) % 100);
       }
+
+      const t = (now - start) / 1000;
+      const f = Math.floor((t % 1) * 24);
+      const s = Math.floor(t % 60);
+      const m = Math.floor(t / 60) % 60;
+      const tc = `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+      if (tcRef.current) tcRef.current.textContent = tc;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [prefersReducedMotion]);
 
-  // Auto-advance featured cinema reel every 6.5s (pauses on hover or reduced motion)
-  useEffect(() => {
-    if (prefersReducedMotion || isHoveringDeck) return;
-    const id = window.setInterval(() => {
-      setActiveReelIdx((prev) => (prev + 1) % featuredHeroReels.length);
-    }, 6500);
-    return () => window.clearInterval(id);
-  }, [prefersReducedMotion, isHoveringDeck]);
+  const totalFrames = Math.floor((playheadPct / 100) * 30 * 24);
+  const playSec = String(Math.floor(totalFrames / 24)).padStart(2, '0');
+  const playFrm = String(totalFrames % 24).padStart(2, '0');
 
-  const activeReel = featuredHeroReels[activeReelIdx];
-  const prevReelIdx = (activeReelIdx - 1 + featuredHeroReels.length) % featuredHeroReels.length;
-  const nextReelIdx = (activeReelIdx + 1) % featuredHeroReels.length;
+  const tCurve = Math.max(0, Math.min(1, playheadPct / 100));
+  const kfX = evalCubicBezier1D(14, preset.p1[0], preset.p2[0], 206, tCurve);
+  const kfY = evalCubicBezier1D(78, preset.p1[1], preset.p2[1], preset.id === 'motion' ? 18 : 14, tCurve);
 
   const handleDeckMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || e.pointerType !== 'mouse') return;
@@ -1230,40 +869,48 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
     const rect = card.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `perspective(1200px) rotateY(${nx * 16}deg) rotateX(${ny * -12}deg) translateZ(14px)`;
+    card.style.transform = `perspective(1400px) rotateY(${nx * 15}deg) rotateX(${ny * -11}deg)`;
     if (glareRef.current) {
       glareRef.current.style.opacity = '1';
-      glareRef.current.style.background = `radial-gradient(circle 320px at ${(nx + 0.5) * 100}% ${(ny + 0.5) * 100}%, rgba(255,255,255,0.22), rgba(192,132,252,0.08) 40%, transparent 68%)`;
+      glareRef.current.style.background = `radial-gradient(360px circle at ${(nx + 0.5) * 100}% ${(ny + 0.5) * 100}%, rgba(255,255,255,0.16), ${preset.accentGlow} 42%, transparent 72%)`;
     }
   };
 
   const handleDeckLeave = () => {
-    setIsHoveringDeck(false);
+    setIsInteracting(false);
+    isScrubbingRef.current = false;
     const card = deckCardRef.current;
-    if (card) card.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg) translateZ(0px)';
+    if (card) card.style.transform = 'perspective(1400px) rotateY(0deg) rotateX(0deg)';
     if (glareRef.current) glareRef.current.style.opacity = '0';
   };
 
-  const openReel = (reel: HeroReelItem) => {
-    onPlayVideo({
-      id: reel.id,
-      title: reel.title,
-      category: 'Video & Motion',
-      aspect: reel.aspect,
-      thumbnail: reel.thumb,
-    });
+  const scrubTimeline = (clientX: number) => {
+    const el = timelineRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
+    setPlayheadPct(pct);
   };
 
   return (
     <section ref={heroSectionRef} className="relative min-h-[100svh] flex items-center overflow-hidden bg-[#050508] pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-24 lg:pb-14">
       {/* Seamless Scrolltide WebGL2 Cinema Darkroom Shader */}
       <HeroAtmosphereShader />
-      {/* Interactive 3D Three.js Cinema Aperture & Keyframe Spline Rig */}
-      <Hero3DCinemaRig />
-      {/* Smooth bottom obsidian apron into About section */}
+      {/* Subtle architectural darkroom grid & bottom obsidian blend */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] opacity-[0.14]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+          maskImage: 'radial-gradient(ellipse 75% 65% at 62% 50%, black 25%, transparent 80%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 62% 50%, black 25%, transparent 80%)',
+        }}
+      />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050508] to-transparent z-[2]" />
 
-      {/* Subtle architectural film-gate hairlines (desktop only — zero mobile collision) */}
+      {/* Subtle architectural film-gate hairlines (desktop only) */}
       <div className="hidden lg:block pointer-events-none absolute inset-x-8 top-24 bottom-8 border border-white/[0.04] rounded-[28px] z-[1]" />
       <div className="hidden lg:flex pointer-events-none absolute top-[104px] left-12 items-center gap-2 z-[2] font-mono text-[9.5px] tracking-[0.24em] text-white/35 uppercase">
         <span>4K DCI</span>
@@ -1271,20 +918,19 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
         <span>24.00 FPS</span>
       </div>
       <div className="hidden lg:flex pointer-events-none absolute top-[104px] right-12 items-center gap-2 z-[2] font-mono text-[9.5px] tracking-[0.24em] text-white/40 uppercase">
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-        <span>REC</span>
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+        <span>STUDIO LIVE</span>
         <span className="text-white/15">·</span>
         <span ref={tcRef} className="tabular-nums text-white/60 w-[80px] text-right">
           00:00:00:00
         </span>
       </div>
 
-      {/* Main Split Editorial + Cinema Stage Container */}
+      {/* Main Split Editorial + 3D Spatial Director Workbench */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-10 items-center">
-          {/* LEFT 6 COLS — Editorial Identity & Clear Actions */}
+          {/* LEFT 6 COLS — Editorial Identity & Clear Video-Free Actions */}
           <div className="lg:col-span-6 text-left">
-            {/* Compact Director Metadata Line */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1299,8 +945,7 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
               <span>Jabalpur, India</span>
             </motion.div>
 
-            {/* Architectural Display Headline */}
-            <h1 className="font-display font-bold tracking-[-0.035em] text-white">
+            <h1 className="font-display font-bold tracking-[-0.032em] text-white">
               <span className="block overflow-hidden pb-[0.04em]">
                 <motion.span
                   initial={prefersReducedMotion ? false : { y: '105%', opacity: 0.2 }}
@@ -1316,7 +961,7 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
                   initial={prefersReducedMotion ? false : { y: '105%', opacity: 0.2 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className="block text-[clamp(1.42rem,4.7vw,2.65rem)] leading-[1.06] font-semibold tracking-[-0.025em]"
+                  className="block text-[clamp(1.42rem,4.7vw,2.65rem)] leading-[1.06] font-semibold tracking-[-0.02em]"
                 >
                   <span className="text-white/90">Graphics</span>{' '}
                   <span className="text-white/35 font-normal">&amp;</span>{' '}
@@ -1327,7 +972,6 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
               </span>
             </h1>
 
-            {/* Positioning Statement */}
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1337,7 +981,6 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
               Crafting high-impact commercial edits, motion systems, and broadcast visuals — elevated with modern human-led AI production workflows.
             </motion.p>
 
-            {/* Primary + Secondary CTAs */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1346,23 +989,22 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
             >
               <button
                 type="button"
-                onClick={() => openReel(featuredHeroReels[0])}
-                data-cursor="PLAY"
+                onClick={() => scrollToSection('creative-works')}
                 className="pressable cursor-hot group min-h-[52px] pl-3 pr-7 py-2 rounded-full bg-white text-[#06060b] font-semibold text-[14.5px] flex items-center justify-center gap-3 shadow-[0_14px_38px_rgba(168,85,247,0.22)] hover:bg-purple-50"
               >
                 <span className="w-9 h-9 rounded-full bg-[#06060b] text-white grid place-items-center group-hover:scale-105 transition-transform duration-200">
-                  <Play size={14} className="fill-current translate-x-[1px]" />
+                  <ArrowUpRight size={16} />
                 </span>
-                <span>Play 4K Showreel</span>
+                <span>Explore My Work</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => scrollToSection('creative-works')}
+                onClick={() => scrollToSection('showreel')}
                 className="pressable cursor-hot min-h-[52px] px-7 rounded-full bg-white/[0.06] hover:bg-white/[0.11] text-white font-semibold text-[14.5px] border border-white/[0.14] hover:border-purple-400/45 flex items-center justify-center gap-2"
               >
-                <span>Watch My Work</span>
-                <ArrowUpRight size={16} className="text-white/65" />
+                <Layers size={15} className="text-purple-300" />
+                <span>Showreel &amp; Crafts</span>
               </button>
 
               <button
@@ -1375,7 +1017,6 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
               </button>
             </motion.div>
 
-            {/* Minimal Software Index Strip */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1393,186 +1034,330 @@ const Hero = ({ onPlayVideo }: { onPlayVideo: (item: WorkItem) => void }) => {
             </motion.div>
           </div>
 
-          {/* RIGHT 6 COLS — Interactive 3D Perspective Showreel Deck (Real Work Above the Fold) */}
+          {/* RIGHT 6 COLS — Interactive 3D Spatial Post-Production & Motion Suite (Zero Videos!) */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             style={prefersReducedMotion ? undefined : { y: heroStageY, scale: heroDeckScale }}
             transition={{ duration: 0.8, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 relative"
-            onMouseEnter={() => setIsHoveringDeck(true)}
+            onMouseEnter={() => setIsInteracting(true)}
             onMouseLeave={handleDeckLeave}
           >
-            {/* Layered 3D Depth Stack (Prev / Active / Next real work thumbnails) */}
-            <div className="relative mx-auto max-w-[600px] lg:max-w-none hero-float-3d" style={{ perspective: '1400px' }}>
-              {/* Background Left Ghost Plate (Desktop) */}
-              <button
-                type="button"
-                onClick={() => setActiveReelIdx(prevReelIdx)}
-                aria-label={`Previous cut: ${featuredHeroReels[prevReelIdx].title}`}
-                className="hidden sm:block absolute -left-8 top-5 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.14] opacity-60 hover:opacity-90 transition-all duration-300 z-0 shadow-2xl"
-                style={{ transform: 'perspective(1100px) rotateY(24deg) translateZ(-36px) scale(0.88)' }}
-              >
-                <img
-                  src={featuredHeroReels[prevReelIdx].thumb}
-                  onError={(e) => { e.currentTarget.src = featuredHeroReels[prevReelIdx].fallbackThumb; }}
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-black/48" />
-              </button>
-
-              {/* Background Right Ghost Plate (Desktop) */}
-              <button
-                type="button"
-                onClick={() => setActiveReelIdx(nextReelIdx)}
-                aria-label={`Next cut: ${featuredHeroReels[nextReelIdx].title}`}
-                className="hidden sm:block absolute -right-8 top-5 bottom-12 w-28 rounded-2xl overflow-hidden border border-white/[0.14] opacity-60 hover:opacity-90 transition-all duration-300 z-0 shadow-2xl"
-                style={{ transform: 'perspective(1100px) rotateY(-24deg) translateZ(-36px) scale(0.88)' }}
-              >
-                <img
-                  src={featuredHeroReels[nextReelIdx].thumb}
-                  onError={(e) => { e.currentTarget.src = featuredHeroReels[nextReelIdx].fallbackThumb; }}
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-black/48" />
-              </button>
-
-              {/* Active Cinema Monitor Shell — True 3D Layered Depth */}
+            <div className="relative mx-auto max-w-[610px] lg:max-w-none hero-float-3d" style={{ perspective: '1400px' }}>
               <div
                 ref={deckCardRef}
                 onPointerMove={handleDeckMove}
-                className="preserve-3d relative z-10 rounded-[22px] sm:rounded-[26px] bg-[#0b0c13]/95 border border-white/[0.13] p-2.5 sm:p-3 shadow-[0_38px_100px_-24px_rgba(0,0,0,0.95),0_0_40px_rgba(168,85,247,0.12),inset_0_1px_0_rgba(255,255,255,0.1)] transition-transform duration-300 ease-out will-change-transform"
+                className="preserve-3d relative transition-transform duration-300 ease-out will-change-transform"
               >
-                {/* Top Monitor Header Bar */}
-                <div className="flex items-center justify-between px-2 pb-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-white/50">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 flex-shrink-0" />
-                    <span className="truncate text-white/75">{activeReel.discipline}</span>
+                {/* Plane -1: Ambient Optical Halo Ring Behind Glass Console */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-4 rounded-[34px] opacity-75 blur-2xl transition-colors duration-500"
+                  style={{
+                    transform: 'translateZ(-26px)',
+                    background: `radial-gradient(circle at 60% 35%, ${preset.accentGlow}, rgba(168,85,247,0.12) 48%, transparent 74%)`,
+                  }}
+                />
+
+                {/* Plane +2: Top-Right Floating 3D Parallax Telemetry Pill */}
+                <div
+                  className="hidden sm:flex items-center gap-2.5 absolute -top-4 right-5 z-30 px-3.5 py-2 rounded-2xl bg-[#10121d]/92 backdrop-blur-xl border border-white/[0.15] shadow-[0_20px_45px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.14)] pointer-events-none"
+                  style={{ transform: 'translateZ(54px)' }}
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+                  <div className="font-mono leading-tight">
+                    <span className="block text-[10.5px] font-semibold text-white tracking-[0.14em] uppercase">
+                      6+ Yrs · 139+ Works
+                    </span>
+                    <span className="block text-[9px] text-white/50 tracking-[0.16em] uppercase">
+                      Broadcast &amp; Brand Ready
+                    </span>
                   </div>
-                  <span className="tabular-nums flex-shrink-0">
-                    0{activeReelIdx + 1} / 0{featuredHeroReels.length}
-                  </span>
                 </div>
 
-                {/* 16:9 Cinema Frame Stage — Click to Play Immediately */}
-                <button
-                  type="button"
-                  onClick={() => openReel(activeReel)}
-                  data-cursor="PLAY"
-                  aria-label={`Play ${activeReel.title}`}
-                  className="cursor-hot group relative block w-full aspect-video rounded-[14px] sm:rounded-[18px] overflow-hidden bg-[#06060b] text-left"
+                {/* Plane +3: Bottom-Left Floating 3D Parallax Mastering Pill */}
+                <div
+                  className="hidden sm:flex items-center gap-2.5 absolute -bottom-4 left-5 z-30 px-3.5 py-2 rounded-2xl bg-[#10121d]/92 backdrop-blur-xl border border-white/[0.15] shadow-[0_20px_45px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.14)] pointer-events-none"
+                  style={{ transform: 'translateZ(42px)' }}
                 >
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={activeReel.id}
-                      src={activeReel.thumb}
-                      onError={(e) => {
-                        if (e.currentTarget.src !== activeReel.fallbackThumb) {
-                          e.currentTarget.src = activeReel.fallbackThumb;
-                        }
-                      }}
-                      alt={activeReel.title}
-                      initial={prefersReducedMotion ? false : { opacity: 0.25, scale: 1.04 }}
-                      animate={{ opacity: 1, scale: activeReel.aspect === 'vertical' ? 1.18 : 1 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0.2 }}
-                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                  </AnimatePresence>
+                  <Aperture size={15} style={{ color: preset.accent }} />
+                  <div className="font-mono leading-tight">
+                    <span className="block text-[10px] font-semibold text-white tracking-[0.14em] uppercase">
+                      Multi-Format Master
+                    </span>
+                    <span className="block text-[9px] text-white/50 tracking-[0.16em] uppercase">
+                      16:9 · 9:16 · 1:1 · -14 LUFS
+                    </span>
+                  </div>
+                </div>
 
-                  {/* Specular optical glare layer */}
+                {/* Plane 0: Main Obsidian-Glass Director Workbench */}
+                <div className="relative z-10 rounded-[24px] sm:rounded-[28px] bg-[#0a0b13]/95 border border-white/[0.13] p-3.5 sm:p-5 pb-5 sm:pb-6 shadow-[0_38px_100px_-22px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.11)] overflow-hidden">
                   <div
                     ref={glareRef}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 z-0"
                   />
 
-                  {/* Subtle cinematic framing vignette */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050508]/90 via-black/15 to-black/20" />
+                  <div className="relative z-10 space-y-3.5 sm:space-y-4">
+                    {/* Top Console Switcher Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+                      <div role="tablist" aria-label="Director craft console modes" className="flex items-center gap-1 bg-white/[0.03] border border-white/[0.07] p-1 rounded-full">
+                        {HERO_SUITE_PRESETS.map((m) => {
+                          const active = suiteMode === m.id;
+                          return (
+                            <button
+                              key={m.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              onClick={() => setSuiteMode(m.id)}
+                              className={`pressable relative px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-[11.5px] font-medium transition-colors ${
+                                active ? 'text-white' : 'text-white/50 hover:text-white/85'
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="heroSuiteTabPill"
+                                  className="absolute inset-0 rounded-full bg-white/[0.11] border border-white/[0.16] -z-10"
+                                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                                />
+                              )}
+                              <span>{m.tab}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
 
-                  {/* Corner viewfinders inside monitor */}
-                  <span className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-l border-t border-white/35" />
-                  <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-r border-t border-white/35" />
-
-                  {/* Center Tactile Play Control */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black/55 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shadow-[0_12px_36px_rgba(0,0,0,0.65)] group-hover:scale-110 group-hover:bg-white group-hover:text-black transition-all duration-300">
-                      <Play size={22} className="fill-current translate-x-[2px]" />
-                    </span>
-                  </div>
-
-                  {/* Active Cut Title & Specs */}
-                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5 flex items-end justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-mono text-[9.5px] sm:text-[10px] tracking-[0.2em] uppercase text-cyan-300/90 mb-1 truncate">
-                        {activeReel.meta}
-                      </p>
-                      <p className="font-display text-white font-semibold text-[15px] sm:text-[19px] leading-tight truncate">
-                        {activeReel.title}
-                      </p>
+                      <div className="flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] text-white/65 tabular-nums">
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: preset.accent, boxShadow: `0 0 8px ${preset.accent}` }}
+                        />
+                        <span>00:00:{playSec}:{playFrm}</span>
+                      </div>
                     </div>
-                    <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 font-mono text-[10px] uppercase tracking-[0.14em] text-white/90 flex-shrink-0">
-                      Watch
-                    </span>
-                  </div>
-                </button>
 
-                {/* Interactive NLE Timeline Scrubber + Cut Switcher */}
-                <div className="mt-3 px-1.5 pb-1 flex items-center gap-2.5 sm:gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setActiveReelIdx(prevReelIdx)}
-                    aria-label="Previous featured cut"
-                    className="pressable w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.09] flex items-center justify-center text-white/80 hover:text-white flex-shrink-0"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
+                    {/* Active Mode Telemetry Subheader */}
+                    <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">
+                      <span className="truncate" style={{ color: preset.accent }}>
+                        {preset.index} / 03 · {preset.badge}
+                      </span>
+                      <span className="hidden sm:inline text-white/35 flex-shrink-0">Scrub Timeline</span>
+                    </div>
 
-                  {/* 6-Segment Interactive NLE Timeline */}
-                  <div className="flex-1 grid grid-cols-6 gap-1.5" role="tablist" aria-label="Featured reel cuts">
-                    {featuredHeroReels.map((reel, idx) => {
-                      const isCurrent = idx === activeReelIdx;
-                      return (
-                        <button
-                          key={reel.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isCurrent}
-                          aria-label={`Select ${reel.title}`}
-                          onClick={() => setActiveReelIdx(idx)}
-                          className="group py-2.5 flex items-center"
-                        >
-                          <span className="relative block w-full h-[3px] rounded-full bg-white/15 overflow-hidden">
-                            {isCurrent && (
-                              <span
-                                key={`${activeReelIdx}-${isHoveringDeck ? 'p' : 'r'}`}
-                                className="absolute inset-0 origin-left bg-gradient-to-r from-purple-400 to-cyan-300 rounded-full"
-                                style={
-                                  prefersReducedMotion || isHoveringDeck
-                                    ? { transform: 'scaleX(1)' }
-                                    : { animation: 'timelineFill 6.5s linear forwards' }
-                                }
-                              />
-                            )}
-                            {!isCurrent && idx < activeReelIdx && (
-                              <span className="absolute inset-0 bg-white/40 rounded-full" />
-                            )}
+                    {/* Interactive Scrubbable 4-Track + Waveform NLE Master Timeline */}
+                    <div
+                      ref={timelineRef}
+                      data-cursor="SCRUB"
+                      onPointerDown={(e) => {
+                        isScrubbingRef.current = true;
+                        setIsInteracting(true);
+                        scrubTimeline(e.clientX);
+                      }}
+                      onPointerMove={(e) => {
+                        if (isScrubbingRef.current || e.pointerType === 'mouse') {
+                          scrubTimeline(e.clientX);
+                        }
+                      }}
+                      onPointerUp={() => {
+                        isScrubbingRef.current = false;
+                      }}
+                      className="relative rounded-2xl bg-[#06070d] border border-white/[0.08] p-3 sm:p-3.5 cursor-ew-resize select-none overflow-hidden"
+                    >
+                      <div className="flex items-center justify-between font-mono text-[8.5px] text-white/30 tracking-[0.15em] pb-2 mb-2 border-b border-white/[0.05] tabular-nums">
+                        <span>00:00</span>
+                        <span>00:08</span>
+                        <span>00:15</span>
+                        <span>00:22</span>
+                        <span>00:30</span>
+                      </div>
+
+                      <div className="space-y-1.5 relative">
+                        {preset.tracks.map((tr) => (
+                          <div key={tr.code + tr.name} className="flex items-center gap-2.5">
+                            <span className="w-7 flex-shrink-0 font-mono text-[9px] font-semibold text-white/45 tracking-wider">
+                              {tr.code}
+                            </span>
+                            <div className="relative flex-1 h-6 rounded-md bg-white/[0.025] border border-white/[0.04] overflow-hidden">
+                              {tr.clips.map((clip) => {
+                                const hit = playheadPct >= clip.start && playheadPct <= clip.start + clip.width;
+                                return (
+                                  <div
+                                    key={clip.label}
+                                    className="absolute top-0.5 bottom-0.5 rounded-[5px] px-2 flex items-center overflow-hidden transition-all duration-150"
+                                    style={{
+                                      left: `${clip.start}%`,
+                                      width: `${clip.width}%`,
+                                      backgroundColor: hit ? `${tr.color}30` : `${tr.color}16`,
+                                      borderLeft: `2px solid ${tr.color}`,
+                                      boxShadow: hit ? `inset 0 0 14px ${tr.color}35` : 'none',
+                                    }}
+                                  >
+                                    <span
+                                      className={`font-mono text-[9px] tracking-[0.06em] truncate transition-colors ${
+                                        hit ? 'text-white font-semibold' : 'text-white/65'
+                                      }`}
+                                    >
+                                      {clip.label}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+
+                        {/* Stereo Waveform Lane */}
+                        <div className="flex items-center gap-2.5 pt-0.5">
+                          <span className="w-7 flex-shrink-0 font-mono text-[9px] font-semibold text-emerald-300/65 tracking-wider">
+                            A1
                           </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                          <div className="flex-1 h-6 rounded-md bg-white/[0.02] border border-white/[0.04] px-1.5 flex items-center justify-between gap-[2px]">
+                            {HERO_WAVE_BARS.map((amp, idx) => {
+                              const barPct = (idx / HERO_WAVE_BARS.length) * 100;
+                              const dist = Math.abs(barPct - playheadPct);
+                              const near = dist < 9;
+                              const passed = barPct <= playheadPct;
+                              return (
+                                <span
+                                  key={idx}
+                                  className="flex-1 rounded-full transition-all duration-150"
+                                  style={{
+                                    height: `${Math.max(18, Math.round(amp * (near ? 96 : 74)))}%`,
+                                    backgroundColor: near
+                                      ? preset.accent
+                                      : passed
+                                        ? 'rgba(192, 132, 252, 0.55)'
+                                        : 'rgba(255, 255, 255, 0.16)',
+                                  }}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setActiveReelIdx(nextReelIdx)}
-                    aria-label="Next featured cut"
-                    className="pressable w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.09] flex items-center justify-center text-white/80 hover:text-white flex-shrink-0"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
+                        {/* Glowing Laser Playhead */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -top-2 bottom-0 w-[1.5px] z-20"
+                          style={{
+                            left: `calc(28px + (100% - 28px) * ${playheadPct / 100})`,
+                            background: `linear-gradient(180deg, #ffffff 0%, ${preset.accent} 60%, rgba(34,211,238,0.8) 100%)`,
+                            boxShadow: `0 0 12px ${preset.accent}`,
+                          }}
+                        >
+                          <span
+                            className="block w-2.5 h-2.5 -ml-[4px] -mt-0.5 rotate-45 rounded-[2px] bg-white"
+                            style={{ boxShadow: `0 0 10px ${preset.accent}` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Dual Precision Studio Instruments Row (Bezier Velocity Graph + Color/LUFS Scopes) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                      <div className="sm:col-span-7 rounded-2xl bg-[#06070d] border border-white/[0.08] p-3 flex flex-col justify-between">
+                        <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.16em] text-white/45 mb-1.5">
+                          <span className="flex items-center gap-1.5 text-white/75">
+                            <Activity size={11} style={{ color: preset.accent }} />
+                            <span>Velocity Graph</span>
+                          </span>
+                          <span className="truncate max-w-[165px] text-white/40">{preset.curveLabel.split('·')[1]}</span>
+                        </div>
+
+                        <svg viewBox="0 0 220 92" className="w-full h-[76px] overflow-visible">
+                          <defs>
+                            <linearGradient id="heroCurveGrad" x1="0" y1="0" x2="1" y2="0">
+                              <stop offset="0%" stopColor="#a855f7" />
+                              <stop offset="100%" stopColor="#22d3ee" />
+                            </linearGradient>
+                            <linearGradient id="heroCurveArea" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor={preset.accent} stopOpacity="0.22" />
+                              <stop offset="100%" stopColor={preset.accent} stopOpacity="0.0" />
+                            </linearGradient>
+                          </defs>
+                          <line x1="14" y1="14" x2="206" y2="14" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                          <line x1="14" y1="46" x2="206" y2="46" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                          <line x1="14" y1="78" x2="206" y2="78" stroke="rgba(255,255,255,0.09)" />
+                          <line x1="14" y1="78" x2={preset.p1[0]} y2={preset.p1[1]} stroke="rgba(192,132,252,0.38)" strokeWidth="1" />
+                          <line x1="206" y1={preset.id === 'motion' ? 18 : 14} x2={preset.p2[0]} y2={preset.p2[1]} stroke="rgba(34,211,238,0.38)" strokeWidth="1" />
+                          <path d={`${preset.curveSvg} L 206 78 L 14 78 Z`} fill="url(#heroCurveArea)" />
+                          <path d={preset.curveSvg} fill="none" stroke="url(#heroCurveGrad)" strokeWidth="2.4" strokeLinecap="round" />
+                          <circle cx={preset.p1[0]} cy={preset.p1[1]} r="2.8" fill="#c084fc" />
+                          <circle cx={preset.p2[0]} cy={preset.p2[1]} r="2.8" fill="#22d3ee" />
+                          <g transform={`translate(${kfX.toFixed(1)}, ${kfY.toFixed(1)}) rotate(45)`}>
+                            <rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.5" fill="#ffffff" stroke={preset.accent} strokeWidth="1.8" />
+                          </g>
+                        </svg>
+                      </div>
+
+                      <div className="sm:col-span-5 rounded-2xl bg-[#06070d] border border-white/[0.08] p-3 flex flex-col justify-between">
+                        <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.16em] text-white/45 mb-2">
+                          <span className="text-white/75">Color &amp; Mix</span>
+                          <span className="text-emerald-300/90 tabular-nums">-14.0 LUFS</span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3 my-auto">
+                          <div
+                            className="relative w-14 h-14 rounded-full flex-shrink-0 p-[2px]"
+                            style={{
+                              background: 'conic-gradient(from 40deg, rgba(168,85,247,0.7), rgba(34,211,238,0.7), rgba(52,211,153,0.6), rgba(245,158,11,0.65), rgba(244,114,182,0.7), rgba(168,85,247,0.7))',
+                            }}
+                          >
+                            <div className="w-full h-full rounded-full bg-[#07080f] flex items-center justify-center relative">
+                              <span className="absolute inset-1.5 rounded-full border border-dashed border-white/15" />
+                              <span className="w-6 h-px bg-white/15 absolute" />
+                              <span className="h-6 w-px bg-white/15 absolute" />
+                              <span
+                                className="w-2 h-2 rounded-full transition-transform duration-300"
+                                style={{
+                                  backgroundColor: preset.accent,
+                                  boxShadow: `0 0 8px ${preset.accent}`,
+                                  transform: `translate(${Math.cos(tCurve * Math.PI * 2) * 5}px, ${Math.sin(tCurve * Math.PI * 2) * 4}px)`,
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex-1 space-y-2">
+                            {['L', 'R'].map((ch, cIdx) => {
+                              const activeSegs = Math.min(
+                                10,
+                                Math.max(5, Math.round(6 + Math.sin(tCurve * Math.PI * 6 + cIdx * 1.1) * 2.6))
+                              );
+                              return (
+                                <div key={ch} className="flex items-center gap-1.5">
+                                  <span className="font-mono text-[8.5px] text-white/40 w-2.5">{ch}</span>
+                                  <div className="flex-1 grid grid-cols-10 gap-[2px] h-2.5">
+                                    {Array.from({ length: 10 }).map((_, sIdx) => {
+                                      const on = sIdx < activeSegs;
+                                      const segColor =
+                                        sIdx >= 8 ? '#fbbf24' : sIdx >= 6 ? '#22d3ee' : '#34d399';
+                                      return (
+                                        <span
+                                          key={sIdx}
+                                          className="rounded-[1.5px] transition-opacity duration-100"
+                                          style={{
+                                            backgroundColor: on ? segColor : 'rgba(255,255,255,0.08)',
+                                            opacity: on ? 0.92 : 0.45,
+                                          }}
+                                        />
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                            <p className="font-mono text-[8.5px] tracking-[0.15em] uppercase text-white/35 truncate pt-0.5">
+                              {preset.spec.split('·')[0]} · ACES
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1905,7 +1690,7 @@ const studioModes: ModeData[] = [
     label: 'AI Image & Video',
     shortLabel: 'Image & Video',
     category: 'Generative Visuals',
-    stageTag: 'ANAMORPHIC LENS & FRAME RIG',
+    stageTag: 'ANAMORPHIC OPTICS VIEWFINDER',
     tagline: 'Human-directed multi-shot cinema, deliberate camera optics, and photoreal campaign stills built for commercial finishing.',
     accentHex: 0x22d3ee,
     accentCss: '#22d3ee',
@@ -1926,7 +1711,7 @@ const studioModes: ModeData[] = [
     label: 'AI Music & Voice',
     shortLabel: 'Music & Voice',
     category: 'Neural Audio & Scoring',
-    stageTag: 'ACOUSTIC HARMONIC RING',
+    stageTag: 'MULTI-STEM HARMONIC CONSOLE',
     tagline: 'Expressive voice direction, custom mood-matched scores, and clean diegetic sound mixes tuned to broadcast loudness.',
     accentHex: 0xf59e0b,
     accentCss: '#f59e0b',
@@ -1947,7 +1732,7 @@ const studioModes: ModeData[] = [
     label: 'AI Avatar & Presenter',
     shortLabel: 'Avatar & Presenter',
     category: 'Digital Humans',
-    stageTag: 'STUDIO RIM-LIGHT RIG',
+    stageTag: '3D BIOMETRIC VISEME RIG',
     tagline: 'Natural digital presenters with realistic eye movement, tight lip-sync, and scalable multilingual delivery.',
     accentHex: 0xf472b6,
     accentCss: '#f472b6',
@@ -1968,7 +1753,7 @@ const studioModes: ModeData[] = [
     label: 'AI Editing Automations',
     shortLabel: 'Editing Automations',
     category: 'Smart Post-Production',
-    stageTag: 'MULTI-TRACK NLE TIMELINE',
+    stageTag: 'SMART RIPPLE & REFRAME ENGINE',
     tagline: 'Removing repetitive assembly bottlenecks — automated rough cuts, accurate transcription, and multi-aspect versioning.',
     accentHex: 0x34d399,
     accentCss: '#34d399',
@@ -2021,700 +1806,1195 @@ const studioMarquee = [
   'VS Code', 'Cursor IDE', 'Workflow Automation', 'Hedra', 'Suno', 'Whisper AI', 'LivePortrait', 'Autonomous Agents',
 ];
 
-// Bespoke Mode-Morphing 3D Cinema Artifact Stage v2
-// Studio softbox PMREM reflections, inertia drag (mouse+touch), mode-switch camera whip, zero-alloc rAF
-const Studio3DStage = ({ activeMode }: { activeMode: StudioMode }) => {
+// ─── BESPOKE INTERACTIVE LIVE STUDIO SIMULATORS (5 PLAYABLE INSTRUMENTS — ZERO LOW-POLY BALLS) ───
+
+// 01 · AI IMAGE & VIDEO — Live WebGL2 Anamorphic Cinema Director Viewfinder & Optics Simulator
+const CINEMA_OPTICS_VERT = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID & 1) << 2), float((gl_VertexID & 2) << 1)) - 1.0;
+  gl_Position = vec4(p, 0.0, 1.0);
+}`;
+
+const CINEMA_OPTICS_FRAG = `#version 300 es
+precision highp float;
+uniform vec2 u_res;
+uniform float u_time;
+uniform float u_focal;   // 0.0 = 24mm, 0.5 = 50mm Anamorphic, 1.0 = 85mm Prime
+uniform float u_grade;   // 0.0 = Cyber Nocturne, 1.0 = Golden Chiaroscuro, 2.0 = Emerald Noir
+uniform vec2 u_ptr;
+out vec4 fragColor;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_res;
+  vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+  float zoom = mix(0.85, 1.42, u_focal);
+  vec2 q = (p - u_ptr * 0.08) / zoom;
+
+  // Palette per grade
+  vec3 cBg   = u_grade < 0.5 ? vec3(0.022, 0.026, 0.055) : (u_grade < 1.5 ? vec3(0.042, 0.024, 0.018) : vec3(0.015, 0.038, 0.036));
+  vec3 cKey  = u_grade < 0.5 ? vec3(0.14, 0.82, 0.96)    : (u_grade < 1.5 ? vec3(0.98, 0.64, 0.20)    : vec3(0.20, 0.88, 0.62));
+  vec3 cRim  = u_grade < 0.5 ? vec3(0.72, 0.36, 0.98)    : (u_grade < 1.5 ? vec3(0.92, 0.28, 0.42)    : vec3(0.14, 0.72, 0.92));
+
+  // Volumetric diagonal studio god-rays
+  float rayCoord = q.x * 1.4 + q.y * 0.75;
+  float rays = 0.5 + 0.5 * sin(rayCoord * 7.0 - u_time * 0.85) * cos(rayCoord * 3.5 + u_time * 0.45);
+  rays = pow(max(0.0001, rays), 2.6) * smoothstep(0.75, -0.45, q.y);
+
+  vec3 col = cBg + cKey * rays * 0.22 + cRim * exp(-length(q - vec2(-0.28, 0.14)) * 2.6) * 0.34;
+
+  // Multi-plane optical bokeh orbs (swell & soften with 85mm shallow DOF)
+  float bokehRadius = mix(0.032, 0.095, u_focal);
+  float bokehSoft   = mix(0.012, 0.052, u_focal);
+  for (int i = 0; i < 11; i++) {
+    float fi = float(i);
+    float seed = hash21(vec2(fi * 3.1, fi * 7.7));
+    vec2 center = vec2(
+      sin(fi * 2.15 + u_time * (0.22 + seed * 0.18)) * 0.62,
+      cos(fi * 1.73 - u_time * (0.17 + seed * 0.15)) * 0.32
+    );
+    // Anamorphic 2x oval squeeze on bokeh discs
+    vec2 dVec = (q - center) * vec2(mix(1.0, 1.45, 1.0 - abs(u_focal - 0.5) * 1.4), 1.0);
+    float d = length(dVec);
+    float r = bokehRadius * (0.55 + seed * 0.9);
+    float disc = 1.0 - smoothstep(r - bokehSoft, r + bokehSoft, d);
+    float rim  = smoothstep(r * 0.55, r, d) * disc;
+    vec3 orbCol = mix(cKey, cRim, fract(seed * 3.7));
+    col += orbCol * (disc * 0.18 + rim * 0.26);
+  }
+
+  // Focal hero silhouette prism + horizontal anamorphic lens streak flare
+  vec2 heroPos = vec2(0.02, -0.02) + u_ptr * 0.04;
+  float heroGlow = exp(-length((q - heroPos) * vec2(0.85, 1.15)) * 4.6);
+  float streakAmp = mix(0.32, 0.85, 1.0 - abs(u_focal - 0.5) * 1.3);
+  float anamorphicStreak = exp(-abs(q.y - heroPos.y) * 34.0) * exp(-abs(q.x - heroPos.x) * 1.45) * streakAmp;
+  col += cKey * anamorphicStreak * 0.72 + mix(cRim, vec3(1.0), 0.45) * pow(max(0.0001, heroGlow), 2.2) * 0.45;
+
+  // 2.39:1 subtle cinema scope bars + 35mm film grain
+  float scopeMask = smoothstep(0.055, 0.085, uv.y) * smoothstep(0.055, 0.085, 1.0 - uv.y);
+  col = mix(col * 0.18, col, scopeMask);
+  col = col / (1.0 + 0.35 * col);
+  float grain = (hash21(gl_FragCoord.xy + fract(u_time) * 97.0) - 0.5) * 0.032;
+  fragColor = vec4(clamp(pow(max(col, 0.0), vec3(0.88)) + grain, 0.0, 1.0), 1.0);
+}`;
+
+const VisualsCinemaSimulator = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const activeModeRef = useRef<StudioMode>(activeMode);
-  const modeSwitchKickRef = useRef<number>(0);
-  const [webglReady, setWebglReady] = useState(true);
+  const [lensIdx, setLensIdx] = useState(1); // 0: 24mm, 1: 50mm Anamorphic, 2: 85mm
+  const [gradeIdx, setGradeIdx] = useState(0); // 0: Nocturne, 1: Golden Hour, 2: Emerald Noir
+  const targetRef = useRef({ focal: 0.5, grade: 0 });
+
+  const lenses = [
+    { label: '24mm Wide', aperture: 'T2.0', fov: '84° FOV' },
+    { label: '50mm Anamorphic', aperture: 'T1.5', fov: '2.39:1 SCOPE' },
+    { label: '85mm Prime', aperture: 'T1.2', fov: 'SHALLOW DOF' },
+  ];
+  const grades = [
+    { label: 'Cyber Nocturne', dot: '#22d3ee' },
+    { label: 'Golden Hour', dot: '#f59e0b' },
+    { label: 'Emerald Noir', dot: '#34d399' },
+  ];
 
   useEffect(() => {
-    if (activeModeRef.current !== activeMode) {
-      modeSwitchKickRef.current = 1.0;
-    }
-    activeModeRef.current = activeMode;
-  }, [activeMode]);
+    targetRef.current = { focal: lensIdx * 0.5, grade: gradeIdx };
+  }, [lensIdx, gradeIdx]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return;
+    if (!canvas) return;
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
+    if (!gl) return;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      setWebglReady(false);
-      return;
-    }
-
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
-
-    let width = container.clientWidth || 360;
-    let height = container.clientHeight || 360;
-    const isTouch = window.matchMedia('(hover: none)').matches;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2));
-    renderer.setSize(width, height, false);
-
-    const scene = new THREE.Scene();
-    const envTex = createStudioEnvMap(renderer);
-    scene.environment = envTex;
-
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
-    camera.position.set(0, 0.28, 5.35);
-
-    // 3-point cinema studio lighting
-    scene.add(new THREE.AmbientLight(0xd8dcff, 0.45));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
-    keyLight.position.set(3.8, 4.6, 4.8);
-    scene.add(keyLight);
-
-    const accentLight = new THREE.PointLight(0x22d3ee, 8.5, 16);
-    accentLight.position.set(-2.9, 1.5, 3.0);
-    scene.add(accentLight);
-
-    const rimLight = new THREE.PointLight(0xa855f7, 6.0, 16);
-    rimLight.position.set(2.8, -1.8, -2.4);
-    scene.add(rimLight);
-
-    // Dual studio floor turntable rings
-    const floorRing1 = new THREE.Mesh(
-      new THREE.RingGeometry(1.72, 1.745, 72),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, side: THREE.DoubleSide }),
-    );
-    floorRing1.rotation.x = Math.PI / 2;
-    floorRing1.position.y = -1.48;
-    const floorRing2 = new THREE.Mesh(
-      new THREE.RingGeometry(1.22, 1.235, 64),
-      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.22, side: THREE.DoubleSide }),
-    );
-    floorRing2.rotation.x = Math.PI / 2;
-    floorRing2.position.y = -1.48;
-    scene.add(floorRing1, floorRing2);
-
-    // Ambient studio bokeh motes orbiting softly
-    const moteCount = isTouch ? 36 : 64;
-    const moteGeo = new THREE.BufferGeometry();
-    const motePos = new Float32Array(moteCount * 3);
-    for (let i = 0; i < moteCount; i++) {
-      const a = (i / moteCount) * Math.PI * 2;
-      const r = 1.65 + Math.random() * 1.15;
-      motePos[i * 3] = Math.cos(a) * r;
-      motePos[i * 3 + 1] = (Math.random() - 0.5) * 2.6;
-      motePos[i * 3 + 2] = Math.sin(a) * r;
-    }
-    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-    const moteMat = new THREE.PointsMaterial({
-      color: 0x67e8f9,
-      size: 0.036,
-      transparent: true,
-      opacity: 0.55,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const motes = new THREE.Points(moteGeo, moteMat);
-    scene.add(motes);
-
-    const masterRig = new THREE.Group();
-    scene.add(masterRig);
-
-    const darkMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x151722,
-      metalness: 0.92,
-      roughness: 0.2,
-      envMapIntensity: 1.5,
-    });
-    const chromeMat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      metalness: 0.96,
-      roughness: 0.12,
-      envMapIntensity: 1.6,
-    });
-
-    // ── ARTIFACT 1: VISUALS — Multi-Element Ribbed Anamorphic Cinema Prime Lens + 3 Holo Frames ──
-    const visualsGroup = new THREE.Group();
-    const barrelOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.14, 0.86, 48, 1, false), darkMetalMat);
-    barrelOuter.rotation.x = Math.PI / 2;
-    barrelOuter.position.z = -0.14;
-    visualsGroup.add(barrelOuter);
-
-    // 24 machined focus-gear teeth around lens barrel (single InstancedMesh)
-    const toothGeo = new THREE.BoxGeometry(0.06, 0.09, 0.24);
-    const gearTeeth = new THREE.InstancedMesh(toothGeo, darkMetalMat, 24);
-    const toothDummy = new THREE.Object3D();
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      toothDummy.position.set(Math.cos(a) * 1.13, Math.sin(a) * 1.13, 0.02);
-      toothDummy.rotation.set(0, 0, a + Math.PI / 2);
-      toothDummy.updateMatrix();
-      gearTeeth.setMatrixAt(i, toothDummy.matrix);
-    }
-    gearTeeth.instanceMatrix.needsUpdate = true;
-    visualsGroup.add(gearTeeth);
-
-    const focusRing = new THREE.Mesh(new THREE.TorusGeometry(1.09, 0.055, 18, 72), chromeMat);
-    focusRing.position.z = 0.28;
-    visualsGroup.add(focusRing);
-
-    const lensAccentRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.94, 0.028, 14, 72),
-      new THREE.MeshStandardMaterial({
-        color: 0x22d3ee,
-        emissive: 0x06b6d4,
-        emissiveIntensity: 1.2,
-        metalness: 0.5,
-        roughness: 0.15,
-      }),
-    );
-    lensAccentRing.position.z = 0.36;
-    visualsGroup.add(lensAccentRing);
-
-    const lensGlass = new THREE.Mesh(
-      new THREE.SphereGeometry(0.89, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.44),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x0f2c44,
-        emissive: 0x0c4a6e,
-        emissiveIntensity: 0.5,
-        metalness: 0.15,
-        roughness: 0.04,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.03,
-        envMapIntensity: 2.0,
-      }),
-    );
-    lensGlass.rotation.x = Math.PI / 2;
-    lensGlass.position.z = -0.14;
-    visualsGroup.add(lensGlass);
-
-    // Animated mechanical 8-blade iris
-    const irisGroup = new THREE.Group();
-    irisGroup.position.z = 0.2;
-    const irisBlades: THREE.Mesh[] = [];
-    const bladeGeo = new THREE.BoxGeometry(0.46, 0.12, 0.022);
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      const blade = new THREE.Mesh(bladeGeo, darkMetalMat);
-      blade.position.set(Math.cos(a) * 0.56, Math.sin(a) * 0.56, 0);
-      blade.rotation.z = a + 0.62;
-      irisGroup.add(blade);
-      irisBlades.push(blade);
-    }
-    visualsGroup.add(irisGroup);
-
-    // 3 Orbiting Holo Aspect Frames (16:9, 9:16, 2.39:1 scope)
-    const makeHoloFrame = (w: number, h: number, hex: number) => {
-      const g = new THREE.Group();
-      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, 0.03)), new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.85 })));
-      g.add(
-        new THREE.Mesh(
-          new THREE.PlaneGeometry(w, h),
-          new THREE.MeshPhysicalMaterial({ color: hex, transparent: true, opacity: 0.09, roughness: 0.1, clearcoat: 1, side: THREE.DoubleSide }),
-        ),
-      );
-      return g;
+    const compileShader = (type: number, src: string) => {
+      const s = gl.createShader(type);
+      if (!s) return null;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
     };
-    const wideFrame = makeHoloFrame(1.22, 0.68, 0x22d3ee);
-    wideFrame.position.set(-1.38, 0.62, -0.32);
-    wideFrame.rotation.set(0.12, 0.42, -0.06);
-    const vertFrame = makeHoloFrame(0.56, 1.0, 0xc084fc);
-    vertFrame.position.set(1.4, -0.28, 0.18);
-    vertFrame.rotation.set(-0.08, -0.38, 0.08);
-    const scopeFrame = makeHoloFrame(1.18, 0.49, 0x67e8f9);
-    scopeFrame.position.set(0.15, -1.02, -0.78);
-    scopeFrame.rotation.set(-0.22, 0.12, 0.04);
-    visualsGroup.add(wideFrame, vertFrame, scopeFrame);
-    masterRig.add(visualsGroup);
+    const vs = compileShader(gl.VERTEX_SHADER, CINEMA_OPTICS_VERT);
+    const fs = compileShader(gl.FRAGMENT_SHADER, CINEMA_OPTICS_FRAG);
+    if (!vs || !fs) return;
+    const prog = gl.createProgram();
+    if (!prog) return;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
 
-    // ── ARTIFACT 2: AUDIO — 36-Bar Brushed-Gold Harmonic Acoustic Sculpture ──
-    const audioGroup = new THREE.Group();
-    const audioCore = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.36, 0.82, 16, 28),
-      new THREE.MeshStandardMaterial({
-        color: 0xf59e0b,
-        emissive: 0x92400e,
-        emissiveIntensity: 0.55,
-        metalness: 0.88,
-        roughness: 0.16,
-        envMapIntensity: 1.6,
-      }),
-    );
-    audioGroup.add(audioCore);
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uFocal = gl.getUniformLocation(prog, 'u_focal');
+    const uGrade = gl.getUniformLocation(prog, 'u_grade');
+    const uPtr = gl.getUniformLocation(prog, 'u_ptr');
 
-    const audioRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.028, 16, 72), chromeMat);
-    audioRing1.rotation.x = Math.PI / 2.2;
-    const audioRing2 = new THREE.Mesh(
-      new THREE.TorusGeometry(1.06, 0.016, 12, 72),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.8, metalness: 0.7, roughness: 0.2 }),
-    );
-    audioRing2.rotation.y = Math.PI / 3;
-    audioGroup.add(audioRing1, audioRing2);
-
-    const eqBars: THREE.Mesh[] = [];
-    const barGeo = new THREE.BoxGeometry(0.068, 1.0, 0.068);
-    const barMat = new THREE.MeshStandardMaterial({
-      color: 0xfcd34d,
-      emissive: 0xd97706,
-      emissiveIntensity: 0.45,
-      metalness: 0.82,
-      roughness: 0.18,
-      envMapIntensity: 1.5,
-    });
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * Math.PI * 2;
-      const bar = new THREE.Mesh(barGeo, barMat);
-      bar.position.set(Math.cos(a) * 1.34, 0, Math.sin(a) * 1.34);
-      bar.rotation.y = -a;
-      audioGroup.add(bar);
-      eqBars.push(bar);
-    }
-    audioGroup.scale.setScalar(0.001);
-    audioGroup.visible = false;
-    masterRig.add(audioGroup);
-
-    // ── ARTIFACT 3: AVATAR — Twin Studio Ring-Lights, 3-Axis Gimbal & Optical Portrait Core ──
-    const avatarGroup = new THREE.Group();
-    const studioHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(1.3, 0.055, 20, 84),
-      new THREE.MeshStandardMaterial({
-        color: 0xf472b6,
-        emissive: 0xdb2777,
-        emissiveIntensity: 1.05,
-        metalness: 0.55,
-        roughness: 0.16,
-      }),
-    );
-    avatarGroup.add(studioHalo);
-
-    const outerGimbal = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.026, 16, 72), chromeMat);
-    outerGimbal.rotation.y = Math.PI / 3;
-    const innerGimbal = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.018, 14, 64), darkMetalMat);
-    innerGimbal.rotation.x = Math.PI / 2.6;
-    avatarGroup.add(outerGimbal, innerGimbal);
-
-    const portraitCore = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.64, 2),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x241932,
-        emissive: 0x4c1d4b,
-        emissiveIntensity: 0.35,
-        metalness: 0.86,
-        roughness: 0.14,
-        clearcoat: 1,
-        flatShading: true,
-        envMapIntensity: 1.8,
-      }),
-    );
-    portraitCore.scale.set(0.84, 1.14, 0.88);
-    avatarGroup.add(portraitCore);
-
-    const scanRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.76, 0.018, 12, 64),
-      new THREE.MeshStandardMaterial({ color: 0xfbcfe8, emissive: 0xf472b6, emissiveIntensity: 1.6 }),
-    );
-    scanRing.rotation.x = Math.PI / 2;
-    avatarGroup.add(scanRing);
-    avatarGroup.scale.setScalar(0.001);
-    avatarGroup.visible = false;
-    masterRig.add(avatarGroup);
-
-    // ── ARTIFACT 4: AUTOMATIONS — 4-Track Live-Flashing 3D NLE Timeline & Laser Playhead ──
-    const autoGroup = new THREE.Group();
-    const trackClips: { mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial; baseX: number; speed: number; halfW: number }[] = [];
-    const trackSpecs = [
-      { y: 0.84, z: 0.24, color: 0x34d399, widths: [0.85, 0.55, 0.92] },
-      { y: 0.28, z: 0.08, color: 0x10b981, widths: [0.64, 1.02, 0.56] },
-      { y: -0.28, z: -0.08, color: 0x6ee7b7, widths: [0.92, 0.58, 0.74] },
-      { y: -0.84, z: -0.24, color: 0x2dd4bf, widths: [0.72, 0.88, 0.62] },
-    ];
-    trackSpecs.forEach((tr, rowIdx) => {
-      const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(3.25, 0.022, 0.03),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }),
-      );
-      rail.position.set(0, tr.y, tr.z - 0.08);
-      autoGroup.add(rail);
-
-      let cursorX = -1.28;
-      tr.widths.forEach((w) => {
-        const clipMat = new THREE.MeshStandardMaterial({
-          color: tr.color,
-          emissive: tr.color,
-          emissiveIntensity: 0.28,
-          metalness: 0.58,
-          roughness: 0.18,
-          transparent: true,
-          opacity: 0.9,
-          envMapIntensity: 1.4,
-        });
-        const clip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, 0.14), clipMat);
-        const cx = cursorX + w / 2;
-        clip.position.set(cx, tr.y, tr.z);
-        autoGroup.add(clip);
-        trackClips.push({ mesh: clip, mat: clipMat, baseX: cx, speed: 0.34 + rowIdx * 0.1, halfW: w / 2 });
-        cursorX += w + 0.2;
-      });
-    });
-
-    const playhead = new THREE.Mesh(
-      new THREE.BoxGeometry(0.045, 2.35, 0.62),
-      new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: 0x34d399,
-        emissiveIntensity: 1.8,
-        metalness: 0.5,
-        roughness: 0.1,
-      }),
-    );
-    autoGroup.add(playhead);
-    autoGroup.scale.setScalar(0.001);
-    autoGroup.visible = false;
-    masterRig.add(autoGroup);
-
-    // ── ARTIFACT 5: AGENTIC — Dual-Shell Director Crystal Hub + Racing 3D Data Packets ──
-    const agenticGroup = new THREE.Group();
-    const hubInner = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.54, 0),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xc084fc,
-        emissive: 0x7e22ce,
-        emissiveIntensity: 0.85,
-        metalness: 0.72,
-        roughness: 0.12,
-        clearcoat: 1,
-        flatShading: true,
-      }),
-    );
-    const hubCage = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.76, 0),
-      new THREE.MeshStandardMaterial({ color: 0xe9d5ff, wireframe: true, transparent: true, opacity: 0.38 }),
-    );
-    agenticGroup.add(hubInner, hubCage);
-
-    const orbitTrack1 = new THREE.Mesh(
-      new THREE.TorusGeometry(1.36, 0.018, 12, 84),
-      new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x9333ea, emissiveIntensity: 0.7, transparent: true, opacity: 0.65 }),
-    );
-    orbitTrack1.rotation.x = Math.PI / 2.5;
-    const orbitTrack2 = new THREE.Mesh(
-      new THREE.TorusGeometry(1.12, 0.012, 12, 72),
-      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.7, transparent: true, opacity: 0.45 }),
-    );
-    orbitTrack2.rotation.y = Math.PI / 3;
-    agenticGroup.add(orbitTrack1, orbitTrack2);
-
-    const orbitalNodes: THREE.Mesh[] = [];
-    const dataPackets: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; offset: number }[] = [];
-    const nodeGeo = new THREE.IcosahedronGeometry(0.19, 0);
-    const nodeMat = new THREE.MeshStandardMaterial({
-      color: 0xf3e8ff,
-      emissive: 0x9333ea,
-      emissiveIntensity: 0.55,
-      metalness: 0.8,
-      roughness: 0.16,
-      envMapIntensity: 1.5,
-    });
-    const packetGeo = new THREE.SphereGeometry(0.055, 10, 10);
-    const packetMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9 });
-
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const nx = Math.cos(a) * 1.36;
-      const ny = Math.sin(a * 2) * 0.46;
-      const nz = Math.sin(a) * 1.36;
-      const node = new THREE.Mesh(nodeGeo, nodeMat);
-      node.position.set(nx, ny, nz);
-      agenticGroup.add(node);
-      orbitalNodes.push(node);
-
-      const conduitCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0, 0),
-        new THREE.Vector3(nx * 0.5, ny * 0.65 + 0.28, nz * 0.5),
-        new THREE.Vector3(nx, ny, nz),
-      ]);
-      const conduit = new THREE.Mesh(
-        new THREE.TubeGeometry(conduitCurve, 20, 0.014, 6, false),
-        new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.5 }),
-      );
-      agenticGroup.add(conduit);
-
-      const pkt = new THREE.Mesh(packetGeo, packetMat);
-      agenticGroup.add(pkt);
-      dataPackets.push({ mesh: pkt, curve: conduitCurve, offset: i / 6 });
-    }
-    agenticGroup.scale.setScalar(0.001);
-    agenticGroup.visible = false;
-    masterRig.add(agenticGroup);
-
-    const modeGroups: Record<StudioMode, THREE.Group> = {
-      visuals: visualsGroup,
-      audio: audioGroup,
-      avatar: avatarGroup,
-      automations: autoGroup,
-      agentic: agenticGroup,
-    };
-
-    const modeColorMap: Record<StudioMode, number> = {
-      visuals: 0x22d3ee,
-      audio: 0xf59e0b,
-      avatar: 0xf472b6,
-      automations: 0x34d399,
-      agentic: 0xc084fc,
-    };
-
-    // Inertia drag orbit (mouse + touch) & zero-alloc scratch objects
-    let isDragging = false;
-    let lastDragX = 0;
-    let lastDragY = 0;
-    let dragRotY = 0;
-    let dragRotX = 0;
-    let velY = 0;
-    let velX = 0;
-    let hoverX = 0;
-    let hoverY = 0;
-    let curRotY = 0;
-    let curRotX = 0;
-    let whipSpin = 0;
-    let camZ = 5.35;
-    const _targetColor = new THREE.Color(0x22d3ee);
-    const _pktPos = new THREE.Vector3();
-
-    const onPointerDown = (e: PointerEvent) => {
-      isDragging = true;
-      lastDragX = e.clientX;
-      lastDragY = e.clientY;
-      velY = 0;
-      velX = 0;
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      if (e.pointerType === 'mouse') {
-        hoverX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.9;
-        hoverY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.55;
-      }
-      if (isDragging) {
-        const dx = e.clientX - lastDragX;
-        const dy = e.clientY - lastDragY;
-        dragRotY += dx * 0.011;
-        dragRotX = THREE.MathUtils.clamp(dragRotX + dy * 0.008, -0.75, 0.75);
-        velY = dx * 0.16;
-        velX = dy * 0.1;
-        lastDragX = e.clientX;
-        lastDragY = e.clientY;
-      }
-    };
-    const onPointerUp = () => {
-      isDragging = false;
-    };
-
-    container.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp);
-
-    const onResize = () => {
-      if (!container) return;
-      width = container.clientWidth || 360;
-      height = container.clientHeight || 360;
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
-    };
-    const ro = new ResizeObserver(onResize);
-    ro.observe(container);
-
-    let onScreen = false;
-    let raf = 0;
+    let curFocal = targetRef.current.focal;
+    let curGrade = targetRef.current.grade;
+    let ptrX = 0;
+    let ptrY = 0;
+    let targetPtrX = 0;
+    let targetPtrY = 0;
+    let onScreen = true;
     let stopped = false;
+    let raf = 0;
     let elapsed = 0;
-    const clock = new THREE.Clock();
+    let last = performance.now();
 
-    const renderFrame = (dt: number) => {
-      elapsed += dt;
-      const mode = activeModeRef.current;
-
-      // Mode switch camera dolly + rotational whip burst
-      if (modeSwitchKickRef.current > 0.01) {
-        velY += modeSwitchKickRef.current * 4.2;
-        camZ = 4.65;
-        modeSwitchKickRef.current = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+      const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
       }
-
-      // Momentum inertia decay when not dragging
-      if (!isDragging) {
-        dragRotY += velY * dt;
-        dragRotX = THREE.MathUtils.clamp(dragRotX + velX * dt, -0.75, 0.75);
-        const decay = Math.exp(-3.4 * dt);
-        velY *= decay;
-        velX *= decay;
-      }
-
-      camZ = THREE.MathUtils.damp(camZ, 5.35, 5.0, dt);
-      camera.position.z = camZ;
-
-      curRotY = THREE.MathUtils.damp(curRotY, hoverX + dragRotY, 6.5, dt);
-      curRotX = THREE.MathUtils.damp(curRotX, hoverY + dragRotX, 6.5, dt);
-      whipSpin = THREE.MathUtils.damp(whipSpin, 0, 5.0, dt);
-
-      masterRig.rotation.y = curRotY + elapsed * 0.28 + whipSpin;
-      masterRig.rotation.x = curRotX + Math.sin(elapsed * 0.7) * 0.08;
-      masterRig.position.y = Math.sin(elapsed * 1.15) * 0.07;
-
-      _targetColor.setHex(modeColorMap[mode]);
-      accentLight.color.lerp(_targetColor, Math.min(1, dt * 6));
-      floorRing2.material.color.lerp(_targetColor, Math.min(1, dt * 6));
-      moteMat.color.lerp(_targetColor, Math.min(1, dt * 6));
-      motes.rotation.y = elapsed * 0.16;
-
-      (Object.keys(modeGroups) as StudioMode[]).forEach((k) => {
-        const g = modeGroups[k];
-        const target = k === mode ? 1 : 0.001;
-        const nextScale = THREE.MathUtils.damp(g.scale.x, target, 9.0, dt);
-        g.scale.setScalar(nextScale);
-        g.visible = nextScale > 0.02;
-      });
-
-      // Rich kinetic choreography per mode
-      if (visualsGroup.visible) {
-        const irisOpen = Math.sin(elapsed * 1.05);
-        irisGroup.rotation.z = irisOpen * 0.34;
-        for (let i = 0; i < irisBlades.length; i++) {
-          const a = (i / 8) * Math.PI * 2;
-          const r = 0.54 + irisOpen * 0.05;
-          irisBlades[i].position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
-        }
-        wideFrame.position.y = 0.62 + Math.sin(elapsed * 1.2) * 0.1;
-        vertFrame.position.y = -0.28 + Math.cos(elapsed * 1.1) * 0.1;
-        scopeFrame.position.x = 0.15 + Math.sin(elapsed * 0.9) * 0.12;
-      }
-      if (audioGroup.visible) {
-        for (let i = 0; i < eqBars.length; i++) {
-          const h = 0.32 + Math.abs(Math.sin(elapsed * 2.8 + i * 0.38) * Math.cos(elapsed * 1.3 - i * 0.22)) * 1.25;
-          eqBars[i].scale.y = h;
-        }
-        audioRing1.rotation.z = elapsed * 0.55;
-        audioRing2.rotation.z = -elapsed * 0.42;
-      }
-      if (avatarGroup.visible) {
-        outerGimbal.rotation.z = elapsed * 0.55;
-        innerGimbal.rotation.y = -elapsed * 0.45;
-        scanRing.position.y = Math.sin(elapsed * 1.6) * 0.68;
-        portraitCore.rotation.y = -elapsed * 0.32;
-      }
-      if (autoGroup.visible) {
-        const px = Math.sin(elapsed * 1.1) * 1.32;
-        playhead.position.x = px;
-        for (let i = 0; i < trackClips.length; i++) {
-          const item = trackClips[i];
-          const cx = item.baseX + Math.sin(elapsed * item.speed + i) * 0.14;
-          item.mesh.position.x = cx;
-          const hit = Math.abs(px - cx) < item.halfW + 0.08;
-          item.mat.emissiveIntensity = THREE.MathUtils.damp(item.mat.emissiveIntensity, hit ? 1.15 : 0.24, 12, dt);
-        }
-      }
-      if (agenticGroup.visible) {
-        hubInner.rotation.y = -elapsed * 0.72;
-        hubInner.rotation.x = Math.sin(elapsed * 0.85) * 0.32;
-        hubCage.rotation.y = elapsed * 0.35;
-        orbitTrack1.rotation.z = elapsed * 0.4;
-        orbitTrack2.rotation.z = -elapsed * 0.3;
-        for (let i = 0; i < orbitalNodes.length; i++) {
-          orbitalNodes[i].rotation.y = elapsed * 0.9 + i;
-        }
-        for (let i = 0; i < dataPackets.length; i++) {
-          const dp = dataPackets[i];
-          const u = (elapsed * 0.42 + dp.offset) % 1;
-          dp.curve.getPointAt(u, _pktPos);
-          dp.mesh.position.copy(_pktPos);
-        }
-      }
-
-      renderer.render(scene, camera);
     };
 
-    const tick = () => {
+    const draw = () => {
+      if (gl.isContextLost()) return;
+      resize();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(prog);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, elapsed);
+      gl.uniform1f(uFocal, curFocal);
+      gl.uniform1f(uGrade, curGrade);
+      gl.uniform2f(uPtr, ptrX, ptrY);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const tick = (now: number) => {
       raf = 0;
-      const dt = Math.min(clock.getDelta(), 0.1);
-      renderFrame(dt);
-      if (!stopped && onScreen && !document.hidden && !reduced.matches) {
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      if (!reduced.matches) elapsed += dt;
+      const k = 1 - Math.exp(-6.5 * dt);
+      curFocal += (targetRef.current.focal - curFocal) * k;
+      curGrade += (targetRef.current.grade - curGrade) * k;
+      ptrX += (targetPtrX - ptrX) * k;
+      ptrY += (targetPtrY - ptrY) * k;
+      draw();
+      if (!stopped && onScreen && !document.hidden) {
         raf = requestAnimationFrame(tick);
       }
     };
 
-    const refresh = () => {
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = canvas.getBoundingClientRect();
+      targetPtrX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      targetPtrY = -((e.clientY - r.top) / r.height - 0.5) * 2;
+    };
+    canvas.addEventListener('pointermove', onMove, { passive: true });
+
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      if (onScreen && !raf && !stopped) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    });
+    io.observe(canvas);
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      stopped = true;
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('pointermove', onMove);
+      io.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className="flex flex-col h-full justify-between">
+      {/* Live WebGL2 Director Viewfinder Viewport */}
+      <div className="relative h-[240px] sm:h-[275px] w-full overflow-hidden bg-[#060812]">
+        <canvas
+          ref={canvasRef}
+          className="w-full h-full block"
+          style={{
+            background: 'radial-gradient(circle at 45% 45%, rgba(34,211,238,0.24), rgba(168,85,247,0.14) 52%, #06070d 90%)',
+          }}
+        />
+
+        {/* ARRI / RED Cinema Viewfinder Optical Overlay */}
+        <div className="pointer-events-none absolute inset-0 p-3.5 sm:p-4 flex flex-col justify-between">
+          {/* Top Viewfinder Telemetry */}
+          <div className="flex items-center justify-between font-mono text-[9.5px] tracking-[0.18em] uppercase text-white/75">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/55 backdrop-blur-md border border-white/12">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              <span>{lenses[lensIdx].fov}</span>
+            </span>
+            <span className="px-2 py-0.5 rounded bg-black/55 backdrop-blur-md border border-white/12 tabular-nums">
+              {lenses[lensIdx].aperture} · 180° · ISO 800
+            </span>
+          </div>
+
+          {/* Center Optical Crosshair & Rule-of-Thirds Reticle */}
+          <div className="relative mx-auto w-24 h-16 flex items-center justify-center opacity-55">
+            <span className="absolute top-0 left-0 w-3 h-3 border-l border-t border-cyan-300/80" />
+            <span className="absolute top-0 right-0 w-3 h-3 border-r border-t border-cyan-300/80" />
+            <span className="absolute bottom-0 left-0 w-3 h-3 border-l border-b border-cyan-300/80" />
+            <span className="absolute bottom-0 right-0 w-3 h-3 border-r border-b border-cyan-300/80" />
+            <span className="w-3 h-px bg-white/70" />
+            <span className="h-3 w-px bg-white/70 absolute" />
+          </div>
+
+          {/* Bottom Exposure Histogram & Active Look */}
+          <div className="flex items-end justify-between gap-2">
+            <span className="font-mono text-[9px] tracking-[0.2em] uppercase text-white/65 px-2 py-0.5 rounded bg-black/55 backdrop-blur-md border border-white/10">
+              LOOK · {grades[gradeIdx].label}
+            </span>
+            <div className="flex items-end gap-[2px] h-5 px-2 py-1 rounded bg-black/55 backdrop-blur-md border border-white/10">
+              {[0.3, 0.55, 0.8, 0.95, 0.7, 0.5, 0.85, 1, 0.76, 0.6, 0.42, 0.68, 0.52, 0.28].map((h, i) => (
+                <span
+                  key={i}
+                  className="w-[2.5px] rounded-full bg-cyan-300/80"
+                  style={{ height: `${Math.round(h * 100)}%` }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Optics & Color Grade Controls */}
+      <div className="p-4 sm:p-5 bg-[#070810] border-t border-white/[0.07] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Camera Optics</span>
+          <div className="flex flex-wrap gap-1.5">
+            {lenses.map((l, idx) => (
+              <button
+                key={l.label}
+                type="button"
+                onClick={() => setLensIdx(idx)}
+                className={`pressable px-2.5 py-1 rounded-lg font-mono text-[10.5px] transition-colors border ${
+                  lensIdx === idx
+                    ? 'bg-cyan-400/16 text-cyan-200 border-cyan-400/45'
+                    : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
+                }`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Lighting Grade</span>
+          <div className="flex flex-wrap gap-1.5">
+            {grades.map((g, idx) => (
+              <button
+                key={g.label}
+                type="button"
+                onClick={() => setGradeIdx(idx)}
+                className={`pressable inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10.5px] transition-colors border ${
+                  gradeIdx === idx
+                    ? 'bg-white/[0.1] text-white border-white/25'
+                    : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: g.dot }} />
+                <span>{g.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 02 · AI MUSIC & VOICE — Live 60fps Canvas Multi-Stem Harmonic & Spectrum Mastering Console
+const AudioMasteringSimulator = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [stems, setStems] = useState({ voice: true, score: true, foley: true, ambience: true });
+  const [moodIdx, setMoodIdx] = useState(0);
+  const stateRef = useRef({ stems, moodIdx });
+
+  const moods = [
+    { label: 'Warm Narrative', speed: 1.0, lufs: '-14.0 LUFS' },
+    { label: 'High-Impact Ad', speed: 1.55, lufs: '-13.6 LUFS' },
+    { label: 'Calm Documentary', speed: 0.68, lufs: '-14.4 LUFS' },
+  ];
+
+  useEffect(() => {
+    stateRef.current = { stems, moodIdx };
+  }, [stems, moodIdx]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let onScreen = true;
+    let stopped = false;
+    let raf = 0;
+    let t = 1.4;
+    let last = performance.now();
+
+    const draw = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 420;
+      const h = canvas.clientHeight || 250;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle studio decibel grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+      ctx.lineWidth = 1;
+      for (let gy = 1; gy < 4; gy++) {
+        const y = (h / 4) * gy;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const midY = h * 0.52;
+      const { stems: st, moodIdx: mIdx } = stateRef.current;
+      const tempo = [1.0, 1.55, 0.68][mIdx] || 1.0;
+
+      // Mirrored 40-bar frequency spectrum behind ribbons
+      const barCount = 40;
+      const gap = w / barCount;
+      for (let i = 0; i < barCount; i++) {
+        const nx = i / barCount;
+        const env = Math.sin(nx * Math.PI);
+        let amp = 0.08;
+        if (st.voice) amp += Math.abs(Math.sin(t * 2.6 * tempo + i * 0.35)) * 0.38;
+        if (st.score) amp += Math.abs(Math.cos(t * 1.7 * tempo - i * 0.22)) * 0.28;
+        if (st.foley) amp += Math.abs(Math.sin(t * 4.2 * tempo + i * 0.7)) * 0.18;
+        if (st.ambience) amp += 0.12;
+        const bh = Math.max(4, amp * env * h * 0.68);
+        const x = i * gap + gap * 0.22;
+        const grad = ctx.createLinearGradient(0, midY - bh / 2, 0, midY + bh / 2);
+        grad.addColorStop(0, 'rgba(251, 191, 36, 0.75)');
+        grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.28)');
+        grad.addColorStop(1, 'rgba(244, 114, 182, 0.65)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, midY - bh / 2, Math.max(2, gap * 0.52), bh);
+      }
+
+      // 4 Color-Coded Harmonic Stem Ribbons
+      const layers = [
+        { on: st.voice, color: '#fbbf24', freq: 2.3, speed: 2.5 * tempo, amp: 38 },
+        { on: st.score, color: '#f472b6', freq: 1.5, speed: -1.8 * tempo, amp: 28 },
+        { on: st.foley, color: '#22d3ee', freq: 3.6, speed: 3.4 * tempo, amp: 19 },
+        { on: st.ambience, color: '#c084fc', freq: 0.9, speed: 1.1 * tempo, amp: 15 },
+      ];
+
+      layers.forEach((layer) => {
+        ctx.beginPath();
+        ctx.strokeStyle = layer.on ? layer.color : 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = layer.on ? 2.1 : 1;
+        for (let x = 0; x <= w; x += 4) {
+          const u = x / w;
+          const windowEnv = Math.sin(u * Math.PI);
+          const a = layer.on ? layer.amp : 3;
+          const y =
+            midY +
+            Math.sin(u * Math.PI * 2 * layer.freq + t * layer.speed) *
+              Math.cos(u * Math.PI * 1.3 - t * 0.7) *
+              a *
+              windowEnv;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+    };
+
+    const tick = (now: number) => {
       raf = 0;
-      if (stopped) return;
-      clock.getDelta();
-      if (reduced.matches) {
-        (Object.keys(modeGroups) as StudioMode[]).forEach((k) => {
-          const g = modeGroups[k];
-          const on = k === activeModeRef.current;
-          g.scale.setScalar(on ? 1 : 0.001);
-          g.visible = on;
-        });
-        renderFrame(0.016);
-      } else if (onScreen && !document.hidden) {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (!reduced.matches) t += dt;
+      draw();
+      if (!stopped && onScreen && !document.hidden) {
         raf = requestAnimationFrame(tick);
       }
     };
 
     const io = new IntersectionObserver((entries) => {
       onScreen = entries[entries.length - 1].isIntersecting;
-      refresh();
+      if (onScreen && !raf && !stopped) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
     });
-    io.observe(container);
-    document.addEventListener('visibilitychange', refresh);
-    reduced.addEventListener('change', refresh);
-
-    const modePoll = reduced.matches
-      ? window.setInterval(() => {
-          refresh();
-        }, 250)
-      : 0;
+    io.observe(canvas);
+    raf = requestAnimationFrame(tick);
 
     return () => {
       stopped = true;
       cancelAnimationFrame(raf);
-      if (modePoll) window.clearInterval(modePoll);
-      container.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      ro.disconnect();
       io.disconnect();
-      document.removeEventListener('visibilitychange', refresh);
-      reduced.removeEventListener('change', refresh);
-      envTex.dispose();
-      renderer.dispose();
     };
   }, []);
 
-  if (!webglReady) {
-    return (
-      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0e101a] to-[#07080d] text-white/40 font-mono text-xs uppercase tracking-widest">
-        Creative Pipeline Preview
-      </div>
-    );
-  }
+  const stemList: { key: keyof typeof stems; label: string; color: string }[] = [
+    { key: 'voice', label: 'Neural Voice', color: '#fbbf24' },
+    { key: 'score', label: 'Cinema Score', color: '#f472b6' },
+    { key: 'foley', label: 'Diegetic SFX', color: '#22d3ee' },
+    { key: 'ambience', label: 'Room Tone', color: '#c084fc' },
+  ];
 
   return (
-    <div
-      ref={containerRef}
-      data-cursor="DRAG"
-      style={{ touchAction: 'pan-y' }}
-      className="relative w-full h-full cursor-grab active:cursor-grabbing select-none"
-    >
-      <canvas ref={canvasRef} className="w-full h-full block" />
+    <div className="flex flex-col h-full justify-between">
+      <div className="relative h-[240px] sm:h-[275px] w-full bg-[#06070d] overflow-hidden">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="pointer-events-none absolute top-3.5 inset-x-4 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.18em] text-white/70">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-black/55 border border-white/10">
+            <Volume2 size={11} className="text-amber-400" />
+            <span>48kHz · 24-BIT MASTER</span>
+          </span>
+          <span className="px-2.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/35 text-amber-300 tabular-nums">
+            {moods[moodIdx].lufs}
+          </span>
+        </div>
+      </div>
+
+      <div className="p-4 sm:p-5 bg-[#070810] border-t border-white/[0.07] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Toggle Stems</span>
+          <div className="flex flex-wrap gap-1.5">
+            {stemList.map((s) => {
+              const on = stems[s.key];
+              return (
+                <button
+                  key={s.key}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setStems((prev) => ({ ...prev, [s.key]: !prev[s.key] }))}
+                  className={`pressable inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10.5px] border transition-all ${
+                    on
+                      ? 'bg-white/[0.09] text-white border-white/25'
+                      : 'bg-white/[0.02] text-white/35 border-white/[0.06]'
+                  }`}
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full transition-opacity"
+                    style={{ backgroundColor: s.color, opacity: on ? 1 : 0.25 }}
+                  />
+                  <span>{s.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Voice Cadence</span>
+          <div className="flex flex-wrap gap-1.5">
+            {moods.map((m, idx) => (
+              <button
+                key={m.label}
+                type="button"
+                onClick={() => setMoodIdx(idx)}
+                className={`pressable px-2.5 py-1 rounded-lg font-mono text-[10.5px] border transition-colors ${
+                  moodIdx === idx
+                    ? 'bg-amber-400/16 text-amber-200 border-amber-400/45'
+                    : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
+};
+
+// 03 · AI AVATAR & PRESENTER — Interactive Biometric Face-Mesh Constellation & Virtual Softbox Rig
+const AvatarPresenterSimulator = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [langIdx, setLangIdx] = useState(0);
+  const [lightIdx, setLightIdx] = useState(0);
+  const stateRef = useRef({ langIdx, lightIdx });
+
+  const tracks = [
+    { label: 'Hindi Commercial', line: '"Har frame me asli kahani aur bharosa..."', sync: '99.6% VISEME LOCK' },
+    { label: 'English Brand', line: '"Human-directed stories delivered at scale..."', sync: '99.8% VISEME LOCK' },
+    { label: 'Hinglish Reel', line: '"Clean hook, natural eye-contact, zero reshoot..."', sync: '99.5% VISEME LOCK' },
+  ];
+  const lights = [
+    { label: 'Dual Neon Rim', keyCol: '#f472b6', rimCol: '#22d3ee' },
+    { label: 'Rembrandt Key', keyCol: '#fbbf24', rimCol: '#c084fc' },
+    { label: 'Soft Studio', keyCol: '#e2e8f0', rimCol: '#f472b6' },
+  ];
+
+  useEffect(() => {
+    stateRef.current = { langIdx, lightIdx };
+  }, [langIdx, lightIdx]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let onScreen = true;
+    let stopped = false;
+    let raf = 0;
+    let t = 0;
+    let last = performance.now();
+    let gazeX = 0;
+    let gazeY = 0;
+    let targetGazeX = 0;
+    let targetGazeY = 0;
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = canvas.getBoundingClientRect();
+      targetGazeX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+      targetGazeY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+    };
+    canvas.addEventListener('pointermove', onMove, { passive: true });
+
+    const draw = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 420;
+      const h = canvas.clientHeight || 250;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h * 0.46;
+      const lt = lights[stateRef.current.lightIdx] || lights[0];
+
+      // Virtual studio key & rim softbox light washes
+      const keyGrad = ctx.createRadialGradient(cx - 86, cy - 42, 6, cx - 56, cy - 20, 165);
+      keyGrad.addColorStop(0, `${lt.keyCol}40`);
+      keyGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = keyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const rimGrad = ctx.createRadialGradient(cx + 88, cy + 16, 6, cx + 62, cy + 10, 160);
+      rimGrad.addColorStop(0, `${lt.rimCol}38`);
+      rimGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rimGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Precision optical HUD rings & degree ticks
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 92, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `${lt.keyCol}44`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 78, -0.65 + Math.sin(t * 0.6) * 0.2, 0.85 + Math.sin(t * 0.6) * 0.2);
+      ctx.stroke();
+      ctx.strokeStyle = `${lt.rimCol}44`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 78, Math.PI - 0.75 - Math.cos(t * 0.5) * 0.2, Math.PI + 0.75 - Math.cos(t * 0.5) * 0.2);
+      ctx.stroke();
+
+      // Subtle shoulders & neck studio silhouette base
+      const shGrad = ctx.createLinearGradient(cx - 70, cy + 54, cx + 70, cy + 108);
+      shGrad.addColorStop(0, `${lt.keyCol}26`);
+      shGrad.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+      shGrad.addColorStop(1, `${lt.rimCol}26`);
+      ctx.strokeStyle = shGrad;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx - 76, cy + 98);
+      ctx.quadraticCurveTo(cx - 42, cy + 66, cx - 18, cy + 58);
+      ctx.moveTo(cx + 18, cy + 58);
+      ctx.quadraticCurveTo(cx + 42, cy + 66, cx + 76, cy + 98);
+      ctx.stroke();
+
+      // True 3D-projected geodesic biometric face lattice (Apple FaceID / Hedra Studio style)
+      const yaw = gazeX * 0.34 + Math.sin(t * 0.85) * 0.14;
+      const pitch = gazeY * 0.22 + Math.cos(t * 0.95) * 0.08;
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch);
+      const sinP = Math.sin(pitch);
+
+      const project3D = (x: number, y: number, z: number): [number, number, number] => {
+        const x1 = x * cosY + z * sinY;
+        const z1 = -x * sinY + z * cosY;
+        const y2 = y * cosP - z1 * sinP;
+        const z2 = y * sinP + z1 * cosP;
+        const persp = 240 / (240 - z2);
+        return [cx + x1 * persp, cy + y2 * persp, z2];
+      };
+
+      const cadenceSpeed = [6.4, 7.5, 8.3][stateRef.current.langIdx] || 6.6;
+      const speakGate = Math.max(0, Math.sin(t * 1.4) * 1.15);
+      const jawDrop = reduced.matches
+        ? 2.2
+        : 1.2 + Math.abs(Math.sin(t * cadenceSpeed) * Math.cos(t * 3.6)) * 7.5 * Math.min(1, speakGate + 0.25);
+
+      // 3D parametric head lattice meridians & parallels
+      const rows = 9;
+      const cols = 11;
+      const gridPts: [number, number, number][][] = [];
+      for (let r = 0; r < rows; r++) {
+        const v = r / (rows - 1); // 0 top crown -> 1 chin
+        const phi = (v - 0.5) * Math.PI * 0.86;
+        // Sculpted anatomical cranial + tapered jawline width profile
+        const jawTaper = v > 0.55 ? 1 - (v - 0.55) * 0.72 : 1 - (0.55 - v) * 0.16;
+        const radX = 44 * Math.cos(phi * 0.82) * jawTaper;
+        const radZ = 46 * Math.cos(phi * 0.88) * (v > 0.6 ? 0.86 : 1);
+        let y3 = Math.sin(phi) * 60;
+        if (v > 0.74) y3 += jawDrop * ((v - 0.74) / 0.26) * 0.85;
+
+        const rowArr: [number, number, number][] = [];
+        for (let c = 0; c < cols; c++) {
+          const u = (c / (cols - 1) - 0.5) * Math.PI * 0.96; // front hemisphere
+          const noseRidge = Math.exp(-Math.pow(u * 4.2, 2)) * Math.exp(-Math.pow((v - 0.52) * 5.2, 2)) * 10;
+          const x3 = Math.sin(u) * radX;
+          const z3 = Math.cos(u) * radZ + noseRidge;
+          rowArr.push(project3D(x3, y3, z3));
+        }
+        gridPts.push(rowArr);
+      }
+
+      // Draw horizontal & vertical 3D lattice curves
+      ctx.lineWidth = 0.9;
+      for (let r = 0; r < rows; r++) {
+        ctx.strokeStyle = r === 4 ? `${lt.rimCol}66` : 'rgba(244, 114, 182, 0.22)';
+        ctx.beginPath();
+        for (let c = 0; c < cols; c++) {
+          const [px, py] = gridPts[r][c];
+          if (c === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      for (let c = 0; c < cols; c++) {
+        ctx.strokeStyle = c === 5 ? `${lt.keyCol}66` : 'rgba(34, 211, 238, 0.16)';
+        ctx.beginPath();
+        for (let r = 0; r < rows; r++) {
+          const [px, py] = gridPts[r][c];
+          if (r === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // Luminous biometric vertex nodes + vertical laser scanline
+      const scanY = cy + Math.sin(t * 1.45) * 56;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const [px, py] = gridPts[r][c];
+          const nearScan = Math.abs(py - scanY) < 9;
+          ctx.fillStyle = nearScan ? '#ffffff' : (r + c) % 2 === 0 ? lt.keyCol : lt.rimCol;
+          ctx.globalAlpha = nearScan ? 0.95 : 0.48;
+          ctx.beginPath();
+          ctx.arc(px, py, nearScan ? 1.9 : 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Optical eye tracking nodes & speaking viseme aperture in 3D space
+      const blinkCycle = t % 4.1;
+      const blinkScale = blinkCycle > 3.9 ? Math.max(0.15, Math.abs(blinkCycle - 4.0) / 0.1) : 1;
+      [-16, 16].forEach((ex) => {
+        const [epx, epy] = project3D(ex, -10, 41);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.ellipse(epx, epy, 7.5, 3.6 * blinkScale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (blinkScale > 0.35) {
+          ctx.fillStyle = lt.rimCol;
+          ctx.beginPath();
+          ctx.arc(epx + gazeX * 2, epy + gazeY * 1.2, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // 3D Viseme Lip Contour
+      const [mL, mLy] = project3D(-13, 25, 38);
+      const [mR, mRy] = project3D(13, 25, 38);
+      const [mTopX, mTopY] = project3D(0, 23 - jawDrop * 0.35, 43);
+      const [mBotX, mBotY] = project3D(0, 26 + jawDrop * 0.95, 42);
+      ctx.strokeStyle = lt.keyCol;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(mL, mLy);
+      ctx.quadraticCurveTo(mTopX, mTopY, mR, mRy);
+      ctx.quadraticCurveTo(mBotX, mBotY, mL, mLy);
+      ctx.stroke();
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (!reduced.matches) t += dt;
+      const k = 1 - Math.exp(-7 * dt);
+      gazeX += (targetGazeX - gazeX) * k;
+      gazeY += (targetGazeY - gazeY) * k;
+      draw();
+      if (!stopped && onScreen && !document.hidden) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      if (onScreen && !raf && !stopped) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    });
+    io.observe(canvas);
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      canvas.removeEventListener('pointermove', onMove);
+      io.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className="flex flex-col h-full justify-between">
+      <div className="relative h-[240px] sm:h-[275px] w-full bg-[#06070d] overflow-hidden">
+        <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="pointer-events-none absolute top-3.5 inset-x-4 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.18em]">
+          <span className="px-2.5 py-0.5 rounded bg-black/55 border border-white/10 text-white/75">
+            GAZE &amp; BLINK RIG · LIVE
+          </span>
+          <span className="px-2.5 py-0.5 rounded bg-pink-500/15 border border-pink-400/35 text-pink-300">
+            {tracks[langIdx].sync}
+          </span>
+        </div>
+        <div className="pointer-events-none absolute bottom-3 inset-x-4 text-center">
+          <span className="inline-block px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[11.5px] text-white/85 italic">
+            {tracks[langIdx].line}
+          </span>
+        </div>
+      </div>
+
+      <div className="p-4 sm:p-5 bg-[#070810] border-t border-white/[0.07] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Lip-Sync Track</span>
+          <div className="flex flex-wrap gap-1.5">
+            {tracks.map((tr, idx) => (
+              <button
+                key={tr.label}
+                type="button"
+                onClick={() => setLangIdx(idx)}
+                className={`pressable px-2.5 py-1 rounded-lg font-mono text-[10.5px] border transition-colors ${
+                  langIdx === idx
+                    ? 'bg-pink-400/16 text-pink-200 border-pink-400/45'
+                    : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
+                }`}
+              >
+                {tr.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Studio Lighting</span>
+          <div className="flex flex-wrap gap-1.5">
+            {lights.map((l, idx) => (
+              <button
+                key={l.label}
+                type="button"
+                onClick={() => setLightIdx(idx)}
+                className={`pressable inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10.5px] border transition-colors ${
+                  lightIdx === idx
+                    ? 'bg-white/[0.1] text-white border-white/25'
+                    : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: l.keyCol }} />
+                <span>{l.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 04 · AI EDITING AUTOMATIONS — Interactive Smart Silence Ripple & Multi-Aspect Auto-Reframe Stage
+const AutomationsTimelineSimulator = () => {
+  const [silenceCut, setSilenceCut] = useState(true);
+  const [beatSnap, setBeatSnap] = useState(true);
+  const [aspect, setAspect] = useState<'16:9' | '9:16' | '1:1'>('9:16');
+  const [captionIdx, setCaptionIdx] = useState(0);
+
+  const captions = ['STORY FIRST', 'BEAT LOCKED', 'CLEAN CUTS', 'READY TO SHIP'];
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setCaptionIdx((c) => (c + 1) % captions.length);
+    }, 1500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const aspectDims: Record<'16:9' | '9:16' | '1:1', { w: number; h: number; label: string }> = {
+    '16:9': { w: 196, h: 110, label: '16:9 WIDESCREEN MASTER' },
+    '9:16': { w: 76, h: 132, label: '9:16 REEL AUTO-TRACK' },
+    '1:1': { w: 118, h: 118, label: '1:1 CAMPAIGN FEED' },
+  };
+
+  const segments = [
+    { id: 'c1', type: 'clip', label: 'Hook 01', w: 22 },
+    { id: 's1', type: 'silence', label: 'Dead Air', w: 13 },
+    { id: 'c2', type: 'clip', label: 'Core Story', w: 26 },
+    { id: 's2', type: 'silence', label: 'Pause', w: 11 },
+    { id: 'c3', type: 'clip', label: 'Payoff CTA', w: 24 },
+  ];
+
+  return (
+    <div className="flex flex-col h-full justify-between">
+      {/* Live Smart Reframe & Ripple Timeline Stage */}
+      <div className="relative h-[240px] sm:h-[275px] w-full bg-[#06070d] p-4 flex flex-col justify-between overflow-hidden">
+        <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.18em]">
+          <span className="text-white/65">{aspectDims[aspect].label}</span>
+          <span className="px-2.5 py-0.5 rounded bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 tabular-nums">
+            {silenceCut ? '00:28 TIGHT CUT · -46% TIME' : '00:52 RAW INGEST'}
+          </span>
+        </div>
+
+        {/* Animated Smart Subject-Tracking Crop Stage */}
+        <div className="relative flex-1 my-2 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-center overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 opacity-35"
+            style={{
+              background: 'radial-gradient(circle at 50% 48%, rgba(52,211,153,0.22), rgba(34,211,238,0.08) 45%, transparent 72%)',
+            }}
+          />
+
+          <motion.div
+            animate={{ width: aspectDims[aspect].w, height: aspectDims[aspect].h }}
+            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+            className="relative rounded-lg border-2 border-emerald-400/85 bg-emerald-400/[0.06] shadow-[0_0_28px_rgba(52,211,153,0.2)] flex flex-col items-center justify-between p-2"
+          >
+            <div className="w-full flex items-center justify-between font-mono text-[8px] text-emerald-200/80 uppercase">
+              <span>AI LOCK</span>
+              <span>{aspect}</span>
+            </div>
+
+            {/* Subject Focus Target */}
+            <div className="w-6 h-6 rounded-full border border-dashed border-emerald-300/75 flex items-center justify-center">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
+            </div>
+
+            {/* Clean Zero-Punctuation 2-Word Reel Caption Pill */}
+            <span className="px-2 py-0.5 rounded bg-black/75 border border-white/15 font-display text-[9.5px] font-bold tracking-wide text-white whitespace-nowrap">
+              {captions[captionIdx]}
+            </span>
+          </motion.div>
+        </div>
+
+        {/* Live Ripple Assembly Strip */}
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1 h-7 rounded-lg bg-white/[0.025] border border-white/[0.06] p-1 overflow-hidden">
+            {segments.map((seg) => {
+              if (seg.type === 'silence' && silenceCut) return null;
+              const isSil = seg.type === 'silence';
+              return (
+                <motion.div
+                  key={seg.id}
+                  layout
+                  transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+                  style={{ flex: seg.w }}
+                  className={`h-full rounded px-2 flex items-center justify-between overflow-hidden font-mono text-[9px] ${
+                    isSil
+                      ? 'bg-rose-500/20 border border-dashed border-rose-400/50 text-rose-200'
+                      : 'bg-emerald-400/20 border-l-2 border-emerald-400 text-emerald-100'
+                  }`}
+                >
+                  <span className="truncate">{seg.label}</span>
+                  {beatSnap && !isSil && <span className="w-1.5 h-1.5 rounded-full bg-amber-300 flex-shrink-0" />}
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Automation Toggles & Aspect Selector */}
+      <div className="p-4 sm:p-5 bg-[#070810] border-t border-white/[0.07] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Smart Assembly</span>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              aria-pressed={silenceCut}
+              onClick={() => setSilenceCut((v) => !v)}
+              className={`pressable inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10.5px] border transition-colors ${
+                silenceCut
+                  ? 'bg-emerald-400/16 text-emerald-200 border-emerald-400/45'
+                  : 'bg-white/[0.03] text-white/55 border-white/[0.08]'
+              }`}
+            >
+              <Scissors size={11} />
+              <span>Silence Ripple: {silenceCut ? 'ON' : 'OFF'}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={beatSnap}
+              onClick={() => setBeatSnap((v) => !v)}
+              className={`pressable inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10.5px] border transition-colors ${
+                beatSnap
+                  ? 'bg-amber-400/15 text-amber-200 border-amber-400/40'
+                  : 'bg-white/[0.03] text-white/55 border-white/[0.08]'
+              }`}
+            >
+              <Zap size={11} />
+              <span>Beat Snap</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Target Aspect</span>
+          <div className="flex gap-1.5">
+            {(['16:9', '9:16', '1:1'] as const).map(( ratio ) => (
+              <button
+                key={ratio}
+                type="button"
+                onClick={() => setAspect(ratio)}
+                className={`pressable px-3 py-1 rounded-lg font-mono text-[10.5px] border transition-colors ${
+                  aspect === ratio
+                    ? 'bg-white/[0.12] text-white border-white/30'
+                    : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
+                }`}
+              >
+                {ratio}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 05 · AI AGENTIC WORKFLOWS — Interactive Fiber-Optic Multi-Agent Creative Architecture Graph
+interface AgentNodeSpec {
+  id: number;
+  code: string;
+  title: string;
+  role: string;
+  check: string;
+  x: number;
+  y: number;
+}
+
+const AGENT_NODES: AgentNodeSpec[] = [
+  { id: 0, code: '01', title: 'Brand Brief', role: 'Style & Identity Rules', check: 'Brand palette, pacing & reference locks loaded', x: 76, y: 58 },
+  { id: 1, code: '02', title: 'Shot Architect', role: 'Prompt & Optics Plan', check: 'Multi-shot camera focal lengths & continuity mapped', x: 76, y: 182 },
+  { id: 2, code: '03', title: 'Director Router', role: 'Human-Led Core Hub', check: 'Best visual & voice engines routed under human taste', x: 240, y: 120 },
+  { id: 3, code: '04', title: 'Automated QC', role: 'Audio & Frame Gate', check: '-14.0 LUFS loudness, safe margins & zero-slop verified', x: 404, y: 62 },
+  { id: 4, code: '05', title: 'NLE Master', role: 'Premiere & AE Bridge', check: 'Clean timeline handoff ready for final editorial polish', x: 404, y: 178 },
+];
+
+const AGENT_EDGES: { from: number; to: number; path: string }[] = [
+  { from: 0, to: 2, path: 'M 124 58 C 175 58, 175 120, 194 120' },
+  { from: 1, to: 2, path: 'M 124 182 C 175 182, 175 120, 194 120' },
+  { from: 2, to: 3, path: 'M 286 120 C 335 120, 335 62, 356 62' },
+  { from: 2, to: 4, path: 'M 286 120 C 335 120, 335 178, 356 178' },
+];
+
+const AgenticPipelineSimulator = () => {
+  const [selectedNode, setSelectedNode] = useState<number>(2);
+  const [runStep, setRunStep] = useState<number>(4);
+  const [isRunning, setIsRunning] = useState(false);
+
+  const triggerPipelineRun = () => {
+    if (isRunning) return;
+    setIsRunning(true);
+    setRunStep(0);
+    setSelectedNode(0);
+    [1, 2, 3, 4].forEach((step, idx) => {
+      window.setTimeout(() => {
+        setRunStep(step);
+        setSelectedNode(step);
+        if (step === 4) setIsRunning(false);
+      }, (idx + 1) * 420);
+    });
+  };
+
+  const activeNode = AGENT_NODES[selectedNode] || AGENT_NODES[2];
+
+  return (
+    <div className="flex flex-col h-full justify-between">
+      {/* Fiber-Optic Node Graph Stage */}
+      <div
+        className="relative h-[240px] sm:h-[275px] w-full bg-[#06070d] overflow-hidden flex items-center justify-center p-2"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 50% 50%, rgba(192,132,252,0.14), transparent 65%), radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 20px 20px',
+        }}
+      >
+        <div className="pointer-events-none absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2 font-mono text-[8.5px] sm:text-[9.5px] uppercase tracking-[0.16em] z-20">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/60 border border-white/10 text-white/75 whitespace-nowrap">
+            <Cpu size={11} className="text-purple-300 flex-shrink-0" />
+            <span>NODE GRAPH</span>
+          </span>
+          <span className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/35 text-purple-200 whitespace-nowrap">
+            {isRunning ? `RUNNING 0${runStep + 1}...` : '5 / 5 VERIFIED'}
+          </span>
+        </div>
+
+        <svg viewBox="0 0 480 240" className="w-full h-full max-h-[250px] select-none">
+          <defs>
+            <linearGradient id="conduitGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#c084fc" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.9" />
+            </linearGradient>
+          </defs>
+
+          {/* Base Fiber Conduits + Animated Energy Pulses */}
+          {AGENT_EDGES.map((edge, idx) => {
+            const energized = runStep >= edge.to;
+            return (
+              <g key={idx}>
+                <path d={edge.path} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="2" />
+                <path
+                  d={edge.path}
+                  fill="none"
+                  stroke="url(#conduitGrad)"
+                  strokeWidth={energized ? '2.4' : '1.4'}
+                  strokeDasharray="6 8"
+                  opacity={energized ? 0.95 : 0.35}
+                >
+                  <animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.1s" repeatCount="indefinite" />
+                </path>
+              </g>
+            );
+          })}
+
+          {/* Interactive Obsidian-Glass Hardware Nodes */}
+          {AGENT_NODES.map((node) => {
+            const isSel = selectedNode === node.id;
+            const isCore = node.id === 2;
+            const passed = runStep >= node.id;
+            const w = isCore ? 96 : 96;
+            const h = isCore ? 56 : 48;
+            return (
+              <g
+                key={node.id}
+                transform={`translate(${node.x - w / 2}, ${node.y - h / 2})`}
+                onClick={() => setSelectedNode(node.id)}
+                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect node ${node.code} ${node.title}`}
+              >
+                {isSel && (
+                  <rect
+                    x="-4"
+                    y="-4"
+                    width={w + 8}
+                    height={h + 8}
+                    rx="15"
+                    fill="none"
+                    stroke="#c084fc"
+                    strokeOpacity="0.5"
+                    strokeWidth="1.5"
+                  />
+                )}
+                <rect
+                  width={w}
+                  height={h}
+                  rx="12"
+                  fill={isCore ? '#171126' : '#0c0e18'}
+                  stroke={isSel ? '#e9d5ff' : passed ? 'rgba(192,132,252,0.55)' : 'rgba(255,255,255,0.14)'}
+                  strokeWidth={isSel ? '1.8' : '1.2'}
+                />
+                <circle
+                  cx="13"
+                  cy="15"
+                  r="3.2"
+                  fill={passed ? '#34d399' : '#c084fc'}
+                />
+                <text x="22" y="18" fill="rgba(255,255,255,0.5)" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+                  {node.code}
+                </text>
+                <text x="10" y={isCore ? '35' : '33'} fill="#ffffff" fontSize="10.2" fontWeight="600" fontFamily="Satoshi, sans-serif">
+                  {node.title}
+                </text>
+                {isCore && (
+                  <text x="10" y="47" fill="#c084fc" fontSize="7.8" fontFamily="JetBrains Mono, monospace">
+                    HUMAN TASTE CORE
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Interactive Node Inspector & Live Cascade Trigger */}
+      <div className="p-4 sm:p-5 bg-[#070810] border-t border-white/[0.07] space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-purple-300 mb-0.5">
+              <CheckCircle2 size={12} className="text-emerald-400 flex-shrink-0" />
+              <span className="truncate">
+                Node {activeNode.code} · {activeNode.title} ({activeNode.role})
+              </span>
+            </div>
+            <p className="text-[12.5px] text-white/70 leading-snug">{activeNode.check}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={triggerPipelineRun}
+            className="pressable flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/45 font-mono text-[10.5px] font-semibold text-purple-100 uppercase tracking-[0.12em]"
+          >
+            <Sparkles size={12} className="text-purple-300" />
+            <span>{isRunning ? 'Running...' : 'Run Pipeline'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const StudioInteractiveWorkbench = ({ activeMode }: { activeMode: StudioMode }) => {
+  switch (activeMode) {
+    case 'visuals':
+      return <VisualsCinemaSimulator />;
+    case 'audio':
+      return <AudioMasteringSimulator />;
+    case 'avatar':
+      return <AvatarPresenterSimulator />;
+    case 'automations':
+      return <AutomationsTimelineSimulator />;
+    case 'agentic':
+      return <AgenticPipelineSimulator />;
+  }
 };
 
 const AiToolsSection = () => {
@@ -2723,12 +3003,18 @@ const AiToolsSection = () => {
 
   return (
     <section id="ai-studio" className="py-20 md:py-28 bg-[#050508] relative border-t border-white/[0.06] overflow-hidden">
-      {/* Subtle architectural top light */}
-      <div className="absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(168,85,247,0.09)_0%,transparent_75%)] pointer-events-none" />
+      {/* Ambient Studio Top Wash dynamically tinted by active pillar */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[480px] pointer-events-none transition-all duration-700"
+        style={{
+          background: `radial-gradient(ellipse 62% 52% at 50% 0%, ${currentMode.accentSoft}, transparent 76%)`,
+        }}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         {/* Section Editorial Header */}
-        <div className="max-w-3xl mx-auto text-center mb-10 md:mb-14">
+        <div className="max-w-3xl mx-auto text-center mb-10 md:mb-12">
           <p className="font-mono text-[10.5px] tracking-[0.3em] uppercase text-purple-300/85 font-medium mb-3.5">
             AI-Powered Creative Studio
           </p>
@@ -2743,12 +3029,12 @@ const AiToolsSection = () => {
           </p>
         </div>
 
-        {/* 5 Pure AI Mode Selector Rail — Crisp Lucide Icons, Horizontal Snap on Narrow Mobile */}
-        <div className="mb-7 md:mb-9">
+        {/* Recessed Obsidian-Glass 5-Pillar Studio Dock */}
+        <div className="mb-8 md:mb-10 flex md:justify-center">
           <div
             role="tablist"
             aria-label="Creative Intelligence studio modes"
-            className="flex md:flex-wrap md:justify-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0"
+            className="flex md:flex-wrap md:justify-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-2xl md:rounded-full bg-[#0a0b13]/90 border border-white/[0.09] shadow-[0_18px_45px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] max-w-full"
           >
             {studioModes.map((m) => {
               const isActive = activeMode === m.id;
@@ -2759,12 +3045,11 @@ const AiToolsSection = () => {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveMode(m.id)}
-                  className={`pressable relative flex-shrink-0 min-h-[44px] flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-[13px] font-medium transition-colors duration-200 border ${
-                    isActive
-                      ? 'text-white border-white/25 bg-white/[0.08]'
-                      : 'text-white/60 border-white/[0.08] bg-white/[0.02] hover:text-white hover:bg-white/[0.05]'
+                  className={`pressable relative flex-shrink-0 min-h-[42px] flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl md:rounded-full text-[13px] font-medium transition-colors duration-200 ${
+                    isActive ? 'text-white' : 'text-white/58 hover:text-white'
                   }`}
                 >
+                  <span className="font-mono text-[10px] opacity-55 tabular-nums">{m.index}</span>
                   <span style={{ color: isActive ? m.accentCss : undefined }} className="transition-colors">
                     {modeIcons[m.id]}
                   </span>
@@ -2772,10 +3057,11 @@ const AiToolsSection = () => {
                   {isActive && (
                     <motion.span
                       layoutId="aiStudioActivePill"
-                      className="absolute inset-0 rounded-full -z-10"
+                      className="absolute inset-0 rounded-xl md:rounded-full border -z-10"
                       style={{
-                        background: `linear-gradient(135deg, ${m.accentSoft}, rgba(255,255,255,0.03))`,
-                        boxShadow: `0 0 24px ${m.accentSoft}`,
+                        borderColor: m.accentBorder,
+                        background: `linear-gradient(135deg, ${m.accentSoft}, rgba(255,255,255,0.05))`,
+                        boxShadow: `0 0 26px ${m.accentSoft}`,
                       }}
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     />
@@ -2786,56 +3072,65 @@ const AiToolsSection = () => {
           </div>
         </div>
 
-        {/* Architectural Split Studio Stage (ZERO nested cards-inside-cards) */}
-        <div className="rounded-[26px] sm:rounded-[30px] bg-[#090a11] border border-white/[0.09] overflow-hidden shadow-[0_32px_90px_-30px_rgba(0,0,0,0.9)]">
+        {/* Flagship Interactive Creative Workbench (Left 6 Cols Live Simulator + Right 6 Cols Tactile Bento) */}
+        <div
+          className="rounded-[26px] sm:rounded-[32px] bg-[#090a12] border border-white/[0.11] overflow-hidden shadow-[0_36px_100px_-28px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-500"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* LEFT 5 COLS — Bespoke Mode-Morphing 3D Sculpture Stage + 3-Step Workflow Strip */}
-            <div className="lg:col-span-5 flex flex-col border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#06070c]">
-              {/* Top Stage Readout Bar (Zero overlapping labels on mobile!) */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06] font-mono text-[10px] tracking-[0.2em] uppercase">
-                <span className="flex items-center gap-2 text-white/75 min-w-0">
+            {/* LEFT 6 COLS — Bespoke Playable Studio Simulator + 3-Stage Human Flow */}
+            <div className="lg:col-span-6 flex flex-col border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#05060b]">
+              {/* Simulator Top Hardware Bar */}
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.07] bg-[#080911] font-mono text-[10px] tracking-[0.2em] uppercase">
+                <span className="flex items-center gap-2.5 text-white/80 min-w-0">
                   <span
-                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: currentMode.accentCss }}
+                    className="w-2 h-2 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: currentMode.accentCss, boxShadow: `0 0 10px ${currentMode.accentCss}` }}
                   />
                   <span className="truncate">{currentMode.index} / 05 · {currentMode.stageTag}</span>
                 </span>
-                <span className="hidden sm:inline text-white/35 flex-shrink-0">Drag</span>
-              </div>
-
-              {/* 3D Interactive Canvas Stage */}
-              <div className="relative h-[270px] sm:h-[330px] lg:h-[360px] w-full overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+                <span
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] flex-shrink-0"
                   style={{
-                    background: `radial-gradient(circle at 50% 50%, ${currentMode.accentSoft}, transparent 68%)`,
+                    color: currentMode.accentCss,
+                    borderColor: currentMode.accentBorder,
+                    backgroundColor: currentMode.accentSoft,
                   }}
-                />
-                <Studio3DStage activeMode={activeMode} />
-
-                {/* Clean subtle frame corners */}
-                <span className="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-l border-t border-white/15" />
-                <span className="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-r border-t border-white/15" />
-                <span className="pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 border-l border-b border-white/15" />
-                <span className="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 border-r border-b border-white/15" />
+                >
+                  Interactive Console
+                </span>
               </div>
 
-              {/* Real 3-Stage Human-in-the-Loop Process Bar */}
-              <div className="px-5 py-4 border-t border-white/[0.07] bg-[#080910]">
-                <p className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-white/40 mb-2.5">
-                  Human-Led Production Flow
-                </p>
-                <div className="grid grid-cols-3 gap-2">
+              {/* Bespoke Live Interactive Simulator Body */}
+              <div className="flex-1">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeMode}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="h-full"
+                  >
+                    <StudioInteractiveWorkbench activeMode={activeMode} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* 3-Step Human-in-the-Loop Production Chain */}
+              <div className="px-5 py-4 border-t border-white/[0.07] bg-[#080a12]">
+                <div className="grid grid-cols-3 gap-2.5">
                   {currentMode.pipeline.map((step, idx) => (
-                    <div key={step} className="min-w-0">
+                    <div
+                      key={step}
+                      className="rounded-xl bg-white/[0.025] border border-white/[0.06] px-3 py-2 min-w-0"
+                    >
                       <span
-                        className="block font-mono text-[10px] font-semibold mb-0.5 tabular-nums"
+                        className="block font-mono text-[9.5px] font-semibold tracking-[0.16em] uppercase mb-0.5 tabular-nums"
                         style={{ color: currentMode.accentCss }}
                       >
-                        0{idx + 1}
+                        Step 0{idx + 1}
                       </span>
-                      <span className="block text-[11.5px] sm:text-[12px] text-white/80 font-medium leading-tight">
+                      <span className="block text-[11.5px] sm:text-[12px] text-white/85 font-medium truncate">
                         {step}
                       </span>
                     </div>
@@ -2844,8 +3139,8 @@ const AiToolsSection = () => {
               </div>
             </div>
 
-            {/* RIGHT 7 COLS — Clean Editorial Capabilities Dossier */}
-            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+            {/* RIGHT 6 COLS — High-Craft Tactile Capabilities Bento & Production Stack */}
+            <div className="lg:col-span-6 p-6 sm:p-8 lg:p-9 flex flex-col justify-between bg-gradient-to-b from-[#0b0d17]/70 to-[#080910]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentMode.id}
@@ -2853,69 +3148,84 @@ const AiToolsSection = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="space-y-7"
+                  className="space-y-6 h-full flex flex-col justify-between"
                 >
-                  {/* Mode Header */}
+                  {/* Pillar Identity Header */}
                   <div>
-                    <span
-                      className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] font-semibold px-3 py-1 rounded-full border mb-3.5"
-                      style={{
-                        color: currentMode.accentCss,
-                        backgroundColor: currentMode.accentSoft,
-                        borderColor: currentMode.accentBorder,
-                      }}
-                    >
-                      {modeIcons[currentMode.id]}
-                      <span>{currentMode.category}</span>
-                    </span>
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                      <span
+                        className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] font-semibold px-3 py-1 rounded-full border"
+                        style={{
+                          color: currentMode.accentCss,
+                          backgroundColor: currentMode.accentSoft,
+                          borderColor: currentMode.accentBorder,
+                        }}
+                      >
+                        {modeIcons[currentMode.id]}
+                        <span>{currentMode.category}</span>
+                      </span>
+                      <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-white/40">
+                        Human-Directed Craft
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-2xl sm:text-[30px] font-bold text-white tracking-tight leading-tight">
                       {currentMode.label}
                     </h3>
-                    <p className="text-white/68 text-[14.5px] sm:text-[15.5px] leading-[1.65] mt-2.5 max-w-2xl">
+                    <p className="text-white/70 text-[14.5px] sm:text-[15.5px] leading-[1.65] mt-2.5">
                       {currentMode.tagline}
                     </p>
                   </div>
 
-                  {/* 2x2 Architectural Hairline Capabilities Grid (No nested card boxes!) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-white/[0.08]">
+                  {/* 2x2 Tactile Specular Micro-Bento Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {currentMode.capabilities.map((cap, i) => (
                       <div
                         key={cap.title}
-                        className={`py-4 sm:py-5 border-b border-white/[0.08] ${
-                          i % 2 === 0 ? 'sm:pr-6 sm:border-r sm:border-white/[0.08]' : 'sm:pl-6'
-                        }`}
+                        className="group rounded-2xl p-4 bg-white/[0.028] hover:bg-white/[0.05] border border-white/[0.08] hover:border-white/[0.18] transition-all duration-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                       >
-                        <div className="flex items-baseline gap-2.5 mb-1">
+                        <div className="flex items-center justify-between mb-2">
                           <span
-                            className="font-mono text-[10.5px] tabular-nums font-semibold"
-                            style={{ color: currentMode.accentCss }}
+                            className="inline-flex items-center justify-center px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold tabular-nums"
+                            style={{
+                              color: currentMode.accentCss,
+                              backgroundColor: currentMode.accentSoft,
+                            }}
                           >
                             0{i + 1}
                           </span>
-                          <h4 className="font-display text-[15px] font-semibold text-white">
-                            {cap.title}
-                          </h4>
+                          <span
+                            className="w-1.5 h-1.5 rounded-full opacity-40 group-hover:opacity-100 transition-opacity"
+                            style={{ backgroundColor: currentMode.accentCss }}
+                          />
                         </div>
-                        <p className="text-[13px] text-white/60 leading-relaxed pl-6">
+                        <h4 className="font-display text-[14.5px] font-semibold text-white mb-1 leading-snug">
+                          {cap.title}
+                        </h4>
+                        <p className="text-[12.5px] text-white/60 leading-relaxed">
                           {cap.detail}
                         </p>
                       </div>
                     ))}
                   </div>
 
-                  {/* Production Stack & Proof Action */}
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pt-1">
+                  {/* Production Tool Dock & Live Work CTA */}
+                  <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45 mb-2.5">
-                        Primary Production Tools
+                      <p className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-white/45 mb-2">
+                        Primary Production Engines
                       </p>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5">
                         {currentMode.tools.map((tool) => (
                           <span
                             key={tool}
-                            className="text-[12px] font-medium text-white/85 bg-white/[0.04] border border-white/[0.1] px-3 py-1.5 rounded-lg"
+                            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white/88 bg-white/[0.045] border border-white/[0.11] px-3 py-1.5 rounded-xl"
                           >
-                            {tool}
+                            <span
+                              className="w-1.5 h-1.5 rounded-full"
+                              style={{ backgroundColor: currentMode.accentCss }}
+                            />
+                            <span>{tool}</span>
                           </span>
                         ))}
                       </div>
@@ -2924,10 +3234,10 @@ const AiToolsSection = () => {
                     <button
                       type="button"
                       onClick={() => scrollToSection('creative-works')}
-                      className="pressable cursor-hot inline-flex items-center gap-2 text-[13px] font-semibold text-white/85 hover:text-white whitespace-nowrap self-start sm:self-end"
+                      className="pressable cursor-hot inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.14] text-[12.5px] font-semibold text-white whitespace-nowrap self-start sm:self-end"
                     >
-                      <span>See Live Work</span>
-                      <ArrowUpRight size={15} style={{ color: currentMode.accentCss }} />
+                      <span>See Shipped Work</span>
+                      <ArrowUpRight size={14} style={{ color: currentMode.accentCss }} />
                     </button>
                   </div>
                 </motion.div>
@@ -4235,7 +4545,7 @@ export default function App() {
       <CustomCursor />
       <Header />
       <main id="main-content">
-        <Hero onPlayVideo={handlePlayVideo} />
+        <Hero />
         <About />
         <ToolsMarquee />
         <AiToolsSection />
