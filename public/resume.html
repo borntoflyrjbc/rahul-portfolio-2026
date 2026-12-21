@@ -1,50 +1,220 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Rahul Jain — Video Editor & Motion Designer</title>
+<title>Rahul Jain — Curriculum Vitae · Video Editor &amp; Motion Designer</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090a10'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23a855f7' stroke-opacity='0.55' stroke-width='2'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='26' letter-spacing='-1' fill='%23ffffff'%3ERJ%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
-  :root {
-    --bg: #07070d;
-    --panel: #0e0e18;
-    --ink: #FFFFFF;
-    --soft: #a1a3b8;
-    --purple: #a855f7;
-    --fuchsia: #e879f9;
-    --cyan: #38bdf8;
-    --line: rgba(255, 255, 255, 0.1);
-    --head: 'Space Grotesk', system-ui, sans-serif;
-    --body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  :root,
+  html[data-theme="dark"] {
+    --desk: #040508;
+    --sheet: #0a0b10;
+    --sheet-elev: #0f1119;
+    --sheet-subtle: rgba(255, 255, 255, 0.028);
+    --ink: #f4f4f7;
+    --ink-strong: #ffffff;
+    --ink-body: #c9cad6;
+    --ink-muted: #8a8d9f;
+    --ink-faint: #5e6173;
+    --accent: #d8b4fe;
+    --accent-secondary: #93c5fd;
+    --accent-bg: rgba(216, 180, 254, 0.08);
+    --accent-line: rgba(216, 180, 254, 0.26);
+    --rule: rgba(255, 255, 255, 0.09);
+    --rule-strong: rgba(255, 255, 255, 0.17);
+    --toolbar-bg: rgba(12, 14, 22, 0.86);
+    --sheet-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html[data-theme="light"] {
+    --desk: #e9eaee;
+    --sheet: #fbfbfc;
+    --sheet-elev: #f2f3f7;
+    --sheet-subtle: rgba(15, 17, 26, 0.03);
+    --ink: #11131a;
+    --ink-strong: #07080c;
+    --ink-body: #2f3342;
+    --ink-muted: #5f6477;
+    --ink-faint: #888da0;
+    --accent: #5b21b6;
+    --accent-secondary: #0369a1;
+    --accent-bg: rgba(91, 33, 182, 0.06);
+    --accent-line: rgba(91, 33, 182, 0.22);
+    --rule: rgba(15, 17, 26, 0.1);
+    --rule-strong: rgba(15, 17, 26, 0.2);
+    --toolbar-bg: rgba(251, 251, 252, 0.9);
+    --sheet-shadow: 0 24px 60px rgba(15, 18, 28, 0.12), 0 0 0 1px rgba(15, 17, 26, 0.08);
+  }
+
+  :root {
+    --font-display: 'Clash Display', system-ui, -apple-system, sans-serif;
+    --font-body: 'Satoshi', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
   html, body {
-    background: #07070d;
+    background: var(--desk);
     color: var(--ink);
-    font-family: var(--body);
+    font-family: var(--font-body);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.22s ease, color 0.22s ease;
   }
-  a { color: inherit; text-decoration: none; }
 
-  /* 2-PAGE DIGITAL SCREEN (RGB) CALIBRATION */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* ─── FLOATING EDITORIAL ACTION BAR (SCREEN ONLY) ─── */
+  .topbar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: 14px 16px 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .topbar {
+    width: 100%;
+    max-width: 210mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--toolbar-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--rule-strong);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  }
+
+  .tb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .tb-back:hover {
+    background: var(--sheet-subtle);
+    border-color: var(--rule);
+  }
+  .tb-back svg,
+  .tb-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  .tb-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .tb-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tb-btn {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sheet-subtle);
+    border: 1px solid var(--rule-strong);
+    white-space: nowrap;
+    transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+  .tb-btn:hover {
+    background: var(--accent-bg);
+    border-color: var(--accent-line);
+  }
+  .tb-btn:active {
+    transform: scale(0.98);
+  }
+  .tb-btn.primary {
+    background: var(--ink-strong);
+    color: var(--sheet);
+    border-color: var(--ink-strong);
+  }
+  .tb-btn.primary:hover {
+    opacity: 0.92;
+  }
+
+  /* ─── DESK STAGE & A4 MONOGRAPH SHEETS ─── */
+  .stage {
+    padding: 22px 16px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
   .page {
     width: 210mm;
+    min-height: 297mm;
     height: 297mm;
     max-height: 297mm;
-    padding: 14mm 16mm 12mm;
-    margin: 0 auto;
+    padding: 11.5mm 14.5mm 10.5mm;
+    background: var(--sheet);
+    border-radius: 6px;
+    box-shadow: var(--sheet-shadow);
     position: relative;
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: radial-gradient(circle at 30% -5%, #191230, #07070d 62%);
     overflow: hidden;
+    transition: background-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  /* Top fine architectural keyline */
+  .page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 14.5mm;
+    right: 14.5mm;
+    height: 2px;
+    background: linear-gradient(90deg, var(--ink-strong) 0%, var(--accent) 45%, transparent 100%);
+    opacity: 0.7;
   }
 
   .page-break {
@@ -52,594 +222,1127 @@
     break-before: page;
   }
 
-  /* PAGE 1 HEADER */
-  .top {
-    display: flex;
+  /* ─── EDITORIAL MASTHEAD (PAGE 1) ─── */
+  .masthead {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
     align-items: center;
-    gap: 24px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--line);
-  }
-  .avatar {
-    width: 96px;
-    height: 96px;
-    border-radius: 22px;
-    overflow: hidden;
-    flex-shrink: 0;
-    border: 2px solid rgba(168, 85, 247, 0.8);
-    box-shadow: 0 0 28px rgba(168, 85, 247, 0.4);
-  }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .id h1 {
-    font-family: var(--head);
-    font-weight: 800;
-    font-size: 2.6rem;
-    letter-spacing: -0.01em;
-    line-height: 1;
-    color: #ffffff;
-  }
-  .id h1 .hl { color: #e879f9; }
-  .id .role {
-    font-family: var(--head);
-    font-weight: 700;
-    font-size: 1.25rem;
-    margin-top: 6px;
-    color: #38bdf8;
-    letter-spacing: 0.02em;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    margin-top: 12px;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 12.5px;
-    color: #c9c7dc;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .chip svg {
-    width: 14px;
-    height: 14px;
-    stroke: var(--purple);
-    stroke-width: 2;
-    fill: none;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule-strong);
   }
 
-  /* PAGE 2 SLEEK SUBTLE TOP BAR (ZERO TEXT OVERLAP) */
-  .p2-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 24px;
+  .portrait {
+    width: 82px;
+    height: 82px;
+    border-radius: 13px;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    background: var(--sheet-elev);
+    flex-shrink: 0;
   }
-  .p2-bar-left {
-    font-family: var(--head);
-    font-size: 13px;
+  .portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mast-main {
+    min-width: 0;
+  }
+
+  .mast-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: 2.45rem;
     font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+    color: var(--ink-strong);
+  }
+
+  .exp-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #e879f9;
-  }
-  .p2-bar-right {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--soft);
-    letter-spacing: 0.06em;
+    color: var(--ink);
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--sheet-elev);
+    border: 1px solid var(--rule-strong);
+    white-space: nowrap;
   }
 
-  /* SECTION LABELS */
-  .label {
-    font-family: var(--head);
-    font-weight: 700;
-    font-size: 11.5px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--fuchsia);
+  .role-line {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: -0.005em;
+    margin-top: 5px;
+  }
+
+  .contact-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .c-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.8px;
+    font-weight: 500;
+    color: var(--ink-body);
+    white-space: nowrap;
+  }
+  a.c-item:hover {
+    color: var(--ink-strong);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .c-item svg {
+    width: 12.5px;
+    height: 12.5px;
+    stroke: var(--ink-muted);
+    stroke-width: 1.85;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  /* ─── RUNNING HEADER (PAGE 2) ─── */
+  .running-head {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
-    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule-strong);
+    margin-bottom: 20px;
   }
-  .label::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(232, 121, 249, 0.4), transparent);
+  .rh-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-strong);
+  }
+  .rh-sep {
+    color: var(--ink-faint);
+  }
+  .rh-sub {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+  .rh-right {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
   }
 
-  /* GRID */
-  .grid {
+  /* ─── TWO-COLUMN ARCHITECTURAL GRID ─── */
+  .cols {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 32px;
-    margin-top: 22px;
+    grid-template-columns: 1.34fr 1fr;
+    gap: 26px;
+    margin-top: 15px;
   }
-  .blocks {
+  .cols.flush {
+    margin-top: 0;
+  }
+
+  .col-stack {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 15px;
+    min-width: 0;
   }
 
-  /* PROFILE */
+  /* ─── SECTION HEADERS (SWISS INDEXED STYLE) ─── */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 9px;
+  }
+  .sec-idx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+  .sec-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-strong);
+  }
+  .sec-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* ─── PROFILE SUMMARY ─── */
   .lede {
-    font-size: 13.5px;
-    color: #d8d6e8;
-    line-height: 1.75;
+    font-size: 12.5px;
+    color: var(--ink-body);
+    line-height: 1.62;
   }
-  .lede b { color: #ffffff; font-weight: 700; }
+  .lede strong {
+    color: var(--ink-strong);
+    font-weight: 700;
+  }
 
-  /* TIMELINE */
-  .tl {
-    position: relative;
-    padding-left: 24px;
+  /* Key Scope Strip under Profile */
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
   }
-  .tl::before {
-    content: "";
-    position: absolute;
-    left: 4px;
-    top: 6px;
-    bottom: 6px;
-    width: 2px;
-    background: linear-gradient(180deg, var(--purple), rgba(168, 85, 247, 0.25), transparent);
+  .m-cell {
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--sheet-elev);
+    border: 1px solid var(--rule);
   }
+  .m-val {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-strong);
+    line-height: 1.1;
+  }
+  .m-lbl {
+    font-family: var(--font-mono);
+    font-size: 8.8px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  /* ─── EXPERIENCE ENTRIES ─── */
+  .exp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
   .job {
     position: relative;
-    padding-bottom: 26px;
+    padding-left: 14px;
+    border-left: 1.5px solid var(--rule-strong);
   }
-  .job:last-child { padding-bottom: 0; }
-  .job .node {
-    position: absolute;
-    left: -24px;
-    top: 6px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+  .job.active {
+    border-left-color: var(--accent);
   }
-  .job.cur .node {
-    background: var(--purple);
-    border-color: var(--purple);
-    box-shadow: 0 0 12px rgba(168, 85, 247, 0.95);
-  }
-  .job .row {
+
+  .job-head {
     display: flex;
-    justify-content: space-between;
-    gap: 8px;
     align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
   }
+
   .job h3 {
+    font-family: var(--font-display);
     font-size: 14.5px;
-    font-weight: 700;
-    color: #ffffff;
-    line-height: 1.3;
+    font-weight: 600;
+    color: var(--ink-strong);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
   }
-  .job .per {
-    font-size: 10.2px;
-    font-weight: 700;
+
+  .job-date {
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+    font-weight: 500;
     letter-spacing: 0.04em;
-    color: #c084fc;
-    background: rgba(168, 85, 247, 0.14);
-    border: 1px solid rgba(168, 85, 247, 0.35);
-    padding: 3px 10px;
-    border-radius: 14px;
+    color: var(--ink-muted);
+    background: var(--sheet-elev);
+    border: 1px solid var(--rule);
+    padding: 2px 8px;
+    border-radius: 4px;
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .job.past .per {
-    color: var(--soft);
-    background: rgba(255, 255, 255, 0.05);
-    border-color: var(--line);
+  .job.active .job-date {
+    color: var(--accent);
+    background: var(--accent-bg);
+    border-color: var(--accent-line);
   }
-  .job .co {
-    font-size: 12.5px;
-    color: #e879f9;
+
+  .job-org {
+    font-size: 12.2px;
     font-weight: 600;
-    margin: 4px 0 8px;
+    color: var(--ink);
+    margin: 3px 0 7px;
   }
+  .job-org .proj {
+    color: var(--accent-secondary);
+    font-weight: 500;
+  }
+
   .job ul {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 5.5px;
   }
   .job li {
     position: relative;
-    padding-left: 16px;
-    font-size: 12.6px;
-    color: #b5b3cc;
-    line-height: 1.6;
+    padding-left: 13px;
+    font-size: 11.9px;
+    color: var(--ink-body);
+    line-height: 1.5;
   }
   .job li::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 8px;
-    width: 4.5px;
-    height: 4.5px;
-    border-radius: 50%;
-    background: rgba(168, 85, 247, 0.8);
+    top: 7.5px;
+    width: 5px;
+    height: 1.5px;
+    background: var(--ink-muted);
+  }
+  .job.active li::before {
+    background: var(--accent);
   }
 
-  /* SKILLS */
-  .skill { margin-bottom: 14px; }
-  .skill .sr {
+  /* ─── CORE CAPABILITIES (ARCHITECTURAL NUMBERED INDEX — ZERO FAKE PROGRESS BARS) ─── */
+  .cap-list {
     display: flex;
-    justify-content: space-between;
-    font-size: 12.8px;
-    margin-bottom: 5px;
+    flex-direction: column;
+    border-top: 1px solid var(--rule);
   }
-  .skill .sr b { color: #ffffff; font-weight: 600; }
-  .bar {
-    height: 6px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
+  .cap-row {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 7px;
+    padding: 6.2px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
   }
-  .bar i {
+  .cap-num {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .cap-name {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: var(--ink-strong);
+    line-height: 1.26;
+  }
+  .cap-sub {
     display: block;
-    height: 100%;
-    border-radius: 6px;
-    background: linear-gradient(90deg, #9333ea, #d946ef);
-  }
-  .bar.cy i {
-    background: linear-gradient(90deg, #06b6d4, #6366f1);
+    font-size: 10.4px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    margin-top: 1px;
+    line-height: 1.32;
   }
 
-  /* TOOLS & STACK */
+  /* ─── TOOLS & AI STACK (4-TIER SYSTEMATIC ARCHITECTURE) ─── */
   .stack-groups {
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 8.5px;
   }
   .stack-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
-  .stack-group .grp-title {
-    font-size: 10.5px;
+  .grp-title {
+    font-family: var(--font-mono);
+    font-size: 9.3px;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.6);
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .stack-group .grp-title::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.08);
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
   }
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
   }
   .tag {
-    font-size: 11px;
+    font-size: 10.8px;
     font-weight: 600;
-    color: #d1cfe2;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--line);
-    padding: 4px 10.5px;
-    border-radius: 14px;
+    color: var(--ink-body);
+    background: var(--sheet-elev);
+    border: 1px solid var(--rule);
+    padding: 3.5px 9px;
+    border-radius: 4px;
+    letter-spacing: 0.01em;
   }
-  .tag.prime {
-    background: rgba(168, 85, 247, 0.16);
-    border-color: rgba(168, 85, 247, 0.45);
-    color: #f3e8ff;
+  .tag.key {
+    color: var(--ink-strong);
+    border-color: var(--rule-strong);
   }
   .tag.ai {
-    background: rgba(6, 182, 212, 0.16);
-    border-color: rgba(6, 182, 212, 0.45);
-    color: #cffafe;
-  }
-  .tag.dev {
-    background: rgba(139, 92, 246, 0.16);
-    border-color: rgba(139, 92, 246, 0.45);
-    color: #ede9fe;
+    color: var(--ink-strong);
+    background: var(--accent-bg);
+    border-color: var(--accent-line);
   }
 
-  /* EDU */
-  .edu {
+  /* ─── EDUCATION, RECOGNITION & CLIENT ROSTER (PAGE 2) ─── */
+  .edu-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--rule);
+  }
+  .edu-item {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     gap: 12px;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--line);
+    padding: 11px 0;
+    border-bottom: 1px solid var(--rule);
   }
-  .edu:last-child { border: 0; }
-  .edu p {
-    font-size: 13.2px;
-    color: #d6d4e2;
-    font-weight: 600;
-    line-height: 1.38;
+  .edu-deg {
+    font-size: 12.8px;
+    font-weight: 700;
+    color: var(--ink-strong);
+    line-height: 1.35;
   }
-  .edu small {
+  .edu-inst {
     display: block;
-    color: var(--soft);
+    font-size: 11.4px;
     font-weight: 400;
-    font-size: 11.5px;
-    margin-top: 3px;
+    color: var(--ink-muted);
+    margin-top: 2px;
   }
-  .edu .yr {
-    font-size: 10.2px;
-    color: var(--soft);
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--line);
-    padding: 3px 9px;
-    border-radius: 14px;
-    height: fit-content;
+  .edu-yr {
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+    color: var(--ink-muted);
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* AWARD */
-  .award {
+  .award-card {
     display: flex;
-    gap: 14px;
+    gap: 13px;
+    align-items: flex-start;
+    padding: 13px 14px;
+    border-radius: 8px;
+    background: var(--sheet-elev);
+    border: 1px solid var(--rule-strong);
+  }
+  .award-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 7px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-line);
+    display: flex;
     align-items: center;
-    padding: 16px 18px;
-    border-radius: 16px;
-    background: rgba(168, 85, 247, 0.12);
-    border: 1px solid rgba(168, 85, 247, 0.28);
-    margin-top: 4px;
-  }
-  .award .ic {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    font-size: 22px;
-    background: rgba(168, 85, 247, 0.22);
-    border: 1px solid rgba(168, 85, 247, 0.4);
+    justify-content: center;
     flex-shrink: 0;
+    color: var(--accent);
   }
-  .award p { font-size: 13.6px; font-weight: 700; color: #ffffff; }
-  .award small { font-size: 11.8px; color: #b5b3cc; font-weight: 400; margin-top: 3px; display: block; }
+  .award-mark svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    fill: none;
+  }
+  .award-title {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-strong);
+    line-height: 1.25;
+  }
+  .award-desc {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 2.5px;
+    line-height: 1.45;
+  }
 
-  /* FOOTER */
-  footer {
-    text-align: center;
-    padding-top: 14px;
+  .deliverables-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .deliv-box {
+    padding: 10px 11px;
+    border-radius: 6px;
+    background: var(--sheet-elev);
+    border: 1px solid var(--rule);
+  }
+  .deliv-box b {
+    display: block;
+    font-size: 11.8px;
+    font-weight: 700;
+    color: var(--ink-strong);
+    margin-bottom: 2px;
+  }
+  .deliv-box span {
+    display: block;
     font-size: 11px;
-    color: #8b88a2;
-    border-top: 1px solid var(--line);
-    margin-top: auto;
+    color: var(--ink-muted);
+    line-height: 1.42;
   }
 
+  .roster-box {
+    padding: 13px 15px;
+    border-radius: 8px;
+    background: var(--sheet-elev);
+    border: 1px solid var(--rule);
+  }
+  .roster-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    margin-top: 6px;
+  }
+  .roster-item {
+    font-size: 11.4px;
+    font-weight: 500;
+    color: var(--ink-body);
+  }
+  .roster-dot {
+    color: var(--ink-faint);
+    margin-left: 8px;
+  }
+
+  .lang-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ink-body);
+  }
+  .lang-row span strong {
+    color: var(--ink-strong);
+  }
+
+  /* ─── SHEET FOOTER ─── */
+  .sheet-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--rule);
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  /* ─── MOBILE & TABLET RESPONSIVE READING FLOW (ZERO HORIZONTAL SCROLL) ─── */
+  @media screen and (max-width: 860px) {
+    .topbar-wrap {
+      padding: 10px 10px 0;
+    }
+    .topbar {
+      padding: 8px 10px;
+    }
+    .tb-meta {
+      display: none;
+    }
+    .stage {
+      padding: 14px 10px 36px;
+      gap: 16px;
+    }
+    .page {
+      width: 100%;
+      min-height: auto;
+      height: auto;
+      max-height: none;
+      padding: 22px 18px 18px;
+      border-radius: 14px;
+    }
+    .page::before {
+      left: 18px;
+      right: 18px;
+    }
+    .masthead {
+      grid-template-columns: 68px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .portrait {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+    }
+    .name {
+      font-size: 1.75rem;
+    }
+    .role-line {
+      font-size: 0.94rem;
+    }
+    .contact-bar {
+      grid-column: 1 / -1;
+      gap: 8px 14px;
+    }
+    .cols {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .metrics-strip {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .job-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .deliverables-grid {
+      grid-template-columns: 1fr;
+    }
+    .running-head {
+      flex-wrap: wrap;
+    }
+    .sheet-foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+  }
+
+  @media screen and (max-width: 520px) {
+    .tb-back {
+      padding: 6px 10px;
+      font-size: 11.5px;
+    }
+    .tb-back .full-lbl {
+      display: none;
+    }
+    .tb-btn {
+      padding: 0 10px;
+      height: 32px;
+      font-size: 11.5px;
+    }
+  }
+
+  @media screen and (max-width: 360px) {
+    .metrics-strip {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ─── EXACT A4 2-PAGE PRINT / PDF OUTPUT ─── */
   @media print {
-    @page { size: A4 portrait; margin: 0; }
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    html, body { background: #07070d !important; margin: 0 !important; padding: 0 !important; }
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      background: var(--sheet) !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .no-print {
+      display: none !important;
+    }
+    .stage {
+      padding: 0 !important;
+      gap: 0 !important;
+      display: block !important;
+    }
     .page {
       width: 210mm !important;
       height: 297mm !important;
       min-height: 297mm !important;
       max-height: 297mm !important;
-      padding: 14mm 16mm 12mm !important;
+      padding: 11.5mm 14.5mm 10.5mm !important;
       margin: 0 !important;
-      page-break-after: always !important;
-      break-after: page !important;
       border-radius: 0 !important;
       box-shadow: none !important;
+      page-break-after: always !important;
+      break-after: page !important;
     }
-    .page-break { page-break-before: always !important; break-before: page !important; }
-    .id h1 .hl { color: #e879f9 !important; -webkit-text-fill-color: #e879f9 !important; }
-    .id .role { color: #38bdf8 !important; -webkit-text-fill-color: #38bdf8 !important; }
+    .page:last-of-type {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+    .page-break {
+      page-break-before: always !important;
+      break-before: page !important;
+    }
   }
 </style>
 </head>
 <body>
 
-  <!-- ================= PAGE 1 ================= -->
-  <div class="page">
-    <div>
-      <header class="top">
-        <div class="avatar">
-          <img src="https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg" alt="Rahul Jain" />
-        </div>
-        <div class="id">
-          <h1>Rahul <span class="hl">Jain</span></h1>
-          <p class="role">Video Editor &amp; Motion Designer</p>
-          <div class="chips">
-            <span class="chip"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+91 99936 81478</span>
-            <span class="chip"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>borntoflyrj@gmail.com</span>
-            <span class="chip"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Jabalpur, Madhya Pradesh</span>
-            <span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>rahul-portfolio-2026.vercel.app</span>
+  <!-- Floating Editorial Controls (Screen Only — Automatically Hidden in PDF / Print) -->
+  <div class="topbar-wrap no-print">
+    <nav class="topbar" aria-label="Resume controls">
+      <a class="tb-back" href="/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        <span><span class="full-lbl">Back to </span>Portfolio</span>
+      </a>
+      <span class="tb-meta">Rahul Jain · Curriculum Vitae</span>
+      <div class="tb-actions">
+        <button type="button" class="tb-btn" id="themeToggle" aria-label="Switch between Dark Studio and Paper Light theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span id="themeLabel">Paper Light</span>
+        </button>
+        <button type="button" class="tb-btn primary" onclick="window.print()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Save PDF</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="stage">
+    <!-- ================= PAGE 1 ================= -->
+    <article class="page" aria-label="Resume Page 1">
+      <div>
+        <header class="masthead">
+          <div class="portrait">
+            <img src="https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg" alt="Rahul Jain" />
+          </div>
+
+          <div class="mast-main">
+            <p class="kicker">Curriculum Vitae · Visual Post-Production &amp; Motion</p>
+            <div class="mast-top">
+              <h1 class="name">Rahul Jain</h1>
+              <span class="exp-pill">6+ Years Experience</span>
+            </div>
+            <p class="role-line">Video Editor, Graphics &amp; Motion Designer</p>
+
+            <div class="contact-bar">
+              <a class="c-item" href="tel:+919993681478">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span>+91 99936 81478</span>
+              </a>
+              <a class="c-item" href="mailto:borntoflyrj@gmail.com">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                <span>borntoflyrj@gmail.com</span>
+              </a>
+              <span class="c-item">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Jabalpur, Madhya Pradesh</span>
+              </span>
+              <a class="c-item" href="https://rahul-portfolio-2026.vercel.app" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>rahul-portfolio-2026.vercel.app</span>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <div class="cols">
+          <!-- LEFT COLUMN: PROFILE + CURRENT ROLES -->
+          <div class="col-stack">
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">01</span>
+                <h2 class="sec-title">Profile</h2>
+                <span class="sec-rule"></span>
+              </div>
+              <p class="lede">
+                <strong>Video Editor, Graphics &amp; Motion Designer</strong> with <strong>6+ years</strong> of agency, broadcast, and institutional production experience across commercial ad films, public-service reels, motion graphics, and brand identity campaigns. Combines disciplined editorial storytelling in Premiere Pro and After Effects with human-directed AI production workflows for high-impact delivery.
+              </p>
+              <div class="metrics-strip">
+                <div class="m-cell">
+                  <div class="m-val">6+ Yrs</div>
+                  <div class="m-lbl">Studio &amp; Broadcast</div>
+                </div>
+                <div class="m-cell">
+                  <div class="m-val">16:9 · 9:16</div>
+                  <div class="m-lbl">Multi-Format Master</div>
+                </div>
+                <div class="m-cell">
+                  <div class="m-val">24 FPS</div>
+                  <div class="m-lbl">MAAC Award Honouree</div>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">02</span>
+                <h2 class="sec-title">Work Experience</h2>
+                <span class="sec-rule"></span>
+              </div>
+
+              <div class="exp-list">
+                <div class="job active">
+                  <div class="job-head">
+                    <h3>Video Editor &amp; Motion Graphics Artist</h3>
+                    <span class="job-date">May 2026 — Present</span>
+                  </div>
+                  <p class="job-org">Degree 360, Delhi · <span class="proj">Project: West Central Railway (WCR)</span></p>
+                  <ul>
+                    <li>Lead editorial cutting, motion graphics packaging, and broadcast visual storytelling at Degree 360, Delhi for official West Central Railway (WCR) communications.</li>
+                    <li>Author public-safety awareness reels, infrastructure highlight films, and bilingual kinetic titles aligned with Indian Railways communication standards.</li>
+                    <li>Integrate human-directed AI video and audio workflows (Seedance, Kling, Runway, Google Omni Flash) to accelerate concept-to-master turnarounds.</li>
+                  </ul>
+                </div>
+
+                <div class="job active">
+                  <div class="job-head">
+                    <h3>Video Editor, Graphics &amp; Motion Designer</h3>
+                    <span class="job-date">2023 — Present</span>
+                  </div>
+                  <p class="job-org">Business Culture, Jabalpur</p>
+                  <ul>
+                    <li>Edit commercial launch films, real-estate promos, retail campaigns, and brand reels across digital, OOH, and broadcast formats.</li>
+                    <li>Design kinetic typography systems, animated lower thirds, logo stings, and multi-platform campaign visuals in Premiere Pro, After Effects, Photoshop, and Illustrator.</li>
+                    <li>Direct multi-camera studio recordings, live broadcast switching, and final audio loudness mastering.</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN: CORE SKILLS + TOOLS & AI STACK -->
+          <div class="col-stack">
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">03</span>
+                <h2 class="sec-title">Core Skills</h2>
+                <span class="sec-rule"></span>
+              </div>
+
+              <div class="cap-list">
+                <div class="cap-row">
+                  <span class="cap-num">01</span>
+                  <div>
+                    <span class="cap-name">Video Editing (Premiere Pro)</span>
+                    <span class="cap-sub">Narrative rhythm, commercial cuts, colour &amp; pacing</span>
+                  </div>
+                </div>
+                <div class="cap-row">
+                  <span class="cap-num">02</span>
+                  <div>
+                    <span class="cap-name">Motion Graphics (After Effects)</span>
+                    <span class="cap-sub">Kinetic type, title design, compositing &amp; brand stings</span>
+                  </div>
+                </div>
+                <div class="cap-row">
+                  <span class="cap-num">03</span>
+                  <div>
+                    <span class="cap-name">AI Video Generation (Seedance / Kling / Omni Flash)</span>
+                    <span class="cap-sub">Multi-shot continuity, product CGI &amp; scene direction</span>
+                  </div>
+                </div>
+                <div class="cap-row">
+                  <span class="cap-num">04</span>
+                  <div>
+                    <span class="cap-name">AI Voiceover &amp; Music Generation (ElevenLabs / Suno)</span>
+                    <span class="cap-sub">Expressive voice direction, custom score &amp; sound mix</span>
+                  </div>
+                </div>
+                <div class="cap-row">
+                  <span class="cap-num">05</span>
+                  <div>
+                    <span class="cap-name">AI Image Generation (Midjourney / Concept Design)</span>
+                    <span class="cap-sub">Keyframes, character consistency &amp; campaign plates</span>
+                  </div>
+                </div>
+                <div class="cap-row">
+                  <span class="cap-num">06</span>
+                  <div>
+                    <span class="cap-name">AI Graphics &amp; Visual Design (Photoshop / Illustrator)</span>
+                    <span class="cap-sub">OOH print systems, social campaigns &amp; brand identity</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">04</span>
+                <h2 class="sec-title">Tools &amp; AI Stack</h2>
+                <span class="sec-rule"></span>
+              </div>
+
+              <div class="stack-groups">
+                <div class="stack-group">
+                  <span class="grp-title">Video Editing &amp; Post-Production</span>
+                  <div class="tags">
+                    <span class="tag key">Adobe Premiere Pro</span>
+                    <span class="tag key">After Effects</span>
+                    <span class="tag">Adobe Audition</span>
+                  </div>
+                </div>
+
+                <div class="stack-group">
+                  <span class="grp-title">Graphic &amp; Motion Design</span>
+                  <div class="tags">
+                    <span class="tag key">Photoshop</span>
+                    <span class="tag key">Illustrator</span>
+                  </div>
+                </div>
+
+                <div class="stack-group">
+                  <span class="grp-title">Generative AI Video &amp; Voice</span>
+                  <div class="tags">
+                    <span class="tag ai">Seedance</span>
+                    <span class="tag ai">Kling</span>
+                    <span class="tag ai">Omni Flash</span>
+                    <span class="tag ai">Runway</span>
+                    <span class="tag ai">ElevenLabs</span>
+                    <span class="tag ai">Midjourney</span>
+                  </div>
+                </div>
+
+                <div class="stack-group">
+                  <span class="grp-title">Code &amp; Development</span>
+                  <div class="tags">
+                    <span class="tag">VS Code (Agentic AI &amp; Automations)</span>
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
-      </header>
-
-      <div class="grid">
-        <!-- Left: Profile + Leading Roles -->
-        <div class="blocks">
-          <section class="sec">
-            <p class="label">Profile</p>
-            <p class="lede">Results-driven <b>Video Editor &amp; Motion Designer</b> with <b>6+ years</b> of hands-on experience crafting high-impact commercial edits, motion design, and broadcast content. Adept at combining core editing fundamentals in Premiere Pro and After Effects with modern AI video generation tools to deliver polished, high-engagement visual storytelling.</p>
-          </section>
-
-          <section class="sec">
-            <p class="label">Work Experience</p>
-            <div class="tl">
-              <div class="job cur">
-                <span class="node"></span>
-                <div class="row">
-                  <h3>Video Editor &amp; Motion Graphics Artist</h3>
-                  <span class="per">May 2026 — Present</span>
-                </div>
-                <p class="co">Degree 360, Delhi · Project: West Central Railway (WCR)</p>
-                <ul>
-                  <li>Leading video editing, dynamic motion graphics, and broadcast visuals at Degree 360, Delhi for the West Central Railway (WCR) project.</li>
-                  <li>Crafting high-quality narrative edits, public awareness reels, and visual storytelling assets aligned with Indian Railways standards.</li>
-                  <li>Utilizing modern AI video tools (Seedance, Kling, Runway) to accelerate creative turnarounds while maintaining broadcast quality.</li>
-                </ul>
-              </div>
-
-              <div class="job cur">
-                <span class="node"></span>
-                <div class="row">
-                  <h3>Video Editor, Graphics &amp; Motion Designer</h3>
-                  <span class="per">2023 — Present</span>
-                </div>
-                <p class="co">Business Culture, Jabalpur</p>
-                <ul>
-                  <li>Designed high-converting promotional videos and motion graphics for multi-channel digital marketing campaigns.</li>
-                  <li>Produced engaging social media reels, kinetic typography, and animated presentations using Premiere Pro &amp; After Effects.</li>
-                  <li>Directed live broadcasts, multi-camera studio setups, and technical switching operations.</li>
-                </ul>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- Right: Core Skills + Tools & AI Stack -->
-        <div class="blocks">
-          <section class="sec">
-            <p class="label">Core Skills</p>
-            <div class="skill"><div class="sr"><b>Video Editing (Premiere Pro)</b></div><div class="bar"><i style="width:96%"></i></div></div>
-            <div class="skill"><div class="sr"><b>Motion Graphics (After Effects)</b></div><div class="bar"><i style="width:92%"></i></div></div>
-            <div class="skill"><div class="sr"><b>AI Video Generation (Seedance / Kling / Omni Flash)</b></div><div class="bar cy"><i style="width:92%"></i></div></div>
-            <div class="skill"><div class="sr"><b>AI Voiceover &amp; Music Generation (ElevenLabs / Suno)</b></div><div class="bar cy"><i style="width:88%"></i></div></div>
-            <div class="skill"><div class="sr"><b>AI Image Generation (Midjourney / Concept Design)</b></div><div class="bar cy"><i style="width:90%"></i></div></div>
-            <div class="skill"><div class="sr"><b>AI Graphics &amp; Visual Design (Photoshop / Illustrator)</b></div><div class="bar"><i style="width:88%"></i></div></div>
-          </section>
-
-          <section class="sec">
-            <p class="label">Tools &amp; AI Stack</p>
-            <div class="stack-groups">
-              <div class="stack-group">
-                <span class="grp-title">Video Editing &amp; Post-Production</span>
-                <div class="tags">
-                  <span class="tag prime">Adobe Premiere Pro</span>
-                  <span class="tag prime">After Effects</span>
-                  <span class="tag">Adobe Audition</span>
-                </div>
-              </div>
-              <div class="stack-group">
-                <span class="grp-title">Graphic &amp; Motion Design</span>
-                <div class="tags">
-                  <span class="tag prime">Photoshop</span>
-                  <span class="tag prime">Illustrator</span>
-                </div>
-              </div>
-              <div class="stack-group">
-                <span class="grp-title">Generative AI Video &amp; Voice</span>
-                <div class="tags">
-                  <span class="tag ai">Seedance</span>
-                  <span class="tag ai">Kling</span>
-                  <span class="tag ai">Omni Flash</span>
-                  <span class="tag ai">Runway</span>
-                  <span class="tag ai">ElevenLabs</span>
-                  <span class="tag ai">Midjourney</span>
-                </div>
-              </div>
-              <div class="stack-group">
-                <span class="grp-title">Code &amp; Development</span>
-                <div class="tags">
-                  <span class="tag dev">VS Code (Agentic AI &amp; Automations)</span>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
-
-    <!-- Page 1 Footer -->
-    <footer>Page 1 of 2 · Rahul Jain — Video Editor &amp; Motion Designer</footer>
-  </div>
-
-  <!-- ================= PAGE 2 ================= -->
-  <div class="page page-break">
-    <div>
-      <!-- Clean, sleek running bar (No duplicate phone/email collisions) -->
-      <div class="p2-bar">
-        <span class="p2-bar-left">Rahul Jain · Career History &amp; Education</span>
-        <span class="p2-bar-right">Page 2 of 2</span>
       </div>
 
-      <div class="grid" style="margin-top:0">
-        <!-- Left: Experience Continued (CIN News & Cubedots) -->
-        <div class="blocks">
-          <section class="sec">
-            <p class="label">Work Experience (Continued)</p>
-            <div class="tl">
-              <div class="job past">
-                <span class="node"></span>
-                <div class="row">
-                  <h3>Social Media Manager</h3>
-                  <span class="per">Nov 2020 — Aug 2023</span>
-                </div>
-                <p class="co">CIN News Network, Jabalpur</p>
-                <ul>
-                  <li>Led social media management, digital content planning, and multi-channel publishing workflows.</li>
-                  <li>Produced and coordinated high-tempo news snippets, social reels, and creative campaign assets.</li>
-                  <li>Managed live broadcast streaming, video packaging, and cross-platform audience growth.</li>
-                </ul>
-              </div>
+      <footer class="sheet-foot">
+        <span>Rahul Jain — Video Editor &amp; Motion Designer</span>
+        <span>Page 01 / 02</span>
+      </footer>
+    </article>
 
-              <div class="job past">
-                <span class="node"></span>
-                <div class="row">
-                  <h3>Graphic &amp; Visual Designer</h3>
-                  <span class="per">Jan 2019 — Jun 2020</span>
-                </div>
-                <p class="co">Cubedots India, Indore</p>
-                <ul>
-                  <li>Designed marketing collateral, digital display banners, and branding assets for commercial clients.</li>
-                  <li>Created intuitive visual layouts and promotional media aligned with brand guidelines.</li>
-                </ul>
-              </div>
-            </div>
-          </section>
+    <!-- ================= PAGE 2 ================= -->
+    <article class="page page-break" aria-label="Resume Page 2">
+      <div>
+        <div class="running-head">
+          <div class="rh-left">
+            <span>Rahul Jain</span>
+            <span class="rh-sep">/</span>
+            <span class="rh-sub">Career History, Credentials &amp; Production Scope</span>
+          </div>
+          <span class="rh-right">Page 02 / 02</span>
         </div>
 
-        <!-- Right: Education & Recognition -->
-        <div class="blocks">
-          <section class="sec">
-            <p class="label">Education</p>
-            <div class="edu">
-              <p>Master of Commerce (M.Com)<small>G.S. College, Jabalpur</small></p>
-              <span class="yr">2019—2021</span>
-            </div>
-            <div class="edu">
-              <p>Advanced Program in Digital Media &amp; Design<small>MAAC — Maya Academy of Advanced Cinematics</small></p>
-              <span class="yr">2016—2018</span>
-            </div>
-            <div class="edu">
-              <p>Bachelor of Commerce (B.Com)<small>Cogent College of Higher Studies</small></p>
-              <span class="yr">2016—2019</span>
-            </div>
-          </section>
-
-          <section class="sec">
-            <p class="label">Recognition</p>
-            <div class="award">
-              <div class="ic">🏆</div>
-              <div>
-                <p>24 FPS Award — 2016</p>
-                <small>Honoured at MAAC's global 24 FPS animation competition.</small>
+        <div class="cols flush">
+          <!-- LEFT COLUMN: EARLIER EXPERIENCE + PRODUCTION SPECIALTIES -->
+          <div class="col-stack">
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">05</span>
+                <h2 class="sec-title">Earlier Experience</h2>
+                <span class="sec-rule"></span>
               </div>
-            </div>
-          </section>
+
+              <div class="exp-list">
+                <div class="job">
+                  <div class="job-head">
+                    <h3>Social Media Manager</h3>
+                    <span class="job-date">Nov 2020 — Aug 2023</span>
+                  </div>
+                  <p class="job-org">CIN News Network, Jabalpur</p>
+                  <ul>
+                    <li>Managed daily digital newsroom publishing, content scheduling, and multi-platform video packaging under live broadcast deadlines.</li>
+                    <li>Edited rapid-turnaround news capsules, social video reels, and branded graphic templates for regional news coverage.</li>
+                    <li>Coordinated live stream broadcasts, lower-third graphics, and audience growth across social video channels.</li>
+                  </ul>
+                </div>
+
+                <div class="job">
+                  <div class="job-head">
+                    <h3>Graphic &amp; Visual Designer</h3>
+                    <span class="job-date">Jan 2019 — Jun 2020</span>
+                  </div>
+                  <p class="job-org">Cubedots India, Indore</p>
+                  <ul>
+                    <li>Designed commercial marketing collateral, digital campaign creatives, and print-ready brand assets for agency clients.</li>
+                    <li>Built structured typographic layouts, social media identity kits, and promotional visuals adhering to client brand guidelines.</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">06</span>
+                <h2 class="sec-title">Production Deliverables</h2>
+                <span class="sec-rule"></span>
+              </div>
+
+              <div class="deliverables-grid">
+                <div class="deliv-box">
+                  <b>Commercial &amp; Brand Films</b>
+                  <span>Ad spots, real-estate launch films, retail campaigns, and product CGI reveals.</span>
+                </div>
+                <div class="deliv-box">
+                  <b>Institutional &amp; Railway PSAs</b>
+                  <span>Public-awareness reels, achievement films, and bilingual motion explainers.</span>
+                </div>
+                <div class="deliv-box">
+                  <b>Short-Form Vertical Reels</b>
+                  <span>High-retention 9:16 cuts, precision captions, sound design, and pacing hooks.</span>
+                </div>
+                <div class="deliv-box">
+                  <b>Campaign &amp; OOH Graphics</b>
+                  <span>Hoardings, social creative suites, event branding, and vector identity systems.</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN: EDUCATION + RECOGNITION + SELECTED BRANDS + LANGUAGES -->
+          <div class="col-stack">
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">07</span>
+                <h2 class="sec-title">Education</h2>
+                <span class="sec-rule"></span>
+              </div>
+
+              <div class="edu-list">
+                <div class="edu-item">
+                  <div>
+                    <span class="edu-deg">Master of Commerce (M.Com)</span>
+                    <span class="edu-inst">G.S. College, Jabalpur</span>
+                  </div>
+                  <span class="edu-yr">2019 — 2021</span>
+                </div>
+                <div class="edu-item">
+                  <div>
+                    <span class="edu-deg">Advanced Program in Digital Media &amp; Design</span>
+                    <span class="edu-inst">MAAC — Maya Academy of Advanced Cinematics</span>
+                  </div>
+                  <span class="edu-yr">2016 — 2018</span>
+                </div>
+                <div class="edu-item">
+                  <div>
+                    <span class="edu-deg">Bachelor of Commerce (B.Com)</span>
+                    <span class="edu-inst">Cogent College of Higher Studies</span>
+                  </div>
+                  <span class="edu-yr">2016 — 2019</span>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">08</span>
+                <h2 class="sec-title">Recognition</h2>
+                <span class="sec-rule"></span>
+              </div>
+
+              <div class="award-card">
+                <div class="award-mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="9" r="6" />
+                    <path d="M8.5 14.2 7 22l5-2.6L17 22l-1.5-7.8" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="award-title">24 FPS International Animation Award — 2016</p>
+                  <p class="award-desc">Honoured at MAAC's prestigious global 24 FPS animation &amp; visual effects showcase.</p>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">09</span>
+                <h2 class="sec-title">Selected Campaign Portfolio</h2>
+                <span class="sec-rule"></span>
+              </div>
+
+              <div class="roster-box">
+                <p style="font-size:11.3px;color:var(--ink-muted);line-height:1.45;">
+                  Delivered commercial edits, motion graphics, and design campaigns across public sector, retail, healthcare, education, and real estate:
+                </p>
+                <div class="roster-list">
+                  <span class="roster-item">West Central Railway (WCR)<span class="roster-dot">·</span></span>
+                  <span class="roster-item">JK Lakshmi Cement<span class="roster-dot">·</span></span>
+                  <span class="roster-item">South Avenue Mall<span class="roster-dot">·</span></span>
+                  <span class="roster-item">Vectus<span class="roster-dot">·</span></span>
+                  <span class="roster-item">Krishnashray Senior Living<span class="roster-dot">·</span></span>
+                  <span class="roster-item">Udyam Villas<span class="roster-dot">·</span></span>
+                  <span class="roster-item">Nakshatra<span class="roster-dot">·</span></span>
+                  <span class="roster-item">Dr. Paul's<span class="roster-dot">·</span></span>
+                  <span class="roster-item">HCET<span class="roster-dot">·</span></span>
+                  <span class="roster-item">CIN News Network</span>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div class="sec-head">
+                <span class="sec-idx">10</span>
+                <h2 class="sec-title">Languages</h2>
+                <span class="sec-rule"></span>
+              </div>
+              <div class="lang-row">
+                <span><strong>Hindi</strong> — Native / Bilingual</span>
+                <span><strong>English</strong> — Professional Working</span>
+              </div>
+            </section>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Page 2 Footer -->
-    <footer>© 2026 Rahul Jain — Video Editor &amp; Motion Designer · Jabalpur, India</footer>
-  </div>
+      <footer class="sheet-foot">
+        <span>borntoflyrj@gmail.com · +91 99936 81478 · Jabalpur, India</span>
+        <span>rahul-portfolio-2026.vercel.app</span>
+      </footer>
+    </article>
+  </main>
 
+  <script>
+    (function () {
+      var btn = document.getElementById('themeToggle');
+      var lbl = document.getElementById('themeLabel');
+      if (!btn || !lbl) return;
+      btn.addEventListener('click', function () {
+        var root = document.documentElement;
+        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        lbl.textContent = next === 'light' ? 'Dark Studio' : 'Paper Light';
+      });
+    })();
+  </script>
 </body>
 </html>

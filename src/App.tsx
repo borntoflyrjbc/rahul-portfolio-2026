@@ -3,9 +3,9 @@ import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } fr
 import {
   Menu, X, Mail, Layers, MonitorPlay, PenTool, ArrowUp, Film, Palette,
   Phone, MapPin, Download, Camera, Wand2, ImagePlay, Tv2, ArrowUpRight,
-  Play, ChevronLeft, ChevronRight, Clapperboard, AudioLines, ScanFace,
+  Play, Pause, ChevronLeft, ChevronRight, Clapperboard, AudioLines, ScanFace,
   SlidersHorizontal, Workflow, Radio, ArrowRight, Eye, Sparkles, Scissors,
-  Aperture, Activity, CheckCircle2, Zap, Cpu, Volume2,
+  Aperture, Activity, CheckCircle2, Zap, Cpu, Volume2, VolumeX, RotateCcw, ExternalLink,
 } from 'lucide-react';
 
 type WorkItem = {
@@ -20,8 +20,30 @@ type WorkItem = {
 
 const categories = ['All Work', 'Video & Motion', 'Graphics & Design'];
 
+// Verified native 9:16 vertical YouTube IDs across all portfolio videos (guarantees 0% cropping & auto-fit frame)
+const VERIFIED_VERTICAL_IDS = new Set<string>([
+  'vVpMa_8Bibg', 'XGcGeLDLZmQ', 'DxlG4S1B7jI', 'GRZH515PBiw', 'Fa2lhAShL34', '_v_U-I4VKG4',
+  'UVlZmflV9Kw', 'O5E16Ke0hHo', 'HygEDCPohh8', 'Lw98VpMZTSM', 'Z9yG_OIiaSk', 'xknHIGn7GA4',
+  '_DlnFJjT_t8', '_YlMYR4D7eg', 'TDVAYyk_rWU', '7JL9dTbpINU', 'hgdI993TCwE', 'KzPUtmlQjes',
+  'w8nJf0LR-5Q', '0vThMfrPVwM', 'V6aM_ugfihs', 'FoiJ86uQgzQ', 'QEoTWXXGAzU', '85ahifvJFXo',
+  'IXzlQO0_ww0', '46g4s7ZzOBQ', 'RW5gsFCVEfs', 'Qu91-liFdV8', 'xDehA46dOug', 'ETgKEIhlx-E',
+  'T_h8BcwrAOg', 'vL0fgHDimh4', '3BEkes3qNcA', 'kBbZBMRtPso', 'hVsfZdActCg', '2OAiYrBsKQk',
+  'A-KAScovOn8', 'YLXZkjmNlf8', 'FbX0aa-MdnI', 'dPdbykLoPE0', 'K13KDs9V984', 'lGdFXT4YXNE',
+  'O8bv_UZ4jxs', 'TXQgzQLWmnE', 'tIMEjJhyTnc', '6mxWapKWWow', '1MDgEuAOQQE', '24xOFMYfsxA',
+  'RSdyP_IEHRM', 'Y0JH2Y3JiwU', 'I1lj4encED0', 'Tw0O3Ov6ywE', 'eU63DKeEDVw', 'J_KD81K1Xu0',
+  'WHUFW_fuk5k', '62QyaFI7v28', 'YLIZZ9sgv2k',
+]);
+
+function isNativeVerticalVideo(item: WorkItem): boolean {
+  if (item.id && VERIFIED_VERTICAL_IDS.has(item.id)) return true;
+  return item.aspect === 'vertical';
+}
+
 const allWorks: WorkItem[] = [
-  // ── PINNED TO TOP (CURATED ORDER LOCKED) ──
+  // ── LATEST FEATURED REELS & PINNED TOP WORKS (CURATED ORDER LOCKED) ──
+  { id: 'vVpMa_8Bibg', title: 'WCR Achievement — West Central Railway', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'XGcGeLDLZmQ', title: 'West Central Railway — Official Highlight Reel', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '6vH31i2EtS8', title: 'Event Highlights — Cinematic Edit', category: 'Video & Motion', aspect: 'horizontal' },
   { id: 'DxlG4S1B7jI', title: 'CGI AI Product Commercial', category: 'Video & Motion', aspect: 'vertical' },
   { id: 'OEVnJtqnaLc', title: 'SAM — End of Season Sale', category: 'Video & Motion', aspect: 'horizontal' },
   { id: 'GRZH515PBiw', title: 'SAM Parking AI Commercial', category: 'Video & Motion', aspect: 'vertical' },
@@ -30,10 +52,10 @@ const allWorks: WorkItem[] = [
   { id: '_v_U-I4VKG4', title: 'Dr. Paul – Video 3', category: 'Video & Motion', aspect: 'vertical' },
   { id: 'UVlZmflV9Kw', title: 'Railway Safety — जल्दबाज़ी जीवन पर भारी', category: 'Video & Motion', aspect: 'vertical' },
   { id: '_EAsdMbttjA', title: 'Train Me Pet Kaise Le Jaye — Railway Rules', category: 'Video & Motion', aspect: 'horizontal' },
-  { id: 'O5E16Ke0hHo', title: 'Udyam Project Edit', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'O5E16Ke0hHo', title: 'Udyam Project Edit', category: 'Video & Motion', aspect: 'vertical' },
   { id: 'NyyMRQHWfcE', title: 'Cinematic Ad', category: 'Video & Motion', aspect: 'horizontal' },
   { id: 'aMfbbqBKJFk', title: 'Cinematic 4K Showreel', category: 'Video & Motion', aspect: 'horizontal' },
-  { id: 'HygEDCPohh8', title: 'Udyam Villa', category: 'Video & Motion', aspect: 'aspect-square' },
+  { id: 'HygEDCPohh8', title: 'Udyam Villa', category: 'Video & Motion', aspect: 'vertical' },
 
   // ── HORIZONTAL 16:9 ──
   { id: 'cA9egZQVAbA', title: 'New Reel 1', category: 'Video & Motion', aspect: 'horizontal' },
@@ -41,7 +63,7 @@ const allWorks: WorkItem[] = [
   { id: 'bBhplejUSho', title: 'New Reel 3', category: 'Video & Motion', aspect: 'horizontal' },
   { id: 'bGKxo6ZDig8', title: 'New Reel 4', category: 'Video & Motion', aspect: 'horizontal' },
   { id: 'l3FdAX0i1sY', title: 'Train Journey Ka Golden Rule', category: 'Video & Motion', aspect: 'horizontal' },
-  { id: 'Lw98VpMZTSM', title: '2K Udyam Independence Day', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'Lw98VpMZTSM', title: '2K Udyam Independence Day', category: 'Video & Motion', aspect: 'vertical' },
   { id: 'iDjxRU1tiUw', title: 'HCET Promo Video', category: 'Video & Motion', aspect: 'horizontal' },
   { id: '_zCEfwWNPM8', title: 'Hitkarini Hills Live', category: 'Video & Motion', aspect: 'horizontal', thumbnail: 'https://i.ytimg.com/vi/_zCEfwWNPM8/hqdefault.jpg' },
   { id: 'KK-4B8JKzBQ', title: 'Krishnashray Senior Living', category: 'Video & Motion', aspect: 'horizontal' },
@@ -49,30 +71,30 @@ const allWorks: WorkItem[] = [
   { id: 'rm0IcbX9hB8', title: 'Sam Winter Fest', category: 'Video & Motion', aspect: 'horizontal' },
   { id: 'RsJAUsjqyzw', title: 'Dainik Bhaskar', category: 'Video & Motion', aspect: 'horizontal' },
   { id: 'rv3MfaQdoi4', title: 'Holi Wishes', category: 'Video & Motion', aspect: 'horizontal' },
-  { id: 'Z9yG_OIiaSk', title: 'Vastraa Reel', category: 'Video & Motion', aspect: 'horizontal' },
-  { id: 'xknHIGn7GA4', title: 'Sam Cricket World Cup', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: 'Z9yG_OIiaSk', title: 'Vastraa Reel', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'xknHIGn7GA4', title: 'Sam Cricket World Cup', category: 'Video & Motion', aspect: 'vertical' },
   { id: 'ro2JpXOJzPQ', title: 'Edit Reel', category: 'Video & Motion', aspect: 'horizontal', thumbnail: 'https://i.ytimg.com/vi/ro2JpXOJzPQ/hqdefault.jpg' },
-  { id: '_DlnFJjT_t8', title: 'Urban Reel 4', category: 'Video & Motion', aspect: 'horizontal' },
-  { id: '_YlMYR4D7eg', title: 'Urban Reel 7', category: 'Video & Motion', aspect: 'horizontal' },
+  { id: '_DlnFJjT_t8', title: 'Urban Reel 4', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '_YlMYR4D7eg', title: 'Urban Reel 7', category: 'Video & Motion', aspect: 'vertical' },
   { id: '69rV1I6IiCY', title: 'Udyam Full Campaign', category: 'Video & Motion', aspect: 'horizontal' },
   { id: '6mPkhwaoV24', title: 'Udyam Final', category: 'Video & Motion', aspect: 'horizontal' },
 
-  // ── SQUARE 1:1 ──
-  { id: 'TDVAYyk_rWU', title: 'Brain Discovery', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: '7JL9dTbpINU', title: 'Krishnashray Launch', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: 'hgdI993TCwE', title: 'Motion Graphics Krishnashray', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: 'KzPUtmlQjes', title: 'Sam Model Edit 1', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: 'w8nJf0LR-5Q', title: 'Sam Model Edit 2', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: '0vThMfrPVwM', title: 'Sam Winter Fest Highlights', category: 'Video & Motion', aspect: 'aspect-square' },
+  // ── CAMPAIGN & MOTION EDITS ──
+  { id: 'TDVAYyk_rWU', title: 'Brain Discovery', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '7JL9dTbpINU', title: 'Krishnashray Launch', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'hgdI993TCwE', title: 'Motion Graphics Krishnashray', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'KzPUtmlQjes', title: 'Sam Model Edit 1', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'w8nJf0LR-5Q', title: 'Sam Model Edit 2', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '0vThMfrPVwM', title: 'Sam Winter Fest Highlights', category: 'Video & Motion', aspect: 'vertical' },
   { id: 'gSmx6HeQPWI', title: 'Amrit Bharat Station — Gangapur City Teaser', category: 'Video & Motion', aspect: 'horizontal' },
   { id: 'V6aM_ugfihs', title: 'SAM — Battle of the Bands', category: 'Video & Motion', aspect: 'vertical' },
-  { id: 'FoiJ86uQgzQ', title: 'Sam Christmas Slideshow', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: 'QEoTWXXGAzU', title: 'Silk N Salt', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: '85ahifvJFXo', title: 'UCB Brand Film', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: 'IXzlQO0_ww0', title: 'Brand Reel', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: '46g4s7ZzOBQ', title: 'Short Edit', category: 'Video & Motion', aspect: 'aspect-square' },
-  { id: 'RW5gsFCVEfs', title: 'Campaign Edit', category: 'Video & Motion', aspect: 'aspect-square', thumbnail: 'https://i.ytimg.com/vi/RW5gsFCVEfs/hqdefault.jpg' },
-  { id: 'ckqwp5DZ154', title: 'Motion Book Animation', category: 'Video & Motion', aspect: 'aspect-square', thumbnail: 'https://i.ytimg.com/vi/ckqwp5DZ154/hqdefault.jpg' },
+  { id: 'FoiJ86uQgzQ', title: 'Sam Christmas Slideshow', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'QEoTWXXGAzU', title: 'Silk N Salt', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '85ahifvJFXo', title: 'UCB Brand Film', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'IXzlQO0_ww0', title: 'Brand Reel', category: 'Video & Motion', aspect: 'vertical' },
+  { id: '46g4s7ZzOBQ', title: 'Short Edit', category: 'Video & Motion', aspect: 'vertical' },
+  { id: 'RW5gsFCVEfs', title: 'Campaign Edit', category: 'Video & Motion', aspect: 'vertical', thumbnail: 'https://i.ytimg.com/vi/RW5gsFCVEfs/hqdefault.jpg' },
+  { id: 'ckqwp5DZ154', title: 'Motion Book Animation', category: 'Video & Motion', aspect: 'horizontal', thumbnail: 'https://i.ytimg.com/vi/ckqwp5DZ154/hqdefault.jpg' },
 
   // ── VERTICAL 9:16 ──
   { id: 'Qu91-liFdV8', title: 'Short Reel A', category: 'Video & Motion', aspect: 'vertical' },
@@ -1068,7 +1090,7 @@ const Hero = () => {
                   <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
                   <div className="font-mono leading-tight">
                     <span className="block text-[10.5px] font-semibold text-white tracking-[0.14em] uppercase">
-                      6+ Yrs · 139+ Works
+                      6+ Yrs Experience
                     </span>
                     <span className="block text-[9px] text-white/50 tracking-[0.16em] uppercase">
                       Broadcast &amp; Brand Ready
@@ -1690,19 +1712,19 @@ const studioModes: ModeData[] = [
     label: 'AI Image & Video',
     shortLabel: 'Image & Video',
     category: 'Generative Visuals',
-    stageTag: 'ANAMORPHIC OPTICS VIEWFINDER',
-    tagline: 'Human-directed multi-shot cinema, deliberate camera optics, and photoreal campaign stills built for commercial finishing.',
+    stageTag: 'NEURAL PROMPT-TO-VIDEO ENGINE',
+    tagline: 'Human-directed multi-shot AI video, photoreal campaign visuals, and dynamic CGI worlds built for commercial finishing.',
     accentHex: 0x22d3ee,
     accentCss: '#22d3ee',
     accentSoft: 'rgba(34, 211, 238, 0.14)',
     accentBorder: 'rgba(34, 211, 238, 0.38)',
-    pipeline: ['Shot Direction', 'Multi-Model Synthesis', 'Editorial Grade'],
+    pipeline: ['Creative Prompt', 'Multi-Model Synthesis', 'Editorial Grade'],
     tools: ['Seedance', 'Kling', 'Google Omni Flash', 'Runway', 'Midjourney'],
     capabilities: [
       { title: 'Multi-Shot Continuity', detail: 'Coherent pacing, framing rhythm, and scene-to-scene visual locks.' },
-      { title: 'Keyframes & Concept Plates', detail: 'Photoreal hero imagery, lighting ratios, and art-directed style frames.' },
-      { title: 'Camera Optics & Physics', detail: 'Controlled focal lengths, lens falloff, and grounded physical motion.' },
-      { title: 'Character & Brand Locks', detail: 'Consistent subjects and product geometry across image-to-video scenes.' },
+      { title: 'Keyframes & Concept Plates', detail: 'Photoreal hero imagery, lighting mood, and art-directed style frames.' },
+      { title: 'Image-to-Video Motion', detail: 'Turning static hero concepts and products into fluid, grounded commercial motion.' },
+      { title: 'Character & Brand Locks', detail: 'Consistent subjects and product geometry across multi-cut AI sequences.' },
     ],
   },
   {
@@ -1808,101 +1830,149 @@ const studioMarquee = [
 
 // ─── BESPOKE INTERACTIVE LIVE STUDIO SIMULATORS (5 PLAYABLE INSTRUMENTS — ZERO LOW-POLY BALLS) ───
 
-// 01 · AI IMAGE & VIDEO — Live WebGL2 Anamorphic Cinema Director Viewfinder & Optics Simulator
-const CINEMA_OPTICS_VERT = `#version 300 es
+// 01 · AI IMAGE & VIDEO — Live WebGL2 Neural Diffusion-to-Cinema Video Synthesis Engine (Zero Camera HUD!)
+const GEN_VIDEO_VERT = `#version 300 es
 void main() {
   vec2 p = vec2(float((gl_VertexID & 1) << 2), float((gl_VertexID & 2) << 1)) - 1.0;
   gl_Position = vec4(p, 0.0, 1.0);
 }`;
 
-const CINEMA_OPTICS_FRAG = `#version 300 es
+const GEN_VIDEO_FRAG = `#version 300 es
 precision highp float;
 uniform vec2 u_res;
 uniform float u_time;
-uniform float u_focal;   // 0.0 = 24mm, 0.5 = 50mm Anamorphic, 1.0 = 85mm Prime
-uniform float u_grade;   // 0.0 = Cyber Nocturne, 1.0 = Golden Chiaroscuro, 2.0 = Emerald Noir
+uniform float u_scene;   // 0.0 = Product CGI & FOOH, 1.0 = Multi-Shot Ad Story, 2.0 = Kinetic VFX World
+uniform float u_sweep;   // 0.0 -> 1.35 live denoising synthesis wavefront
 uniform vec2 u_ptr;
 out vec4 fragColor;
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
+float h21(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.23);
   return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x),
+    mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+float fbm(vec2 p) {
+  float s = 0.0;
+  float a = 0.5;
+  mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    s += a * vnoise(p);
+    p = m * p * 2.02 + vec2(7.1, 3.4);
+    a *= 0.5;
+  }
+  return s;
 }
 
 void main() {
   vec2 uv = gl_FragCoord.xy / u_res;
   vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
-  float zoom = mix(0.85, 1.42, u_focal);
-  vec2 q = (p - u_ptr * 0.08) / zoom;
+  vec2 q = p - u_ptr * 0.06;
 
-  // Palette per grade
-  vec3 cBg   = u_grade < 0.5 ? vec3(0.022, 0.026, 0.055) : (u_grade < 1.5 ? vec3(0.042, 0.024, 0.018) : vec3(0.015, 0.038, 0.036));
-  vec3 cKey  = u_grade < 0.5 ? vec3(0.14, 0.82, 0.96)    : (u_grade < 1.5 ? vec3(0.98, 0.64, 0.20)    : vec3(0.20, 0.88, 0.62));
-  vec3 cRim  = u_grade < 0.5 ? vec3(0.72, 0.36, 0.98)    : (u_grade < 1.5 ? vec3(0.92, 0.28, 0.42)    : vec3(0.14, 0.72, 0.92));
+  // Dynamic AI synthesis palette per generative concept
+  vec3 bgCol = u_scene < 0.5 ? vec3(0.02, 0.025, 0.055) : (u_scene < 1.5 ? vec3(0.04, 0.02, 0.045) : vec3(0.015, 0.03, 0.05));
+  vec3 c1    = u_scene < 0.5 ? vec3(0.14, 0.84, 0.96)   : (u_scene < 1.5 ? vec3(0.98, 0.62, 0.24)  : vec3(0.76, 0.34, 0.98));
+  vec3 c2    = u_scene < 0.5 ? vec3(0.68, 0.32, 0.98)   : (u_scene < 1.5 ? vec3(0.92, 0.26, 0.56)  : vec3(0.16, 0.92, 0.72));
 
-  // Volumetric diagonal studio god-rays
-  float rayCoord = q.x * 1.4 + q.y * 0.75;
-  float rays = 0.5 + 0.5 * sin(rayCoord * 7.0 - u_time * 0.85) * cos(rayCoord * 3.5 + u_time * 0.45);
-  rays = pow(max(0.0001, rays), 2.6) * smoothstep(0.75, -0.45, q.y);
+  // Synthesized Cinema World (flowing domain-warped liquid light & morphing hero energy sculpture)
+  float t = u_time * 0.65;
+  vec2 warp = vec2(fbm(q * 2.6 + vec2(t * 0.5, -t * 0.3)), fbm(q * 2.6 + vec2(-t * 0.4, t * 0.45)));
+  float silk = fbm(q * 3.0 + warp * 1.45);
 
-  vec3 col = cBg + cKey * rays * 0.22 + cRim * exp(-length(q - vec2(-0.28, 0.14)) * 2.6) * 0.34;
+  vec3 synthCol = bgCol;
+  synthCol += c1 * smoothstep(0.28, 0.85, silk) * 0.55;
+  synthCol += c2 * smoothstep(0.35, 0.92, fbm(q * 2.1 - warp)) * 0.48;
 
-  // Multi-plane optical bokeh orbs (swell & soften with 85mm shallow DOF)
-  float bokehRadius = mix(0.032, 0.095, u_focal);
-  float bokehSoft   = mix(0.012, 0.052, u_focal);
-  for (int i = 0; i < 11; i++) {
-    float fi = float(i);
-    float seed = hash21(vec2(fi * 3.1, fi * 7.7));
-    vec2 center = vec2(
-      sin(fi * 2.15 + u_time * (0.22 + seed * 0.18)) * 0.62,
-      cos(fi * 1.73 - u_time * (0.17 + seed * 0.15)) * 0.32
-    );
-    // Anamorphic 2x oval squeeze on bokeh discs
-    vec2 dVec = (q - center) * vec2(mix(1.0, 1.45, 1.0 - abs(u_focal - 0.5) * 1.4), 1.0);
-    float d = length(dVec);
-    float r = bokehRadius * (0.55 + seed * 0.9);
-    float disc = 1.0 - smoothstep(r - bokehSoft, r + bokehSoft, d);
-    float rim  = smoothstep(r * 0.55, r, d) * disc;
-    vec3 orbCol = mix(cKey, cRim, fract(seed * 3.7));
-    col += orbCol * (disc * 0.18 + rim * 0.26);
+  // Sculpted generative hero core (morphs silhouette across the 3 AI video presets)
+  float morphAngle = atan(q.y, q.x);
+  float lobes = u_scene < 0.5 ? 3.0 : (u_scene < 1.5 ? 2.0 : 5.0);
+  float rTarget = 0.19 + 0.035 * sin(morphAngle * lobes + u_time * 1.6) + 0.02 * warp.x;
+  float dist = length(q * vec2(0.92, 1.05));
+  float coreShell = exp(-abs(dist - rTarget) * 26.0);
+  float coreVolume = smoothstep(rTarget + 0.03, rTarget - 0.14, dist);
+  synthCol += mix(c2, c1, 0.5 + 0.5 * sin(morphAngle + u_time)) * (coreShell * 0.95 + coreVolume * 0.42);
+
+  // Flowing AI motion-trajectory ribbons across space
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i) - 1.0;
+    float curveY = sin(q.x * 3.4 + u_time * (1.1 + float(i) * 0.25) + fi * 1.4) * (0.14 + 0.04 * float(i)) + fi * 0.08;
+    float rib = exp(-abs(q.y - curveY) * 42.0) * smoothstep(0.95, 0.1, abs(q.x));
+    synthCol += mix(c1, vec3(1.0), 0.35) * rib * 0.65;
   }
 
-  // Focal hero silhouette prism + horizontal anamorphic lens streak flare
-  vec2 heroPos = vec2(0.02, -0.02) + u_ptr * 0.04;
-  float heroGlow = exp(-length((q - heroPos) * vec2(0.85, 1.15)) * 4.6);
-  float streakAmp = mix(0.32, 0.85, 1.0 - abs(u_focal - 0.5) * 1.3);
-  float anamorphicStreak = exp(-abs(q.y - heroPos.y) * 34.0) * exp(-abs(q.x - heroPos.x) * 1.45) * streakAmp;
-  col += cKey * anamorphicStreak * 0.72 + mix(cRim, vec3(1.0), 0.45) * pow(max(0.0001, heroGlow), 2.2) * 0.45;
+  // Raw Latent Diffusion Quantum Grid (visible ahead of the denoising sweep wavefront!)
+  vec2 cell = floor(gl_FragCoord.xy / 7.0);
+  float latentNoise = h21(cell + floor(u_time * 14.0));
+  float latentGrid = step(0.86, fract(gl_FragCoord.x / 14.0)) + step(0.86, fract(gl_FragCoord.y / 14.0));
+  vec3 latentCol = bgCol * 0.9 + mix(c2, c1, latentNoise) * (0.14 + 0.38 * step(0.76, latentNoise)) + c1 * latentGrid * 0.05;
 
-  // 2.39:1 subtle cinema scope bars + 35mm film grain
-  float scopeMask = smoothstep(0.055, 0.085, uv.y) * smoothstep(0.055, 0.085, 1.0 - uv.y);
-  col = mix(col * 0.18, col, scopeMask);
-  col = col / (1.0 + 0.35 * col);
-  float grain = (hash21(gl_FragCoord.xy + fract(u_time) * 97.0) - 0.5) * 0.032;
-  fragColor = vec4(clamp(pow(max(col, 0.0), vec3(0.88)) + grain, 0.0, 1.0), 1.0);
+  // Sweeping Denoise Synthesis Wavefront (crystallizes latent noise -> photoreal motion!)
+  float autoWave = fract(u_time * 0.11) * 1.6 - 0.3;
+  float front = u_sweep < 1.25 ? u_sweep : autoWave;
+  float mask = smoothstep(front + 0.06, front - 0.06, uv.x);
+  // Keep mostly synthesized once manual sweep finishes, with subtle periodic re-scan beam
+  float finalSynthMix = u_sweep < 1.25 ? mask : (1.0 - 0.55 * exp(-pow((uv.x - autoWave) * 6.5, 2.0)) * step(autoWave, uv.x));
+  vec3 col = mix(latentCol, synthCol, clamp(finalSynthMix, 0.0, 1.0));
+
+  // Luminous synthesis scanner laser beam
+  float beamX = u_sweep < 1.25 ? u_sweep : autoWave;
+  float beam = exp(-abs(uv.x - beamX) * 52.0);
+  col += mix(c1, vec3(1.0), 0.55) * beam * 0.85;
+
+  col = col / (1.0 + 0.32 * col);
+  fragColor = vec4(clamp(pow(max(col, 0.0), vec3(0.9)), 0.0, 1.0), 1.0);
 }`;
 
 const VisualsCinemaSimulator = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [lensIdx, setLensIdx] = useState(1); // 0: 24mm, 1: 50mm Anamorphic, 2: 85mm
-  const [gradeIdx, setGradeIdx] = useState(0); // 0: Nocturne, 1: Golden Hour, 2: Emerald Noir
-  const targetRef = useRef({ focal: 0.5, grade: 0 });
+  const [sceneIdx, setSceneIdx] = useState(0);
+  const [workflowIdx, setWorkflowIdx] = useState(0);
+  const [denoiseStep, setDenoiseStep] = useState(32);
+  const stateRef = useRef({ scene: 0, sweep: 1.35 });
 
-  const lenses = [
-    { label: '24mm Wide', aperture: 'T2.0', fov: '84° FOV' },
-    { label: '50mm Anamorphic', aperture: 'T1.5', fov: '2.39:1 SCOPE' },
-    { label: '85mm Prime', aperture: 'T1.2', fov: 'SHALLOW DOF' },
+  const scenes = [
+    {
+      label: 'Product CGI & FOOH',
+      engine: 'Google Omni Flash · Midjourney',
+      prompt: '"Sculpted obsidian bottle emerging from liquid light ripples, grounded macro motion"',
+      shots: ['01 · Keyframe Plate', '02 · Liquid Motion', '03 · Brand Reveal'],
+    },
+    {
+      label: 'Multi-Shot Ad Story',
+      engine: 'Seedance · Kling',
+      prompt: '"Golden-hour commercial sequence with locked character identity across 3 dynamic cuts"',
+      shots: ['01 · Wide Establish', '02 · Subject Action', '03 · Hero Payoff'],
+    },
+    {
+      label: 'Kinetic VFX World',
+      engine: 'Runway · Seedance',
+      prompt: '"Volumetric neon energy ribbons wrapping bold 3D brand forms in atmospheric motion"',
+      shots: ['01 · Style Seed', '02 · Vector Morph', '03 · Final Polish'],
+    },
   ];
-  const grades = [
-    { label: 'Cyber Nocturne', dot: '#22d3ee' },
-    { label: 'Golden Hour', dot: '#f59e0b' },
-    { label: 'Emerald Noir', dot: '#34d399' },
-  ];
+
+  const workflows = ['Prompt-to-Video', 'Image-to-Video', 'Character ID Lock'];
+
+  const triggerSynthesis = (nextScene?: number) => {
+    if (typeof nextScene === 'number') setSceneIdx(nextScene);
+    stateRef.current.sweep = -0.08;
+    setDenoiseStep(4);
+  };
 
   useEffect(() => {
-    targetRef.current = { focal: lensIdx * 0.5, grade: gradeIdx };
-  }, [lensIdx, gradeIdx]);
+    stateRef.current.scene = sceneIdx;
+  }, [sceneIdx]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1918,8 +1988,8 @@ const VisualsCinemaSimulator = () => {
       gl.compileShader(s);
       return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
     };
-    const vs = compileShader(gl.VERTEX_SHADER, CINEMA_OPTICS_VERT);
-    const fs = compileShader(gl.FRAGMENT_SHADER, CINEMA_OPTICS_FRAG);
+    const vs = compileShader(gl.VERTEX_SHADER, GEN_VIDEO_VERT);
+    const fs = compileShader(gl.FRAGMENT_SHADER, GEN_VIDEO_FRAG);
     if (!vs || !fs) return;
     const prog = gl.createProgram();
     if (!prog) return;
@@ -1930,12 +2000,11 @@ const VisualsCinemaSimulator = () => {
 
     const uRes = gl.getUniformLocation(prog, 'u_res');
     const uTime = gl.getUniformLocation(prog, 'u_time');
-    const uFocal = gl.getUniformLocation(prog, 'u_focal');
-    const uGrade = gl.getUniformLocation(prog, 'u_grade');
+    const uScene = gl.getUniformLocation(prog, 'u_scene');
+    const uSweep = gl.getUniformLocation(prog, 'u_sweep');
     const uPtr = gl.getUniformLocation(prog, 'u_ptr');
 
-    let curFocal = targetRef.current.focal;
-    let curGrade = targetRef.current.grade;
+    let curScene = stateRef.current.scene;
     let ptrX = 0;
     let ptrY = 0;
     let targetPtrX = 0;
@@ -1956,30 +2025,39 @@ const VisualsCinemaSimulator = () => {
       }
     };
 
-    const draw = () => {
-      if (gl.isContextLost()) return;
-      resize();
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(prog);
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uTime, elapsed);
-      gl.uniform1f(uFocal, curFocal);
-      gl.uniform1f(uGrade, curGrade);
-      gl.uniform2f(uPtr, ptrX, ptrY);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-
     const tick = (now: number) => {
       raf = 0;
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       if (!reduced.matches) elapsed += dt;
+
+      if (stateRef.current.sweep < 1.3) {
+        stateRef.current.sweep += dt * 0.95;
+        const stepNow = Math.min(32, Math.max(1, Math.round((stateRef.current.sweep / 1.15) * 32)));
+        setDenoiseStep(stepNow);
+        if (stateRef.current.sweep >= 1.3) {
+          stateRef.current.sweep = 1.35;
+          setDenoiseStep(32);
+        }
+      }
+
       const k = 1 - Math.exp(-6.5 * dt);
-      curFocal += (targetRef.current.focal - curFocal) * k;
-      curGrade += (targetRef.current.grade - curGrade) * k;
+      curScene += (stateRef.current.scene - curScene) * k;
       ptrX += (targetPtrX - ptrX) * k;
       ptrY += (targetPtrY - ptrY) * k;
-      draw();
+
+      if (!gl.isContextLost()) {
+        resize();
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(prog);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uTime, elapsed);
+        gl.uniform1f(uScene, curScene);
+        gl.uniform1f(uSweep, stateRef.current.sweep);
+        gl.uniform2f(uPtr, ptrX, ptrY);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
       if (!stopped && onScreen && !document.hidden) {
         raf = requestAnimationFrame(tick);
       }
@@ -2011,100 +2089,113 @@ const VisualsCinemaSimulator = () => {
     };
   }, []);
 
+  const activeScene = scenes[sceneIdx];
+
   return (
     <div className="flex flex-col h-full justify-between">
-      {/* Live WebGL2 Director Viewfinder Viewport */}
-      <div className="relative h-[240px] sm:h-[275px] w-full overflow-hidden bg-[#060812]">
+      {/* Full-Height Live Neural Latent-to-Cinema Synthesis Stage (Zero Empty Black Space!) */}
+      <div className="relative flex-1 min-h-[255px] sm:min-h-[295px] w-full overflow-hidden bg-[#060812]">
         <canvas
           ref={canvasRef}
-          className="w-full h-full block"
+          className="absolute inset-0 w-full h-full block"
           style={{
-            background: 'radial-gradient(circle at 45% 45%, rgba(34,211,238,0.24), rgba(168,85,247,0.14) 52%, #06070d 90%)',
+            background: 'radial-gradient(circle at 50% 45%, rgba(34,211,238,0.22), rgba(168,85,247,0.16) 52%, #06070d 92%)',
           }}
         />
 
-        {/* ARRI / RED Cinema Viewfinder Optical Overlay */}
+        {/* Generative AI Synthesis Telemetry & Live Multi-Shot Director Overlay */}
         <div className="pointer-events-none absolute inset-0 p-3.5 sm:p-4 flex flex-col justify-between">
-          {/* Top Viewfinder Telemetry */}
-          <div className="flex items-center justify-between font-mono text-[9.5px] tracking-[0.18em] uppercase text-white/75">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/55 backdrop-blur-md border border-white/12">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              <span>{lenses[lensIdx].fov}</span>
+          {/* Top AI Synthesis Status Row */}
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] sm:text-[9.5px] tracking-[0.16em] uppercase">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md border border-cyan-400/30 text-cyan-200">
+              <Sparkles size={11} className="text-cyan-300" />
+              <span>DIFFUSION · {denoiseStep}/32 STEPS</span>
             </span>
-            <span className="px-2 py-0.5 rounded bg-black/55 backdrop-blur-md border border-white/12 tabular-nums">
-              {lenses[lensIdx].aperture} · 180° · ISO 800
+            <span className="px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/12 text-white/80">
+              {workflows[workflowIdx]} · LOCKED
             </span>
           </div>
 
-          {/* Center Optical Crosshair & Rule-of-Thirds Reticle */}
-          <div className="relative mx-auto w-24 h-16 flex items-center justify-center opacity-55">
-            <span className="absolute top-0 left-0 w-3 h-3 border-l border-t border-cyan-300/80" />
-            <span className="absolute top-0 right-0 w-3 h-3 border-r border-t border-cyan-300/80" />
-            <span className="absolute bottom-0 left-0 w-3 h-3 border-l border-b border-cyan-300/80" />
-            <span className="absolute bottom-0 right-0 w-3 h-3 border-r border-b border-cyan-300/80" />
-            <span className="w-3 h-px bg-white/70" />
-            <span className="h-3 w-px bg-white/70 absolute" />
+          {/* Center Multi-Shot Storyboard Continuity Strip */}
+          <div className="my-auto flex items-center justify-center gap-1.5 sm:gap-2">
+            {activeScene.shots.map((shot, i) => (
+              <div
+                key={shot}
+                className="px-2.5 py-1.5 rounded-lg bg-black/50 backdrop-blur-md border border-white/14 flex items-center gap-1.5"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-300" />
+                <span className="font-mono text-[8.5px] sm:text-[9px] tracking-[0.12em] text-white/85 uppercase whitespace-nowrap">
+                  {shot}
+                </span>
+                {i < 2 && <span className="text-cyan-300/50 text-[9px] ml-0.5">→</span>}
+              </div>
+            ))}
           </div>
 
-          {/* Bottom Exposure Histogram & Active Look */}
-          <div className="flex items-end justify-between gap-2">
-            <span className="font-mono text-[9px] tracking-[0.2em] uppercase text-white/65 px-2 py-0.5 rounded bg-black/55 backdrop-blur-md border border-white/10">
-              LOOK · {grades[gradeIdx].label}
-            </span>
-            <div className="flex items-end gap-[2px] h-5 px-2 py-1 rounded bg-black/55 backdrop-blur-md border border-white/10">
-              {[0.3, 0.55, 0.8, 0.95, 0.7, 0.5, 0.85, 1, 0.76, 0.6, 0.42, 0.68, 0.52, 0.28].map((h, i) => (
-                <span
-                  key={i}
-                  className="w-[2.5px] rounded-full bg-cyan-300/80"
-                  style={{ height: `${Math.round(h * 100)}%` }}
-                />
-              ))}
+          {/* Bottom Live Director Prompt Card */}
+          <div className="rounded-xl bg-black/65 backdrop-blur-md border border-white/14 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 font-mono text-[8.5px] uppercase tracking-[0.18em] text-cyan-300/90 mb-1">
+              <span>AI DIRECTOR PROMPT</span>
+              <span className="text-white/55 truncate">{activeScene.engine}</span>
             </div>
+            <p className="text-[11.5px] sm:text-[12px] text-white/90 leading-snug line-clamp-2 italic">
+              {activeScene.prompt}
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Interactive Optics & Color Grade Controls */}
+      {/* Interactive AI Video Concept & Synthesis Controls */}
       <div className="p-4 sm:p-5 bg-[#070810] border-t border-white/[0.07] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Camera Optics</span>
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">AI Scene Preset</span>
           <div className="flex flex-wrap gap-1.5">
-            {lenses.map((l, idx) => (
+            {scenes.map((s, idx) => (
               <button
-                key={l.label}
+                key={s.label}
                 type="button"
-                onClick={() => setLensIdx(idx)}
+                onClick={() => triggerSynthesis(idx)}
                 className={`pressable px-2.5 py-1 rounded-lg font-mono text-[10.5px] transition-colors border ${
-                  lensIdx === idx
+                  sceneIdx === idx
                     ? 'bg-cyan-400/16 text-cyan-200 border-cyan-400/45'
                     : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
                 }`}
               >
-                {l.label}
+                {s.label}
               </button>
             ))}
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">Lighting Grade</span>
           <div className="flex flex-wrap gap-1.5">
-            {grades.map((g, idx) => (
+            {workflows.map((wf, idx) => (
               <button
-                key={g.label}
+                key={wf}
                 type="button"
-                onClick={() => setGradeIdx(idx)}
-                className={`pressable inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[10.5px] transition-colors border ${
-                  gradeIdx === idx
-                    ? 'bg-white/[0.1] text-white border-white/25'
+                onClick={() => {
+                  setWorkflowIdx(idx);
+                  triggerSynthesis();
+                }}
+                className={`pressable px-2.5 py-1 rounded-lg font-mono text-[10px] transition-colors border ${
+                  workflowIdx === idx
+                    ? 'bg-white/[0.11] text-white border-white/25'
                     : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: g.dot }} />
-                <span>{g.label}</span>
+                {wf}
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() => triggerSynthesis()}
+            className="pressable inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/45 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100"
+          >
+            <Wand2 size={11} className="text-cyan-300" />
+            <span>Synthesize</span>
+          </button>
         </div>
       </div>
     </div>
@@ -3029,15 +3120,16 @@ const AiToolsSection = () => {
           </p>
         </div>
 
-        {/* Recessed Obsidian-Glass 5-Pillar Studio Dock */}
+        {/* Recessed Obsidian-Glass 5-Pillar Studio Dock — Zero Horizontal Scroll 2-Col Bento on Mobile, Centered Pill Dock on Desktop */}
         <div className="mb-8 md:mb-10 flex md:justify-center">
           <div
             role="tablist"
             aria-label="Creative Intelligence studio modes"
-            className="flex md:flex-wrap md:justify-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-2xl md:rounded-full bg-[#0a0b13]/90 border border-white/[0.09] shadow-[0_18px_45px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] max-w-full"
+            className="grid grid-cols-2 md:flex md:flex-wrap md:justify-center gap-1.5 p-1.5 rounded-2xl md:rounded-full bg-[#0a0b13]/92 border border-white/[0.09] shadow-[0_18px_45px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] w-full md:w-auto"
           >
-            {studioModes.map((m) => {
+            {studioModes.map((m, idx) => {
               const isActive = activeMode === m.id;
+              const isLastOdd = idx === studioModes.length - 1;
               return (
                 <button
                   key={m.id}
@@ -3045,22 +3137,23 @@ const AiToolsSection = () => {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveMode(m.id)}
-                  className={`pressable relative flex-shrink-0 min-h-[42px] flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl md:rounded-full text-[13px] font-medium transition-colors duration-200 ${
-                    isActive ? 'text-white' : 'text-white/58 hover:text-white'
-                  }`}
+                  className={`pressable relative min-h-[44px] flex items-center justify-center md:justify-start gap-2 px-3 sm:px-5 py-2 rounded-xl md:rounded-full text-[12px] sm:text-[13px] font-medium transition-colors duration-200 ${
+                    isLastOdd ? 'col-span-2 md:col-span-1' : ''
+                  } ${isActive ? 'text-white' : 'text-white/60 hover:text-white bg-white/[0.02] md:bg-transparent'}`}
                 >
-                  <span className="font-mono text-[10px] opacity-55 tabular-nums">{m.index}</span>
-                  <span style={{ color: isActive ? m.accentCss : undefined }} className="transition-colors">
+                  <span className="font-mono text-[9.5px] sm:text-[10px] opacity-55 tabular-nums">{m.index}</span>
+                  <span style={{ color: isActive ? m.accentCss : undefined }} className="transition-colors flex-shrink-0">
                     {modeIcons[m.id]}
                   </span>
-                  <span className="whitespace-nowrap">{m.label}</span>
+                  <span className="md:hidden truncate">{m.shortLabel}</span>
+                  <span className="hidden md:inline whitespace-nowrap">{m.label}</span>
                   {isActive && (
                     <motion.span
                       layoutId="aiStudioActivePill"
                       className="absolute inset-0 rounded-xl md:rounded-full border -z-10"
                       style={{
                         borderColor: m.accentBorder,
-                        background: `linear-gradient(135deg, ${m.accentSoft}, rgba(255,255,255,0.05))`,
+                        background: `linear-gradient(135deg, ${m.accentSoft}, rgba(255,255,255,0.06))`,
                         boxShadow: `0 0 26px ${m.accentSoft}`,
                       }}
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
@@ -3452,87 +3545,225 @@ const ServicesSection = () => (
   </section>
 );
 
-// ─── VIDEO & IMAGE MODALS ───
+function formatTimecode(sec: number): string {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const total = Math.floor(sec);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+// ─── VIDEO & IMAGE OVERLAY PLAYERS (DEDICATED RESPONSIVE CINEMA BOX · ZERO CROP · ZERO CENTER OBSTRUCTION) ───
 function getItemTag(item: WorkItem): string {
   return item.type === 'image' ? 'Graphics' : 'Video & Motion';
 }
 
-function VideoModal({ item, onClose }: { item: WorkItem; onClose: () => void }) {
-  const [loaded, setLoaded] = useState(false);
+function VideoModal({
+  item,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  item: WorkItem;
+  onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const hasAdvancedRef = useRef(false);
+  const captionsClearedRef = useRef(false);
+
+  // Instant zero-jump aspect detection from verified table + live oEmbed auto-adjust fallback for any future video link
+  const [isVertical, setIsVertical] = useState<boolean>(() => isNativeVerticalVideo(item));
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
+    hasAdvancedRef.current = false;
+    captionsClearedRef.current = false;
+    setIsVertical(isNativeVerticalVideo(item));
+    setIframeLoaded(false);
+    setHasStarted(false);
+    setIsPlaying(true);
+    setIsMuted(false);
+    setCurrentTime(0);
+    setDuration(0);
 
-  const isVertical = item.aspect === 'vertical';
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={item.title || 'Video player'}
-      className="fixed inset-0 z-[999] bg-black/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fadeIn"
-      onClick={onClose}
-    >
-      <button
-        type="button"
-        autoFocus
-        onClick={onClose}
-        aria-label="Close video player"
-        className="pressable absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 flex items-center justify-center rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-white z-50 hover:bg-white/22"
-      >
-        <X size={19} />
-      </button>
-
-      <div
-        className={`relative rounded-2xl overflow-hidden bg-[#06060b] border border-white/10 shadow-2xl ${isVertical ? '' : 'w-full max-w-5xl aspect-video'}`}
-        style={isVertical ? { width: 'min(94vw, 430px)', aspectRatio: '9 / 16', maxHeight: '90vh' } : undefined}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {!loaded && (
-          <div className="absolute inset-0 bg-[#090a10] flex flex-col items-center justify-center gap-3 z-10">
-            <div className="w-11 h-11 rounded-full border-2 border-white/15 border-t-purple-400 animate-spin" />
-            <p className="font-mono text-white/45 text-[11px] tracking-[0.22em] uppercase">Loading Video</p>
-          </div>
-        )}
-        <iframe
-          className={`transition-opacity duration-400 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-          style={
-            isVertical
-              ? {
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  height: '100%',
-                  width: '316%',
-                  border: '0',
-                }
-              : { width: '100%', height: '100%', border: '0' }
+    if (!item.id) return;
+    // Runtime oEmbed dimension check so even newly added future YouTube IDs auto-adjust 9:16 vs 16:9 accurately
+    if (!VERIFIED_VERTICAL_IDS.has(item.id)) {
+      let cancelled = false;
+      fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/${item.id}&format=json`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!cancelled && data && typeof data.width === 'number' && typeof data.height === 'number') {
+            setIsVertical(data.height > data.width);
           }
-          src={`https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1&controls=${isVertical ? 0 : 1}&modestbranding=1&rel=0&playsinline=1&mute=0&fs=0`}
-          title={item.title || 'Video'}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-          allowFullScreen
-          onLoad={() => setLoaded(true)}
-        />
-      </div>
-    </div>
-  );
-}
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [item]);
 
-function ImageModal({ src, title, onClose }: { src: string; title?: string; onClose: () => void }) {
+  const sendIframeCommand = useCallback((func: string, args: any[] = []) => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*');
+    } catch {
+      // ignore cross-origin postMessage race before load
+    }
+  }, []);
+
+  const togglePlayPause = useCallback(() => {
+    setIsPlaying((prev) => {
+      const next = !prev;
+      if (next) {
+        sendIframeCommand('playVideo');
+        setHasStarted(true);
+      } else {
+        sendIframeCommand('pauseVideo');
+      }
+      return next;
+    });
+  }, [sendIframeCommand]);
+
+  const toggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      if (next) {
+        sendIframeCommand('mute');
+      } else {
+        sendIframeCommand('unMute');
+        sendIframeCommand('setVolume', [100]);
+      }
+      return next;
+    });
+  }, [sendIframeCommand]);
+
+  const handleReplay = useCallback(() => {
+    sendIframeCommand('seekTo', [0, true]);
+    sendIframeCommand('playVideo');
+    setCurrentTime(0);
+    setIsPlaying(true);
+    setHasStarted(true);
+  }, [sendIframeCommand]);
+
+  const handleSeek = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const nextTime = Number(e.target.value);
+      setCurrentTime(nextTime);
+      sendIframeCommand('seekTo', [nextTime, true]);
+    },
+    [sendIframeCommand],
+  );
+
+  // Direct high-speed postMessage telemetry & smart autoplay watchdog (zero YT.Player DOM mutation races)
+  useEffect(() => {
+    if (!item.id) return;
+
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== iframeRef.current?.contentWindow) return;
+      try {
+        const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        if (!data) return;
+
+        if (data.event === 'infoDelivery' && data.info) {
+          const info = data.info;
+          if (typeof info.currentTime === 'number' && Number.isFinite(info.currentTime)) {
+            setCurrentTime(info.currentTime);
+            if (info.currentTime > 0.04) {
+              hasAdvancedRef.current = true;
+              setHasStarted(true);
+              if (!captionsClearedRef.current) {
+                captionsClearedRef.current = true;
+                sendIframeCommand('unloadModule', ['captions']);
+                sendIframeCommand('unloadModule', ['cc']);
+              }
+            }
+          }
+
+          const dur =
+            typeof info.duration === 'number' && info.duration > 0
+              ? info.duration
+              : typeof info.progressState?.duration === 'number' && info.progressState.duration > 0
+                ? info.progressState.duration
+                : 0;
+          if (dur > 0) setDuration(dur);
+
+          if (typeof info.muted === 'boolean') {
+            setIsMuted(info.muted);
+          }
+
+          if (typeof info.playerState === 'number') {
+            if (info.playerState === 1) {
+              hasAdvancedRef.current = true;
+              setIsPlaying(true);
+              setHasStarted(true);
+              if (!captionsClearedRef.current) {
+                captionsClearedRef.current = true;
+                sendIframeCommand('unloadModule', ['captions']);
+                sendIframeCommand('unloadModule', ['cc']);
+              }
+            } else if (info.playerState === 2) {
+              setIsPlaying(false);
+            } else if (info.playerState === 0) {
+              // Clean loop replay so YouTube never drops an endscreen grid over the video
+              sendIframeCommand('seekTo', [0, true]);
+              sendIframeCommand('playVideo');
+              setIsPlaying(true);
+            }
+          }
+        }
+      } catch {
+        // ignore non-JSON postMessage payloads
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [item.id, sendIframeCommand]);
+
+  const handleIframeLoad = useCallback(() => {
+    setIframeLoaded(true);
+    const win = iframeRef.current?.contentWindow;
+    if (win) {
+      try {
+        win.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+      } catch {
+        // ignore
+      }
+    }
+    // If a strict mobile WebView blocks unmuted cross-origin autoplay after 1150ms, seamlessly mute & play so video never stalls
+    setTimeout(() => {
+      if (!hasAdvancedRef.current && iframeRef.current) {
+        sendIframeCommand('mute');
+        sendIframeCommand('playVideo');
+        setIsMuted(true);
+        setHasStarted(true);
+      }
+    }, 1150);
+  }, [sendIframeCommand]);
+
+  // Keyboard shortcuts: Escape closes, Space toggles Play/Pause, Left/Right navigates videos
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON' && document.activeElement?.tagName !== 'INPUT') {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (e.key === 'ArrowLeft' && onPrev) {
+        onPrev();
+      } else if (e.key === 'ArrowRight' && onNext) {
+        onNext();
+      }
     };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -3540,67 +3771,381 @@ function ImageModal({ src, title, onClose }: { src: string; title?: string; onCl
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [onClose]);
+  }, [onClose, onPrev, onNext, togglePlayPause]);
+
+  const originParam = typeof window !== 'undefined' ? encodeURIComponent(window.location.origin) : '';
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1${
+    originParam ? `&origin=${originParam}` : ''
+  }`;
+
+  // Maximized zero-crop responsive box geometry for both 9:16 Reels and 16:9 Films across Mobile & Desktop
+  const stageWidthExpr = isVertical
+    ? 'min(94vw, 465px, calc((100dvh - 152px) * 9 / 16))'
+    : 'min(95vw, 1100px, calc((100dvh - 152px) * 16 / 9))';
+  const chromeWidthExpr = isVertical
+    ? 'max(min(94vw, 332px), min(94vw, 465px, calc((100dvh - 152px) * 9 / 16)))'
+    : stageWidthExpr;
+
+  const progressPct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   return (
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={title || 'Artwork preview'}
+      aria-label={item.title || 'Video player'}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[999] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[999] bg-black/92 backdrop-blur-xl flex flex-col items-center justify-center p-2.5 sm:p-5 select-none"
       onClick={onClose}
     >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close image preview"
-        className="pressable absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full bg-white/12 border border-white/20 flex items-center justify-center text-white hover:bg-white/22 z-[60]"
-      >
-        <X size={19} />
-      </button>
-      <motion.img
-        initial={{ scale: 0.94, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        src={src}
-        alt={title || 'Portfolio artwork'}
-        className="max-h-[90vh] max-w-[92vw] object-contain rounded-xl shadow-2xl cursor-default"
+      {/* Dedicated Responsive Cinema Overlay Box */}
+      <motion.div
+        initial={{ scale: 0.96, opacity: 0, y: 8 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.97, opacity: 0, y: 6 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        style={{ width: chromeWidthExpr }}
+        className="flex flex-col items-center gap-2 sm:gap-2.5 max-h-[97dvh]"
         onClick={(e) => e.stopPropagation()}
-        referrerPolicy="no-referrer"
-      />
+      >
+        {/* TOP BAR — Title, Aspect Badge, Prev/Next & Top Close Button (Zero Obstruction Over Video) */}
+        <div className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#0c0e17]/95 border border-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex-shrink-0 px-2 py-0.5 rounded-md bg-purple-500/18 border border-purple-400/35 font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-purple-200">
+              {isVertical ? '9:16 Reel' : '16:9 Film'}
+            </span>
+            <p className="text-white/90 font-medium text-[12px] sm:text-[13.5px] truncate">
+              {item.title || 'Portfolio Video'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            {onPrev && (
+              <button
+                type="button"
+                onClick={onPrev}
+                aria-label="Previous video"
+                className="pressable w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.12] flex items-center justify-center text-white/85 hover:text-white"
+              >
+                <ChevronLeft size={16} />
+              </button>
+            )}
+            {onNext && (
+              <button
+                type="button"
+                onClick={onNext}
+                aria-label="Next video"
+                className="pressable w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.12] flex items-center justify-center text-white/85 hover:text-white"
+              >
+                <ChevronRight size={16} />
+              </button>
+            )}
+            <button
+              id="player-close-btn"
+              type="button"
+              autoFocus
+              onClick={onClose}
+              aria-label="Close video player"
+              className="pressable h-8 sm:h-9 px-3 sm:px-3.5 rounded-full bg-white/14 hover:bg-white text-white hover:text-[#06060b] border border-white/25 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors"
+            >
+              <X size={15} />
+              <span className="hidden sm:inline">Close</span>
+            </button>
+          </div>
+        </div>
+
+        {/* PURE UNCROPPED VIDEO STAGE — pointer-events-none on iframe blocks YouTube hover HUD; transparent overlay toggles Play/Pause */}
+        <div
+          key={item.id}
+          style={{
+            width: stageWidthExpr,
+            aspectRatio: isVertical ? '9 / 16' : '16 / 9',
+          }}
+          className="relative rounded-2xl overflow-hidden bg-[#05060b] border border-white/[0.13] shadow-[0_26px_80px_rgba(0,0,0,0.92)]"
+        >
+          {(!iframeLoaded || !hasStarted) && (
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] z-20 overflow-hidden bg-white/10">
+              <div className="h-full w-1/2 bg-gradient-to-r from-purple-400 via-cyan-300 to-purple-400 animate-pulse" />
+            </div>
+          )}
+
+          <iframe
+            id="portfolio-active-video-iframe"
+            ref={iframeRef}
+            src={embedSrc}
+            title={item.title || 'Portfolio Video'}
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+            allowFullScreen
+            onLoad={handleIframeLoad}
+            className={`pointer-events-none absolute inset-0 w-full h-full border-0 transition-opacity duration-300 ${
+              iframeLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+
+          <button
+            type="button"
+            aria-label={isPlaying ? 'Pause video' : 'Play video'}
+            onClick={togglePlayPause}
+            className="absolute inset-0 z-10 w-full h-full bg-transparent cursor-pointer focus:outline-none"
+          />
+        </div>
+
+        {/* BOTTOM INTERACTIVE CONTROL BAR — Play/Pause, Scrub Timeline, Timecode, Mute, Replay & External Link */}
+        <div className="w-full flex items-center gap-2 sm:gap-3 px-3 py-2.5 rounded-2xl bg-[#0c0e17]/95 border border-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+          <button
+            id="player-play-pause-btn"
+            type="button"
+            onClick={togglePlayPause}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
+            className="pressable flex-shrink-0 h-9 px-3.5 rounded-full bg-white text-[#06060b] hover:bg-purple-100 font-semibold text-[12px] flex items-center justify-center gap-1.5 shadow-md"
+          >
+            {isPlaying ? (
+              <>
+                <Pause size={14} className="fill-current" />
+                <span className="hidden sm:inline">Pause</span>
+              </>
+            ) : (
+              <>
+                <Play size={14} className="fill-current translate-x-[0.5px]" />
+                <span className="hidden sm:inline">Play</span>
+              </>
+            )}
+          </button>
+
+          {/* Interactive Timeline Seek Scrub Bar */}
+          <div className="flex-1 flex items-center gap-2 min-w-0">
+            <div className="relative flex-1 h-5 flex items-center">
+              <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-purple-400 to-cyan-300 transition-[width] duration-150"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={duration > 0 ? duration : 100}
+                step={0.1}
+                value={duration > 0 ? Math.min(currentTime, duration) : 0}
+                onChange={handleSeek}
+                aria-label="Seek video timeline"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+            </div>
+            <span
+              id="player-timecode"
+              className="flex-shrink-0 font-mono text-[10px] sm:text-[10.5px] text-white/70 tabular-nums"
+            >
+              {formatTimecode(currentTime)}
+              {duration > 0 ? ` / ${formatTimecode(duration)}` : ''}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+            className={`pressable flex-shrink-0 h-8 sm:h-9 rounded-full border flex items-center justify-center gap-1 transition-colors ${
+              isMuted
+                ? 'px-2.5 bg-amber-400/18 border-amber-300/45 text-amber-200 hover:bg-amber-400/28'
+                : 'w-8 sm:w-9 bg-white/[0.07] hover:bg-white/[0.15] border-white/[0.12] text-white/85 hover:text-white'
+            }`}
+          >
+            {isMuted ? (
+              <>
+                <VolumeX size={14} />
+                <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em]">Unmute</span>
+              </>
+            ) : (
+              <Volume2 size={15} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReplay}
+            aria-label="Replay from start"
+            title="Replay"
+            className="pressable flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.15] border border-white/[0.12] flex items-center justify-center text-white/80 hover:text-white"
+          >
+            <RotateCcw size={14} />
+          </button>
+
+          <a
+            href={
+              isVertical
+                ? `https://www.youtube.com/shorts/${item.id}`
+                : `https://www.youtube.com/watch?v=${item.id}`
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open on YouTube"
+            title="Watch on YouTube"
+            className="pressable flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.14] border border-white/[0.1] flex items-center justify-center text-white/65 hover:text-white"
+          >
+            <ExternalLink size={14} />
+          </a>
+        </div>
+      </motion.div>
     </motion.div>
   );
 }
 
-// ─── VIDEO CARD (STATIC THUMBNAIL + CLICK-TO-PLAY MODAL, ZERO MOBILE AUTOPLAY) ───
+function ImageModal({
+  src,
+  title,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  src: string;
+  title?: string;
+  onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  const [zoomed, setZoomed] = useState(false);
+
+  useEffect(() => {
+    setZoomed(false);
+  }, [src]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft' && onPrev) onPrev();
+      else if (e.key === 'ArrowRight' && onNext) onNext();
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [onClose, onPrev, onNext]);
+
+  const displayTitle = title && title !== 'Creative Design' ? title : 'Brand Post & Creative Design';
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={displayTitle}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[999] bg-black/92 backdrop-blur-xl flex flex-col items-center justify-center p-2.5 sm:p-5"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-5xl flex flex-col items-center gap-2.5 max-h-[96dvh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top Creative Bar with Prev/Next & Top Close Button */}
+        <div className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#0c0e17]/95 border border-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex-shrink-0 px-2 py-0.5 rounded-md bg-pink-500/18 border border-pink-400/35 font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-pink-200">
+              Graphics
+            </span>
+            <p className="text-white/90 font-medium text-[12px] sm:text-[13.5px] truncate">{displayTitle}</p>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            {onPrev && (
+              <button
+                type="button"
+                onClick={onPrev}
+                aria-label="Previous creative"
+                className="pressable w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.12] flex items-center justify-center text-white/85 hover:text-white"
+              >
+                <ChevronLeft size={16} />
+              </button>
+            )}
+            {onNext && (
+              <button
+                type="button"
+                onClick={onNext}
+                aria-label="Next creative"
+                className="pressable w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.12] flex items-center justify-center text-white/85 hover:text-white"
+              >
+                <ChevronRight size={16} />
+              </button>
+            )}
+            <button
+              id="creative-close-btn"
+              type="button"
+              autoFocus
+              onClick={onClose}
+              aria-label="Close creative preview"
+              className="pressable h-8 sm:h-9 px-3 sm:px-3.5 rounded-full bg-white/14 hover:bg-white text-white hover:text-[#06060b] border border-white/25 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors"
+            >
+              <X size={15} />
+              <span className="hidden sm:inline">Close</span>
+            </button>
+          </div>
+        </div>
+
+        {/* High-Visibility Uncropped Creative Stage (Tap/Click to Zoom Detail) */}
+        <div
+          className={`relative w-full flex items-center justify-center rounded-2xl bg-[#07080f] border border-white/[0.11] p-2 sm:p-3 shadow-[0_26px_80px_rgba(0,0,0,0.92)] ${
+            zoomed ? 'overflow-auto' : 'overflow-hidden'
+          }`}
+          style={{ maxHeight: 'calc(100dvh - 96px)' }}
+        >
+          <motion.img
+            key={src}
+            initial={{ scale: 0.96, opacity: 0 }}
+            animate={{ scale: zoomed ? 1.55 : 1, opacity: 1 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            src={src}
+            alt={displayTitle}
+            onClick={() => setZoomed((z) => !z)}
+            className={`max-h-[calc(100dvh-120px)] max-w-full w-auto h-auto object-contain rounded-xl transition-transform ${
+              zoomed ? 'cursor-zoom-out origin-top' : 'cursor-zoom-in'
+            }`}
+            referrerPolicy="no-referrer"
+          />
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// ─── VIDEO CARD (NATIVE FULL-HD PORTRAIT/LANDSCAPE THUMBNAIL + CENTER PLAY BUTTON -> OPENS OVERLAY BOX) ───
 const VideoCard: React.FC<{
   item: WorkItem;
   onCardClick: (item: WorkItem) => void;
   eager?: boolean;
 }> = ({ item, onCardClick, eager }) => {
-  const isVertical = item.aspect === 'vertical';
-  const isSquare = item.aspect === 'aspect-square';
+  const isVertical = isNativeVerticalVideo(item);
+  const [pillarboxedFallback, setPillarboxedFallback] = useState(false);
 
   const initialThumb =
     item.thumbnail ||
     (isVertical
-      ? `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`
+      ? `https://i.ytimg.com/vi/${item.id}/oar2.jpg`
       : `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`);
 
   const fallbackThumbnail = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
-    if (img.src.includes('maxresdefault') || img.src.includes('sddefault')) {
+    if (img.src.includes('oar2')) {
+      setPillarboxedFallback(true);
+      img.src = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
+    } else if (img.src.includes('maxresdefault') || img.src.includes('sddefault')) {
+      if (isVertical) setPillarboxedFallback(true);
       img.src = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
     } else if (img.src.includes('hqdefault')) {
+      if (isVertical) setPillarboxedFallback(true);
       img.src = `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`;
     }
   };
 
   return (
     <button
+      id={item.id ? `play-video-${item.id}` : undefined}
       type="button"
       data-cursor="PLAY"
       aria-label={`Play video: ${item.title}`}
@@ -3609,42 +4154,48 @@ const VideoCard: React.FC<{
     >
       <div
         className={`relative overflow-hidden rounded-xl md:rounded-2xl bg-[#0c0d14] ${
-          isVertical ? 'aspect-[9/16]' : isSquare ? 'aspect-square' : 'aspect-video'
-        } ring-1 ring-white/[0.07] transition-all duration-300 group-hover:ring-purple-400/35 group-hover:shadow-[0_18px_46px_rgba(0,0,0,0.72)]`}
+          isVertical ? 'aspect-[9/16]' : 'aspect-video'
+        } ring-1 ring-white/[0.08] transition-all duration-300 group-hover:ring-purple-400/40 group-hover:shadow-[0_18px_46px_rgba(0,0,0,0.72)]`}
       >
         <img
           src={initialThumb}
           onLoad={(e) => {
             const img = e.currentTarget;
             if (img.naturalWidth <= 120 && !img.src.includes('hqdefault') && !img.src.includes('mqdefault')) {
+              if (isVertical) setPillarboxedFallback(true);
               img.src = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
+            } else if (isVertical && img.naturalWidth > img.naturalHeight) {
+              setPillarboxedFallback(true);
             }
           }}
           onError={fallbackThumbnail}
           className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out ${
-            isVertical ? 'scale-[1.36] origin-center group-hover:scale-[1.42]' : 'group-hover:scale-[1.04]'
+            isVertical && pillarboxedFallback
+              ? 'scale-[1.35] origin-center group-hover:scale-[1.4]'
+              : 'group-hover:scale-[1.04]'
           }`}
           alt={item.title || 'Portfolio video'}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/10 to-transparent pointer-events-none" />
 
-        <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-[3px] rounded-full bg-black/60 backdrop-blur-sm font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.14em] text-white/80 border border-white/[0.12] pointer-events-none">
+        <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-[3px] rounded-full bg-black/60 backdrop-blur-sm font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.14em] text-white/85 border border-white/[0.12] pointer-events-none">
           {getItemTag(item)}
         </span>
 
         {item.title && (
           <div className="absolute bottom-0 left-0 right-0 z-10 p-3.5 md:p-4 bg-gradient-to-t from-black/92 via-black/45 to-transparent">
-            <p className="text-white text-[12px] md:text-[13.5px] font-semibold leading-snug drop-shadow-md line-clamp-2">
+            <p className="text-white text-[12.5px] md:text-[13.5px] font-semibold leading-snug drop-shadow-md line-clamp-2">
               {item.title}
             </p>
           </div>
         )}
 
+        {/* Crisp Play Trigger in Card Mid — Disappears Completely Inside the Separate Overlay Player Box */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-          <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-black/55 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-[0_6px_26px_rgba(0,0,0,0.55)] group-hover:bg-white group-hover:text-black group-hover:scale-105 text-white transition-all duration-250">
+          <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-black/60 backdrop-blur-md border border-white/35 flex items-center justify-center shadow-[0_8px_28px_rgba(0,0,0,0.6)] group-hover:bg-white group-hover:text-black group-hover:scale-105 text-white transition-all duration-250">
             <Play size={18} className="fill-current translate-x-[1.5px]" />
           </div>
         </div>
@@ -3653,7 +4204,7 @@ const VideoCard: React.FC<{
   );
 };
 
-// ─── CREATIVE WORKS GALLERY (ALL 135+ REAL ITEMS PRESERVED IN LOCKED CURATED ORDER) ───
+// ─── CREATIVE WORKS GALLERY (CURATED REAL PORTFOLIO ARCHIVE — NO HARD NUMERIC CAPS) ───
 const INITIAL_VISIBLE_COUNT = 24;
 
 const CreativeWorks = ({
@@ -3665,15 +4216,6 @@ const CreativeWorks = ({
 }) => {
   const [activeCategory, setActiveCategory] = useState('All Work');
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
-
-  const counts = useMemo(
-    () => ({
-      'All Work': allWorks.length,
-      'Video & Motion': allWorks.filter((w) => w.category === 'Video & Motion').length,
-      'Graphics & Design': allWorks.filter((w) => w.category === 'Graphics & Design').length,
-    }),
-    [],
-  );
 
   const filtered = useMemo(
     () => (activeCategory === 'All Work' ? allWorks : allWorks.filter((item) => item.category === activeCategory)),
@@ -3708,7 +4250,7 @@ const CreativeWorks = ({
             </p>
           </div>
 
-          {/* Filter pills with item counts */}
+          {/* Filter pills (clean, without artificial count badges) */}
           <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter portfolio work">
             {categories.map((cat) => {
               const active = activeCategory === cat;
@@ -3719,20 +4261,13 @@ const CreativeWorks = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleCategoryChange(cat)}
-                  className={`pressable min-h-[42px] px-4 md:px-5 py-2 rounded-full text-[13px] font-medium flex items-center gap-2 border ${
+                  className={`pressable min-h-[42px] px-5 py-2 rounded-full text-[13px] font-medium flex items-center gap-2 border ${
                     active
                       ? 'bg-white text-[#06060b] border-white shadow-[0_8px_24px_rgba(255,255,255,0.14)]'
                       : 'bg-white/[0.04] text-white/65 border-white/[0.09] hover:bg-white/[0.08] hover:text-white'
                   }`}
                 >
                   <span>{cat}</span>
-                  <span
-                    className={`font-mono text-[10.5px] tabular-nums ${
-                      active ? 'text-black/55' : 'text-white/35'
-                    }`}
-                  >
-                    {counts[cat as keyof typeof counts]}
-                  </span>
                 </button>
               );
             })}
@@ -3748,10 +4283,11 @@ const CreativeWorks = ({
             >
               {item.type === 'image' ? (
                 <button
+                  id={`view-creative-${index}`}
                   type="button"
                   data-cursor="VIEW"
                   aria-label={`View artwork: ${item.title}`}
-                  className="relative block w-full overflow-hidden rounded-2xl bg-[#0c0d14] ring-1 ring-white/[0.07] hover:ring-purple-400/35 cursor-pointer group text-left transition-all duration-300"
+                  className="relative block w-full overflow-hidden rounded-2xl bg-[#0c0d14] ring-1 ring-white/[0.08] hover:ring-purple-400/40 cursor-pointer group text-left transition-all duration-300"
                   onClick={() => item.src && onPreviewImage(item.src, item.title)}
                 >
                   <img
@@ -3762,16 +4298,16 @@ const CreativeWorks = ({
                     loading={index < 6 ? 'eager' : 'lazy'}
                     decoding="async"
                   />
-                  <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-[3px] rounded-full bg-black/60 backdrop-blur-sm font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.14em] text-white/80 border border-white/[0.12] pointer-events-none">
+                  <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-[3px] rounded-full bg-black/60 backdrop-blur-sm font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.14em] text-white/85 border border-white/[0.12] pointer-events-none">
                     {getItemTag(item)}
+                  </span>
+                  <span className="sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-250 absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-white pointer-events-none">
+                    <Eye size={13.5} />
                   </span>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
                     <p className="text-white text-[13px] font-semibold leading-snug drop-shadow-md">
-                      {item.title !== 'Creative Design' ? item.title : 'Inspect Artwork'}
+                      {item.title !== 'Creative Design' ? item.title : 'Inspect Creative'}
                     </p>
-                    <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white flex-shrink-0">
-                      <Eye size={14} />
-                    </span>
                   </div>
                 </button>
               ) : (
@@ -3781,7 +4317,7 @@ const CreativeWorks = ({
           ))}
         </div>
 
-        {/* Progressive Load Controls — Keeps Initial DOM Fast While Keeping 100% of Work 1 Click Away */}
+        {/* Progressive Load Controls — Keeps Initial DOM Fast While Keeping Full Archive 1 Click Away */}
         {remaining > 0 && (
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -3789,14 +4325,14 @@ const CreativeWorks = ({
               onClick={() => setVisibleCount((c) => c + 24)}
               className="pressable cursor-hot min-h-[48px] px-7 rounded-full bg-white text-[#06060b] font-semibold text-[13.5px] hover:bg-purple-50"
             >
-              Load More Work ({Math.min(24, remaining)} more)
+              Load More Work
             </button>
             <button
               type="button"
               onClick={() => setVisibleCount(filtered.length)}
               className="pressable cursor-hot min-h-[48px] px-6 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-white/80 hover:text-white font-medium text-[13.5px]"
             >
-              Show All ({filtered.length})
+              View Full Archive
             </button>
           </div>
         )}
@@ -3809,7 +4345,7 @@ const CreativeWorks = ({
 const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const thumbFallback = (e: React.SyntheticEvent<HTMLImageElement>) => {
   const t = e.currentTarget;
-  if (t.src.includes('maxresdefault') || t.src.includes('sddefault')) {
+  if (t.src.includes('maxresdefault') || t.src.includes('sddefault') || t.src.includes('oar2')) {
     const vidId = t.src.split('/vi/')[1]?.split('/')[0];
     if (vidId) t.src = `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg`;
   }
@@ -3849,14 +4385,14 @@ const showcaseBands: Band[] = [
     stats: [['120+', 'Projects edited'], ['8M+', 'Views driven'], ['6+ yrs', 'Behind the cut']],
     dir: 'left',
     items: [
+      { kind: 'video', id: 'vVpMa_8Bibg', aspect: 'vertical', img: 'https://i.ytimg.com/vi/vVpMa_8Bibg/oar2.jpg', t: 'WCR Achievement — West Central Railway', k: 'Railways' },
+      { kind: 'video', id: 'XGcGeLDLZmQ', aspect: 'vertical', img: 'https://i.ytimg.com/vi/XGcGeLDLZmQ/oar2.jpg', t: 'WCR — Official Highlight Reel', k: 'Railways' },
+      { kind: 'video', id: '6vH31i2EtS8', aspect: 'horizontal', img: ytThumb('6vH31i2EtS8'), t: 'Event Highlights — Cinematic Edit', k: 'Event Film' },
       { kind: 'video', id: 'aMfbbqBKJFk', aspect: 'horizontal', img: ytThumb('aMfbbqBKJFk'), t: 'Cinematic 4K Showreel', k: 'Showreel' },
       { kind: 'video', id: 'lGdFXT4YXNE', aspect: 'vertical', img: ytThumb('lGdFXT4YXNE'), t: 'Nakshatra — Launch Film', k: 'Real Estate' },
       { kind: 'video', id: 'NyyMRQHWfcE', aspect: 'horizontal', img: ytThumb('NyyMRQHWfcE'), t: 'Cinematic Ad Film', k: 'Advertising' },
       { kind: 'video', id: 'KK-4B8JKzBQ', aspect: 'horizontal', img: ytThumb('KK-4B8JKzBQ'), t: 'Krishnashray — Senior Living', k: 'Real Estate' },
       { kind: 'video', id: 'UVlZmflV9Kw', aspect: 'vertical', img: ytThumb('UVlZmflV9Kw'), t: 'WCR — Railway Safety PSA', k: 'Public Service' },
-      { kind: 'video', id: 'iDjxRU1tiUw', aspect: 'horizontal', img: ytThumb('iDjxRU1tiUw'), t: 'HCET — Campus Promo', k: 'Education' },
-      { kind: 'video', id: '_v_U-I4VKG4', aspect: 'vertical', img: ytThumb('_v_U-I4VKG4'), t: 'Dr. Paul — Brand Reel', k: 'Healthcare' },
-      { kind: 'video', id: 'xknHIGn7GA4', aspect: 'horizontal', img: ytThumb('xknHIGn7GA4'), t: 'SAM — Cricket World Cup', k: 'Sports' },
     ],
   },
   {
@@ -3889,12 +4425,12 @@ const showcaseBands: Band[] = [
     stats: [['90+', 'Animations'], ['24 FPS', 'Award · MAAC'], ['60fps', 'Broadcast polish']],
     dir: 'left',
     items: [
-      { kind: 'video', id: 'hgdI993TCwE', aspect: 'aspect-square', img: ytThumb('hgdI993TCwE'), t: 'Krishnashray — Motion Graphics', k: 'Mograph' },
-      { kind: 'video', id: 'ckqwp5DZ154', aspect: 'aspect-square', img: 'https://i.ytimg.com/vi/ckqwp5DZ154/hqdefault.jpg', t: 'Motion Book Animation', k: '2D Animation' },
-      { kind: 'video', id: 'TDVAYyk_rWU', aspect: 'aspect-square', img: ytThumb('TDVAYyk_rWU'), t: 'Brain Discovery — Explainer', k: 'Explainer' },
+      { kind: 'video', id: 'hgdI993TCwE', aspect: 'vertical', img: ytThumb('hgdI993TCwE'), t: 'Krishnashray — Motion Graphics', k: 'Mograph' },
+      { kind: 'video', id: 'ckqwp5DZ154', aspect: 'horizontal', img: 'https://i.ytimg.com/vi/ckqwp5DZ154/hqdefault.jpg', t: 'Motion Book Animation', k: '2D Animation' },
+      { kind: 'video', id: 'TDVAYyk_rWU', aspect: 'vertical', img: ytThumb('TDVAYyk_rWU'), t: 'Brain Discovery — Explainer', k: 'Explainer' },
       { kind: 'video', id: '4ooLnEDfc1s', aspect: 'horizontal', img: ytThumb('4ooLnEDfc1s'), t: 'World Environment Day — PSA', k: 'Kinetic' },
-      { kind: 'video', id: 'HygEDCPohh8', aspect: 'aspect-square', img: ytThumb('HygEDCPohh8'), t: 'Udyam Villa — Promo', k: 'Title Seq' },
-      { kind: 'video', id: '85ahifvJFXo', aspect: 'aspect-square', img: ytThumb('85ahifvJFXo'), t: 'UCB — Brand Film', k: 'Logo Anim' },
+      { kind: 'video', id: 'HygEDCPohh8', aspect: 'vertical', img: ytThumb('HygEDCPohh8'), t: 'Udyam Villa — Promo', k: 'Title Seq' },
+      { kind: 'video', id: '85ahifvJFXo', aspect: 'vertical', img: ytThumb('85ahifvJFXo'), t: 'UCB — Brand Film', k: 'Logo Anim' },
     ],
   },
 ];
@@ -3974,14 +4510,14 @@ const ShowStrip = ({
 
 // ─── INTERACTIVE 3D CYLINDRICAL SHOWREEL RING (MOTIONSITES VANTE / SCROLLTIDE 3D CAROUSEL) ───
 const ringFeaturedItems: ShowItem[] = [
+  { kind: 'video', id: 'vVpMa_8Bibg', aspect: 'vertical', img: 'https://i.ytimg.com/vi/vVpMa_8Bibg/oar2.jpg', t: 'WCR Achievement — West Central Railway', k: 'Latest Reel' },
   { kind: 'video', id: 'aMfbbqBKJFk', aspect: 'horizontal', img: ytThumb('aMfbbqBKJFk'), t: 'Cinematic 4K Showreel', k: 'Showreel' },
-  { kind: 'video', id: 'DxlG4S1B7jI', aspect: 'vertical', img: ytThumb('DxlG4S1B7jI'), t: 'CGI AI Product Commercial', k: 'AI Commercial' },
-  { kind: 'video', id: 'OEVnJtqnaLc', aspect: 'horizontal', img: ytThumb('OEVnJtqnaLc'), t: 'SAM — End of Season Sale', k: 'Brand Film' },
+  { kind: 'video', id: 'DxlG4S1B7jI', aspect: 'vertical', img: 'https://i.ytimg.com/vi/DxlG4S1B7jI/oar2.jpg', t: 'CGI AI Product Commercial', k: 'AI Commercial' },
+  { kind: 'video', id: '6vH31i2EtS8', aspect: 'horizontal', img: ytThumb('6vH31i2EtS8'), t: 'Event Highlights — Cinematic Edit', k: 'Event Film' },
   { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776607927/MAR26_JKLC056_IPL_CAMP_MKV2B_OOH_ADPT_1-1_gwj2xs.jpg', t: 'JK Lakshmi — IPL Campaign', k: 'OOH Design' },
-  { kind: 'video', id: 'UVlZmflV9Kw', aspect: 'vertical', img: ytThumb('UVlZmflV9Kw'), t: 'WCR — Railway Safety PSA', k: 'Railways PSA' },
+  { kind: 'video', id: 'XGcGeLDLZmQ', aspect: 'vertical', img: 'https://i.ytimg.com/vi/XGcGeLDLZmQ/oar2.jpg', t: 'WCR — Official Highlight Reel', k: 'Railways' },
   { kind: 'image', img: 'https://res.cloudinary.com/dijteej5k/image/upload/q_auto,f_auto/v1776355461/portfolio/social/Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg', t: 'Udyam Villas — Campaign', k: 'Brand Design' },
   { kind: 'video', id: '4ooLnEDfc1s', aspect: 'horizontal', img: ytThumb('4ooLnEDfc1s'), t: 'World Environment Day 2026', k: 'Motion' },
-  { kind: 'video', id: 'hgdI993TCwE', aspect: 'aspect-square', img: ytThumb('hgdI993TCwE'), t: 'Krishnashray Motion Graphics', k: 'Mograph' },
 ];
 
 const Showreel3DRing = ({ onSelectItem }: { onSelectItem: (item: ShowItem) => void }) => {
@@ -4530,6 +5066,9 @@ export default function App() {
   const [modalItem, setModalItem] = useState<WorkItem | null>(null);
   const [selectedImage, setSelectedImage] = useState<{ src: string; title?: string } | null>(null);
 
+  const videoWorks = useMemo(() => allWorks.filter((w) => w.type !== 'image' && w.id), []);
+  const imageWorks = useMemo(() => allWorks.filter((w) => w.type === 'image' && w.src), []);
+
   const handlePlayVideo = useCallback((item: WorkItem) => {
     setModalItem(item);
   }, []);
@@ -4537,6 +5076,31 @@ export default function App() {
   const handlePreviewImage = useCallback((src: string, title?: string) => {
     setSelectedImage({ src, title });
   }, []);
+
+  const stepVideo = useCallback(
+    (delta: number) => {
+      setModalItem((cur) => {
+        if (!cur || videoWorks.length === 0) return cur;
+        const idx = videoWorks.findIndex((v) => v.id === cur.id);
+        const nextIdx = idx === -1 ? 0 : (idx + delta + videoWorks.length) % videoWorks.length;
+        return videoWorks[nextIdx];
+      });
+    },
+    [videoWorks],
+  );
+
+  const stepImage = useCallback(
+    (delta: number) => {
+      setSelectedImage((cur) => {
+        if (!cur || imageWorks.length === 0) return cur;
+        const idx = imageWorks.findIndex((im) => im.src === cur.src);
+        const nextIdx = idx === -1 ? 0 : (idx + delta + imageWorks.length) % imageWorks.length;
+        const target = imageWorks[nextIdx];
+        return target.src ? { src: target.src, title: target.title } : cur;
+      });
+    },
+    [imageWorks],
+  );
 
   return (
     <div className="min-h-screen bg-[#050508] text-[#f4f4f8] font-sans">
@@ -4558,13 +5122,24 @@ export default function App() {
       <Footer />
       <ScrollToTop />
 
-      {modalItem && <VideoModal item={modalItem} onClose={() => setModalItem(null)} />}
+      <AnimatePresence>
+        {modalItem && (
+          <VideoModal
+            item={modalItem}
+            onClose={() => setModalItem(null)}
+            onPrev={() => stepVideo(-1)}
+            onNext={() => stepVideo(1)}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {selectedImage && (
           <ImageModal
             src={selectedImage.src}
             title={selectedImage.title}
             onClose={() => setSelectedImage(null)}
+            onPrev={() => stepImage(-1)}
+            onNext={() => stepImage(1)}
           />
         )}
       </AnimatePresence>
