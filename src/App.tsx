@@ -1711,9 +1711,9 @@ const studioModes: ModeData[] = [
     index: '01',
     label: 'AI Image & Video',
     shortLabel: 'Image & Video',
-    category: 'Generative Visuals',
-    stageTag: 'NEURAL PROMPT-TO-VIDEO ENGINE',
-    tagline: 'Human-directed multi-shot AI video, photoreal campaign visuals, and dynamic CGI worlds built for commercial finishing.',
+    category: 'AI Filmmaking & Video Gen',
+    stageTag: 'AI FILMMAKING · MULTI-SHOT GENERATOR',
+    tagline: 'Human-directed multi-shot AI filmmaking, photoreal campaign visuals, and dynamic CGI worlds built for commercial finishing.',
     accentHex: 0x22d3ee,
     accentCss: '#22d3ee',
     accentSoft: 'rgba(34, 211, 238, 0.14)',
@@ -1830,7 +1830,7 @@ const studioMarquee = [
 
 // ─── BESPOKE INTERACTIVE LIVE STUDIO SIMULATORS (5 PLAYABLE INSTRUMENTS — ZERO LOW-POLY BALLS) ───
 
-// 01 · AI IMAGE & VIDEO — Live WebGL2 Neural Diffusion-to-Cinema Video Synthesis Engine (Zero Camera HUD!)
+// 01 · AI IMAGE & VIDEO — Live Multi-Shot AI Filmmaking & 3D Scene Generation Director (3 Playable Films × 3 Auto-Editing Cuts)
 const GEN_VIDEO_VERT = `#version 300 es
 void main() {
   vec2 p = vec2(float((gl_VertexID & 1) << 2), float((gl_VertexID & 2) << 1)) - 1.0;
@@ -1841,8 +1841,10 @@ const GEN_VIDEO_FRAG = `#version 300 es
 precision highp float;
 uniform vec2 u_res;
 uniform float u_time;
-uniform float u_scene;   // 0.0 = Product CGI & FOOH, 1.0 = Multi-Shot Ad Story, 2.0 = Kinetic VFX World
-uniform float u_sweep;   // 0.0 -> 1.35 live denoising synthesis wavefront
+uniform float u_scene;   // 0 = High-Speed Express Film, 1 = Luxury Product CGI Ad, 2 = Sci-Fi Brand World
+uniform float u_shot;    // 0 = Shot 01 Establish, 1 = Shot 02 Dynamic Motion, 2 = Shot 03 Hero Payoff
+uniform float u_mode;    // 0 = Text->Video, 1 = Start->End Keyframe, 2 = Motion Director Vectors
+uniform float u_sweep;   // 0.0 -> 1.35 latent-to-cinema generation pass
 uniform vec2 u_ptr;
 out vec4 fragColor;
 
@@ -1875,104 +1877,438 @@ float fbm(vec2 p) {
   return s;
 }
 
+mat2 rot(float a) {
+  float c = cos(a), s = sin(a);
+  return mat2(c, -s, s, c);
+}
+
+float sdBox(vec3 p, vec3 b) {
+  vec3 q = abs(p) - b;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+
+float sdCyl(vec3 p, float r, float h) {
+  vec2 d = abs(vec2(length(p.xz), p.y)) - vec2(r, h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+}
+
+float sdTorus(vec3 p, vec2 t) {
+  vec2 q = vec2(length(p.xz) - t.x, p.y);
+  return length(q) - t.y;
+}
+
+// ─── FILM 01: GOLDEN-HOUR HIGH-SPEED EXPRESS CINEMA (3 MULTI-SHOT CUTS) ───
+vec3 renderExpressScene(vec2 p, float shot, float t) {
+  float zoom = shot < 0.5 ? 1.0 : (shot < 1.5 ? 1.38 : 1.15);
+  vec2 camShift = shot < 0.5 ? vec2(0.0, 0.02) : (shot < 1.5 ? vec2(-0.08, -0.05) : vec2(0.12, 0.04));
+  vec2 q = p / zoom + camShift;
+
+  float waterY = shot < 1.5 && shot > 0.5 ? -0.26 : -0.15;
+  bool inWater = q.y < waterY;
+  vec2 sp = q;
+  if (inWater) {
+    float rip = sin(q.y * 95.0 + t * 4.5) * 0.008 + (vnoise(vec2(q.x * 18.0, q.y * 55.0 - t * 2.5)) - 0.5) * 0.018;
+    sp = vec2(q.x + rip, waterY + (waterY - q.y) * 0.92);
+  }
+
+  // Cinematic dusk-to-golden-hour sky
+  vec3 skyTop = vec3(0.035, 0.05, 0.13);
+  vec3 skyMid = vec3(0.24, 0.11, 0.26);
+  vec3 skyHor = vec3(0.98, 0.52, 0.20);
+  float hMix = clamp((sp.y - waterY) * 1.9, 0.0, 1.0);
+  vec3 col = mix(skyHor, skyMid, smoothstep(0.0, 0.48, hMix));
+  col = mix(col, skyTop, smoothstep(0.38, 0.95, hMix));
+
+  // Sun disc & volumetric crepuscular god-rays
+  vec2 sunPos = shot < 0.5 ? vec2(0.28, 0.14) : (shot < 1.5 ? vec2(0.42, 0.18) : vec2(-0.22, 0.08));
+  float sunD = length(sp - sunPos);
+  col += vec3(1.0, 0.72, 0.34) * exp(-sunD * 5.2) * 0.75;
+  col += vec3(1.0, 0.94, 0.80) * smoothstep(0.065, 0.045, sunD);
+
+  float rayAng = atan(sp.y - sunPos.y, sp.x - sunPos.x);
+  float rays = vnoise(vec2(rayAng * 7.0, t * 0.25)) * exp(-sunD * 2.4);
+  col += vec3(1.0, 0.68, 0.32) * rays * 0.28;
+
+  // Sunset cloud deck
+  float cl = fbm(vec2(sp.x * 2.4 - t * 0.05, sp.y * 5.2));
+  col = mix(col, vec3(1.0, 0.64, 0.36), smoothstep(0.45, 0.85, cl) * exp(-abs(sp.y - 0.18) * 5.5) * 0.42);
+
+  // Parallax mountain ranges
+  float speedMul = shot > 0.5 && shot < 1.5 ? 0.28 : 0.06;
+  float m1 = waterY + 0.13 + 0.08 * fbm(vec2(sp.x * 2.2 + t * speedMul * 0.35, 1.4));
+  if (sp.y < m1) col = mix(vec3(0.09, 0.07, 0.14), skyHor * 0.45, 0.28);
+  float m2 = waterY + 0.065 + 0.045 * fbm(vec2(sp.x * 4.1 + t * speedMul * 0.7 + 4.2, 2.7));
+  if (sp.y < m2) col = vec3(0.045, 0.04, 0.085);
+
+  // Elevated railway viaduct deck & rhythmic arch piers
+  float deckY = waterY + 0.105;
+  float deckThick = 0.016;
+  float bridgeScroll = t * (shot > 0.5 && shot < 1.5 ? 1.35 : 0.22);
+  if (sp.y < deckY && sp.y > waterY - 0.02) {
+    float spanX = fract((sp.x + bridgeScroll * 0.25) * 4.2) - 0.5;
+    float archY = deckY - deckThick - 0.055 * sqrt(max(0.0, 1.0 - pow(spanX / 0.37, 2.0)));
+    bool isDeck = sp.y > deckY - deckThick;
+    bool isPier = abs(spanX) > 0.36 || sp.y > archY;
+    if (isDeck || isPier) {
+      col = vec3(0.03, 0.032, 0.055);
+      if (isDeck && sp.y > deckY - 0.004) col += vec3(0.55, 0.32, 0.18) * 0.45; // golden rim on rail deck
+    }
+  }
+
+  // Overhead electric catenary masts
+  float mastCell = fract((sp.x + bridgeScroll * 0.55) * 3.0) - 0.5;
+  if (abs(mastCell) < 0.011 && sp.y >= deckY && sp.y < deckY + 0.145) {
+    col = vec3(0.035, 0.035, 0.06);
+  }
+  if (abs(sp.y - (deckY + 0.132)) < 0.0025) {
+    col = mix(col, vec3(0.05, 0.05, 0.08), 0.7);
+  }
+
+  // Sleek Modern Aerodynamic High-Speed Express Train
+  float trainH = shot > 0.5 && shot < 1.5 ? 0.072 : 0.046;
+  float trainBase = deckY;
+  float trainTop = trainBase + trainH;
+  float noseX = shot < 0.5 ? (-0.52 + mod(t * 0.36, 1.55)) : (shot < 1.5 ? 0.26 : (0.45 - mod(t * 0.28, 1.3)));
+  float trainLen = shot > 0.5 && shot < 1.5 ? 1.35 : 0.78;
+  float tailX = noseX - trainLen;
+
+  // Aerodynamic nose taper curve
+  float relNose = (noseX - sp.x) / (trainH * 2.1);
+  float aeroTop = trainBase + trainH * clamp(sqrt(max(0.0, 1.0 - pow(max(0.0, 1.0 - relNose), 2.2))), 0.0, 1.0);
+  if (relNose > 1.0) aeroTop = trainTop;
+
+  if (sp.x <= noseX && sp.x >= tailX && sp.y >= trainBase && sp.y <= aeroTop) {
+    float vFrac = (sp.y - trainBase) / trainH;
+    // Modern LHB / Vande Bharat inspired sleek ivory-silver & crimson-amber accent livery
+    vec3 bodyCol = mix(vec3(0.10, 0.11, 0.17), vec3(0.26, 0.28, 0.36), smoothstep(0.1, 0.92, vFrac));
+    // Crimson-orange speed livery stripe
+    if (abs(vFrac - 0.32) < 0.08) bodyCol = vec3(0.88, 0.24, 0.16);
+    // Specular sunset roof highlight
+    if (vFrac > 0.86) bodyCol += vec3(0.95, 0.62, 0.30) * 0.55;
+
+    // Illuminated panoramic passenger windows & cab windshield
+    if (relNose < 0.85 && vFrac > 0.44 && vFrac < 0.76) {
+      bodyCol = vec3(1.0, 0.88, 0.62);
+    } else if (vFrac > 0.46 && vFrac < 0.70 && sp.x < noseX - trainH * 1.5) {
+      float winPhase = fract((noseX - sp.x) * (shot > 0.5 && shot < 1.5 ? 14.0 : 22.0));
+      if (winPhase > 0.22 && winPhase < 0.84) {
+        bodyCol = vec3(1.0, 0.82, 0.46) * (0.85 + 0.15 * sin(sp.x * 40.0));
+      }
+    }
+    col = bodyCol;
+  }
+
+  // Volumetric Express Headlight Cone cutting through dusk air
+  vec2 hlOrigin = vec2(noseX - 0.008, trainBase + trainH * 0.28);
+  vec2 hd = sp - hlOrigin;
+  if (hd.x > -0.01) {
+    float beamSpread = abs(hd.y + hd.x * 0.04) / (0.012 + hd.x * 0.22);
+    float cone = exp(-beamSpread * beamSpread * 1.8) * exp(-hd.x * 2.6) * smoothstep(-0.005, 0.02, hd.x);
+    col += vec3(1.0, 0.93, 0.76) * cone * 0.72;
+  }
+  col += vec3(1.0, 0.96, 0.85) * exp(-length(sp - hlOrigin) * 65.0) * 1.1;
+
+  // Water surface Fresnel reflection tint & shimmer
+  if (inWater) {
+    float depthFade = clamp((waterY - q.y) * 3.4, 0.0, 1.0);
+    col = mix(col * 0.78, vec3(0.02, 0.03, 0.07), depthFade * 0.58);
+    float spec = pow(max(0.0, 1.0 - abs(q.x - sunPos.x) * 2.4), 3.0) * (0.5 + 0.5 * sin(q.y * 130.0 + t * 6.0));
+    col += vec3(1.0, 0.62, 0.26) * spec * 0.22;
+  }
+
+  return col;
+}
+
+// ─── FILM 02: 3D RAYMARCHED LUXURY PRODUCT CGI COMMERCIAL (3 MULTI-SHOT CUTS) ───
+float mapProduct(vec3 p, float t, out int matId) {
+  // Rippling mirror water floor
+  float r = length(p.xz);
+  float ripple = sin(r * 16.0 - t * 3.6) * exp(-r * 0.85) * 0.018;
+  float dFloor = p.y + 0.78 - ripple;
+
+  // Stepped obsidian studio plinth
+  float dPed = sdCyl(p - vec3(0.0, -0.68, 0.0), 0.56, 0.10);
+
+  // Rotating hero sculpted luxury glass flacon
+  vec3 bp = p - vec3(0.0, -0.05 + sin(t * 1.5) * 0.035, 0.0);
+  bp.xz *= rot(t * 0.55);
+  float dBody = sdBox(bp, vec3(0.28, 0.36, 0.16)) - 0.045;
+  float dNeck = sdCyl(bp - vec3(0.0, 0.44, 0.0), 0.095, 0.065);
+  vec3 cp = bp - vec3(0.0, 0.57, 0.0);
+  cp.xz *= rot(0.785);
+  float dCap = sdBox(cp, vec3(0.115, 0.075, 0.115)) - 0.015;
+  float dBottle = min(dBody, dCap);
+
+  // Orbiting liquid-light CGI energy ring
+  vec3 rp = p - vec3(0.0, -0.02, 0.0);
+  rp.xy *= rot(0.38);
+  rp.xz *= rot(-t * 0.9);
+  float dRing = sdTorus(rp, vec2(0.56, 0.016));
+
+  float d = dFloor;
+  matId = 0;
+  if (dPed < d) { d = dPed; matId = 1; }
+  if (dBottle < d) { d = dBottle; matId = 2; }
+  if (dNeck < d) { d = dNeck; matId = 3; }
+  if (dRing < d) { d = dRing; matId = 4; }
+  return d;
+}
+
+vec3 calcNormalProd(vec3 p, float t) {
+  int m;
+  vec2 e = vec2(0.0025, 0.0);
+  return normalize(vec3(
+    mapProduct(p + e.xyy, t, m) - mapProduct(p - e.xyy, t, m),
+    mapProduct(p + e.yxy, t, m) - mapProduct(p - e.yxy, t, m),
+    mapProduct(p + e.yyx, t, m) - mapProduct(p - e.yyx, t, m)
+  ));
+}
+
+vec3 renderProductCGI(vec2 p, float shot, float t, vec2 ptr) {
+  vec3 ro = shot < 0.5 ? vec3(0.0, 0.05, 2.45) : (shot < 1.5 ? vec3(sin(t * 0.4) * 1.65, 0.22, cos(t * 0.4) * 1.65) : vec3(0.18, 0.12, 1.32));
+  ro.xy += ptr * 0.12;
+  vec3 ta = shot < 1.5 ? vec3(0.0, -0.08, 0.0) : vec3(0.0, 0.12, 0.0);
+  vec3 ww = normalize(ta - ro);
+  vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+  vec3 vv = cross(uu, ww);
+  vec3 rd = normalize(p.x * uu + p.y * vv + 1.45 * ww);
+
+  // Studio volumetric spotlight background
+  float spot = exp(-abs(p.x) * 2.6) * smoothstep(-0.7, 0.9, p.y);
+  vec3 bg = vec3(0.02, 0.025, 0.05) + vec3(0.08, 0.26, 0.36) * spot * 0.55;
+
+  float dist = 0.0;
+  int mat = -1;
+  float glowRing = 0.0;
+  for (int i = 0; i < 40; i++) {
+    vec3 pos = ro + rd * dist;
+    int m;
+    float h = mapProduct(pos, t, m);
+    if (m == 4) glowRing += 0.012 / (0.015 + abs(h) * 8.0);
+    if (h < 0.0025) { mat = m; break; }
+    dist += h * 0.85;
+    if (dist > 6.0) break;
+  }
+
+  vec3 col = bg;
+  if (mat >= 0) {
+    vec3 pos = ro + rd * dist;
+    vec3 nor = calcNormalProd(pos, t);
+    vec3 keyL = normalize(vec3(0.7, 1.1, 0.8));
+    vec3 rimL = normalize(vec3(-0.9, 0.4, -0.6));
+    float dif = max(0.0, dot(nor, keyL));
+    float rim = pow(clamp(1.0 + dot(nor, rd), 0.0, 1.0), 3.0);
+    float spec = pow(max(0.0, dot(reflect(-keyL, nor), -rd)), 36.0);
+
+    if (mat == 0 || mat == 1) {
+      vec3 base = mat == 1 ? vec3(0.05, 0.055, 0.085) : vec3(0.018, 0.022, 0.04);
+      col = base + vec3(0.14, 0.75, 0.92) * rim * 0.35 + vec3(1.0, 0.82, 0.52) * spec * 0.55;
+      float caust = exp(-length(pos.xz) * 2.2) * (0.5 + 0.5 * sin(length(pos.xz) * 18.0 - t * 3.6));
+      col += vec3(0.18, 0.80, 0.95) * caust * 0.22;
+    } else if (mat == 2) {
+      // Sculpted smoked-glass & glowing amber elixir core
+      vec3 internalElixir = mix(vec3(0.08, 0.48, 0.68), vec3(0.96, 0.62, 0.20), smoothstep(-0.35, 0.35, pos.y));
+      col = internalElixir * (0.38 + 0.45 * dif) + vec3(0.30, 0.90, 1.0) * rim * 0.85 + vec3(1.0) * spec * 1.15;
+      col += vec3(0.85, 0.45, 0.98) * max(0.0, dot(nor, rimL)) * 0.35;
+    } else if (mat == 3) {
+      // Brushed champagne gold collar
+      col = vec3(0.85, 0.66, 0.28) * (0.3 + 0.75 * dif) + vec3(1.0, 0.92, 0.72) * spec * 1.2;
+    } else {
+      col = vec3(0.35, 0.94, 1.0);
+    }
+    col = mix(col, bg, smoothstep(2.8, 5.8, dist));
+  }
+  col += mix(vec3(0.18, 0.86, 0.98), vec3(0.98, 0.72, 0.30), 0.35) * glowRing * 0.65;
+  return col;
+}
+
+// ─── FILM 03: 3D ARCHITECTURAL SCI-FI PORTAL WORLD (3 MULTI-SHOT CUTS) ───
+vec3 renderPortalWorld(vec2 p, float shot, float t, vec2 ptr) {
+  vec2 q = p - ptr * 0.05;
+  if (shot > 0.5 && shot < 1.5) q *= rot(-0.07);
+  float horizon = shot < 0.5 ? -0.06 : (shot < 1.5 ? -0.14 : -0.04);
+  bool floorZone = q.y < horizon;
+  vec2 sp = floorZone ? vec2(q.x, horizon + (horizon - q.y)) : q;
+
+  // Deep cyber-cinema sky + blazing volumetric eclipse portal
+  vec3 col = mix(vec3(0.10, 0.05, 0.18), vec3(0.015, 0.02, 0.05), clamp((sp.y - horizon) * 1.8, 0.0, 1.0));
+  vec2 portalC = vec2(0.0, horizon + (shot > 1.5 ? 0.22 : 0.26));
+  float portalR = shot > 1.5 ? 0.21 : 0.155;
+  float pd = length(sp - portalC);
+  float ring = exp(-abs(pd - portalR) * 34.0);
+  float halo = exp(-abs(pd - portalR) * 7.5);
+  col += vec3(0.68, 0.30, 0.98) * halo * 0.65 + vec3(0.32, 0.94, 0.98) * ring * 1.25;
+
+  // Perspective monolith colonnade receding to horizon
+  float travel = t * (shot > 0.5 && shot < 1.5 ? 1.5 : 0.75);
+  for (int i = 0; i < 6; i++) {
+    float z = mod(float(i) - travel * 0.45, 6.0) + 0.55;
+    float invZ = 1.0 / z;
+    float xEdge = 0.24 * invZ * 2.4;
+    float wPil = 0.09 * invZ * 2.2;
+    float hPil = 0.52 * invZ * 2.1;
+    if (abs(abs(sp.x) - (xEdge + wPil * 0.5)) < wPil * 0.5 && sp.y < horizon + hPil) {
+      float shade = exp(-z * 0.38);
+      col = vec3(0.025, 0.028, 0.05) + vec3(0.32, 0.18, 0.55) * shade * 0.22;
+      // Glowing vertical architectural light slit on inner edge
+      if (abs(abs(sp.x) - xEdge) < 0.0055 * invZ * 2.5) {
+        col += mix(vec3(0.22, 0.92, 0.98), vec3(0.82, 0.38, 1.0), float(i) / 6.0) * shade * 1.15;
+      }
+    }
+  }
+
+  // Hero human protagonist silhouette facing the portal
+  float figScale = shot > 1.5 ? 1.45 : 1.0;
+  vec2 fp = (sp - vec2(0.0, horizon)) / figScale;
+  float torso = smoothstep(0.018, 0.014, abs(fp.x) + max(0.0, fp.y - 0.085) * 0.35) * step(0.0, fp.y) * step(fp.y, 0.095);
+  float head = smoothstep(0.013, 0.010, length(fp - vec2(0.0, 0.112)));
+  if (torso + head > 0.1) {
+    col = vec3(0.015, 0.015, 0.03);
+  }
+
+  if (floorZone) {
+    float fade = clamp((horizon - q.y) * 3.8, 0.0, 1.0);
+    float wet = 0.8 + 0.2 * sin(q.y * 140.0 - t * 4.0);
+    col = mix(col * 0.72 * wet, vec3(0.015, 0.018, 0.035), fade * 0.55);
+  }
+  return col;
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / u_res;
   vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
-  vec2 q = p - u_ptr * 0.06;
 
-  // Dynamic AI synthesis palette per generative concept
-  vec3 bgCol = u_scene < 0.5 ? vec3(0.02, 0.025, 0.055) : (u_scene < 1.5 ? vec3(0.04, 0.02, 0.045) : vec3(0.015, 0.03, 0.05));
-  vec3 c1    = u_scene < 0.5 ? vec3(0.14, 0.84, 0.96)   : (u_scene < 1.5 ? vec3(0.98, 0.62, 0.24)  : vec3(0.76, 0.34, 0.98));
-  vec3 c2    = u_scene < 0.5 ? vec3(0.68, 0.32, 0.98)   : (u_scene < 1.5 ? vec3(0.92, 0.26, 0.56)  : vec3(0.16, 0.92, 0.72));
+  vec3 filmCol = u_scene < 0.5
+    ? renderExpressScene(p, u_shot, u_time)
+    : (u_scene < 1.5 ? renderProductCGI(p, u_shot, u_time, u_ptr) : renderPortalWorld(p, u_shot, u_time, u_ptr));
 
-  // Synthesized Cinema World (flowing domain-warped liquid light & morphing hero energy sculpture)
-  float t = u_time * 0.65;
-  vec2 warp = vec2(fbm(q * 2.6 + vec2(t * 0.5, -t * 0.3)), fbm(q * 2.6 + vec2(-t * 0.4, t * 0.45)));
-  float silk = fbm(q * 3.0 + warp * 1.45);
-
-  vec3 synthCol = bgCol;
-  synthCol += c1 * smoothstep(0.28, 0.85, silk) * 0.55;
-  synthCol += c2 * smoothstep(0.35, 0.92, fbm(q * 2.1 - warp)) * 0.48;
-
-  // Sculpted generative hero core (morphs silhouette across the 3 AI video presets)
-  float morphAngle = atan(q.y, q.x);
-  float lobes = u_scene < 0.5 ? 3.0 : (u_scene < 1.5 ? 2.0 : 5.0);
-  float rTarget = 0.19 + 0.035 * sin(morphAngle * lobes + u_time * 1.6) + 0.02 * warp.x;
-  float dist = length(q * vec2(0.92, 1.05));
-  float coreShell = exp(-abs(dist - rTarget) * 26.0);
-  float coreVolume = smoothstep(rTarget + 0.03, rTarget - 0.14, dist);
-  synthCol += mix(c2, c1, 0.5 + 0.5 * sin(morphAngle + u_time)) * (coreShell * 0.95 + coreVolume * 0.42);
-
-  // Flowing AI motion-trajectory ribbons across space
-  for (int i = 0; i < 3; i++) {
-    float fi = float(i) - 1.0;
-    float curveY = sin(q.x * 3.4 + u_time * (1.1 + float(i) * 0.25) + fi * 1.4) * (0.14 + 0.04 * float(i)) + fi * 0.08;
-    float rib = exp(-abs(q.y - curveY) * 42.0) * smoothstep(0.95, 0.1, abs(q.x));
-    synthCol += mix(c1, vec3(1.0), 0.35) * rib * 0.65;
+  // Mode 2: AI Motion Director Trajectory Curves (subtle glowing vector flow guides)
+  if (u_mode > 1.5) {
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i) - 1.0;
+      float yGuide = fi * 0.13 + sin(p.x * 3.6 - u_time * 2.4 + fi) * 0.035;
+      float dash = step(0.35, fract(p.x * 5.5 - u_time * 0.9));
+      float line = exp(-abs(p.y - yGuide) * 95.0) * dash * smoothstep(0.82, 0.15, abs(p.x));
+      filmCol += vec3(0.22, 0.94, 0.98) * line * 0.55;
+    }
   }
 
-  // Raw Latent Diffusion Quantum Grid (visible ahead of the denoising sweep wavefront!)
-  vec2 cell = floor(gl_FragCoord.xy / 7.0);
-  float latentNoise = h21(cell + floor(u_time * 14.0));
-  float latentGrid = step(0.86, fract(gl_FragCoord.x / 14.0)) + step(0.86, fract(gl_FragCoord.y / 14.0));
-  vec3 latentCol = bgCol * 0.9 + mix(c2, c1, latentNoise) * (0.14 + 0.38 * step(0.76, latentNoise)) + c1 * latentGrid * 0.05;
+  // Latent-to-Cinema AI Video Generation Wavefront (crystallizes structured depth wireframe & latent blocks -> cinema!)
+  if (u_sweep < 1.22) {
+    vec2 blockUv = (floor(gl_FragCoord.xy / 9.0) * 9.0 - 0.5 * u_res) / u_res.y;
+    vec3 coarseCol = u_scene < 0.5
+      ? renderExpressScene(blockUv, u_shot, u_time)
+      : (u_scene < 1.5 ? renderProductCGI(blockUv, u_shot, u_time, u_ptr) : renderPortalWorld(blockUv, u_shot, u_time, u_ptr));
+    float luma = dot(coarseCol, vec3(0.299, 0.587, 0.114));
+    float grid = step(0.88, fract(gl_FragCoord.x / 9.0)) + step(0.88, fract(gl_FragCoord.y / 9.0));
+    vec3 latentFrame = vec3(0.02, 0.035, 0.07) + vec3(0.16, 0.82, 0.96) * luma * 0.85 + vec3(0.25, 0.9, 1.0) * grid * 0.09;
 
-  // Sweeping Denoise Synthesis Wavefront (crystallizes latent noise -> photoreal motion!)
-  float autoWave = fract(u_time * 0.11) * 1.6 - 0.3;
-  float front = u_sweep < 1.25 ? u_sweep : autoWave;
-  float mask = smoothstep(front + 0.06, front - 0.06, uv.x);
-  // Keep mostly synthesized once manual sweep finishes, with subtle periodic re-scan beam
-  float finalSynthMix = u_sweep < 1.25 ? mask : (1.0 - 0.55 * exp(-pow((uv.x - autoWave) * 6.5, 2.0)) * step(autoWave, uv.x));
-  vec3 col = mix(latentCol, synthCol, clamp(finalSynthMix, 0.0, 1.0));
+    float mask = smoothstep(u_sweep + 0.05, u_sweep - 0.05, uv.x);
+    filmCol = mix(latentFrame, filmCol, mask);
+    float beam = exp(-abs(uv.x - u_sweep) * 58.0);
+    filmCol += vec3(0.48, 0.96, 1.0) * beam * 0.95;
+  }
 
-  // Luminous synthesis scanner laser beam
-  float beamX = u_sweep < 1.25 ? u_sweep : autoWave;
-  float beam = exp(-abs(uv.x - beamX) * 52.0);
-  col += mix(c1, vec3(1.0), 0.55) * beam * 0.85;
+  // Subtle 2.39:1 widescreen cinema letterbox bars & natural film grain
+  float bar = smoothstep(0.065, 0.058, uv.y) + smoothstep(0.935, 0.942, uv.y);
+  filmCol = mix(filmCol, vec3(0.015, 0.016, 0.026), clamp(bar, 0.0, 1.0));
+  filmCol += (h21(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.018;
 
-  col = col / (1.0 + 0.32 * col);
-  fragColor = vec4(clamp(pow(max(col, 0.0), vec3(0.9)), 0.0, 1.0), 1.0);
+  filmCol = filmCol / (1.0 + 0.25 * filmCol);
+  fragColor = vec4(clamp(pow(max(filmCol, 0.0), vec3(0.92)), 0.0, 1.0), 1.0);
 }`;
 
 const VisualsCinemaSimulator = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [sceneIdx, setSceneIdx] = useState(0);
+  const [shotIdx, setShotIdx] = useState(0);
+  const [autoCut, setAutoCut] = useState(true);
   const [workflowIdx, setWorkflowIdx] = useState(0);
-  const [denoiseStep, setDenoiseStep] = useState(32);
-  const stateRef = useRef({ scene: 0, sweep: 1.35 });
+  const [synthPct, setSynthPct] = useState(100);
+  const [shotProgress, setShotProgress] = useState(0);
+  const stateRef = useRef({ scene: 0, shot: 0, mode: 0, sweep: 1.35 });
 
   const scenes = [
     {
-      label: 'Product CGI & FOOH',
-      engine: 'Google Omni Flash · Midjourney',
-      prompt: '"Sculpted obsidian bottle emerging from liquid light ripples, grounded macro motion"',
-      shots: ['01 · Keyframe Plate', '02 · Liquid Motion', '03 · Brand Reveal'],
-    },
-    {
-      label: 'Multi-Shot Ad Story',
+      label: 'Express Story Film',
       engine: 'Seedance · Kling',
-      prompt: '"Golden-hour commercial sequence with locked character identity across 3 dynamic cuts"',
-      shots: ['01 · Wide Establish', '02 · Subject Action', '03 · Hero Payoff'],
+      prompt: '"Modern high-speed express gliding across a golden-hour river viaduct, volumetric sunset rays & water reflections"',
+      shots: [
+        { code: 'SHOT 01', name: 'Wide Viaduct', tc: '00:00–00:04' },
+        { code: 'SHOT 02', name: 'Speed Track', tc: '00:04–00:08' },
+        { code: 'SHOT 03', name: 'Sunset Horizon', tc: '00:08–00:12' },
+      ],
     },
     {
-      label: 'Kinetic VFX World',
+      label: 'Product CGI Ad',
+      engine: 'Google Omni Flash · Midjourney',
+      prompt: '"3D luxury glass flacon levitating over rippling obsidian water, studio spotlight cone & liquid-gold caustics"',
+      shots: [
+        { code: 'SHOT 01', name: 'Plinth Reveal', tc: '00:00–00:04' },
+        { code: 'SHOT 02', name: 'Liquid Orbit', tc: '00:04–00:08' },
+        { code: 'SHOT 03', name: 'Hero Macro', tc: '00:08–00:12' },
+      ],
+    },
+    {
+      label: 'Sci-Fi World Gen',
       engine: 'Runway · Seedance',
-      prompt: '"Volumetric neon energy ribbons wrapping bold 3D brand forms in atmospheric motion"',
-      shots: ['01 · Style Seed', '02 · Vector Morph', '03 · Final Polish'],
+      prompt: '"Lone protagonist walking a wet reflective monolith avenue toward a glowing volumetric eclipse portal"',
+      shots: [
+        { code: 'SHOT 01', name: 'Portal Avenue', tc: '00:00–00:04' },
+        { code: 'SHOT 02', name: 'Low Dolly Glide', tc: '00:04–00:08' },
+        { code: 'SHOT 03', name: 'Horizon Climax', tc: '00:08–00:12' },
+      ],
     },
   ];
 
-  const workflows = ['Prompt-to-Video', 'Image-to-Video', 'Character ID Lock'];
+  const workflows = ['Text → Video', 'Start → End Frame', 'Motion Director'];
 
-  const triggerSynthesis = (nextScene?: number) => {
-    if (typeof nextScene === 'number') setSceneIdx(nextScene);
-    stateRef.current.sweep = -0.08;
-    setDenoiseStep(4);
+  const triggerSynthesis = (nextScene?: number, nextShot?: number) => {
+    if (typeof nextScene === 'number') {
+      setSceneIdx(nextScene);
+      stateRef.current.scene = nextScene;
+      setShotIdx(0);
+      stateRef.current.shot = 0;
+      setAutoCut(true);
+    }
+    if (typeof nextShot === 'number') {
+      setShotIdx(nextShot);
+      stateRef.current.shot = nextShot;
+    }
+    stateRef.current.sweep = -0.06;
+    setSynthPct(8);
   };
 
   useEffect(() => {
     stateRef.current.scene = sceneIdx;
-  }, [sceneIdx]);
+    stateRef.current.shot = shotIdx;
+    stateRef.current.mode = workflowIdx;
+  }, [sceneIdx, shotIdx, workflowIdx]);
+
+  // Auto-advancing 12-second 3-shot AI film cut clock (4.0s per shot, just like a real generated multi-shot AI sequence)
+  useEffect(() => {
+    if (!autoCut) {
+      setShotProgress(100);
+      return;
+    }
+    let elapsedMs = 0;
+    const SHOT_MS = 4000;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      elapsedMs += 100;
+      const pct = Math.min(100, Math.round((elapsedMs / SHOT_MS) * 100));
+      setShotProgress(pct);
+      if (elapsedMs >= SHOT_MS) {
+        elapsedMs = 0;
+        setShotIdx((prev) => {
+          const next = (prev + 1) % 3;
+          stateRef.current.shot = next;
+          return next;
+        });
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [autoCut, sceneIdx]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -2001,10 +2337,11 @@ const VisualsCinemaSimulator = () => {
     const uRes = gl.getUniformLocation(prog, 'u_res');
     const uTime = gl.getUniformLocation(prog, 'u_time');
     const uScene = gl.getUniformLocation(prog, 'u_scene');
+    const uShot = gl.getUniformLocation(prog, 'u_shot');
+    const uMode = gl.getUniformLocation(prog, 'u_mode');
     const uSweep = gl.getUniformLocation(prog, 'u_sweep');
     const uPtr = gl.getUniformLocation(prog, 'u_ptr');
 
-    let curScene = stateRef.current.scene;
     let ptrX = 0;
     let ptrY = 0;
     let targetPtrX = 0;
@@ -2031,18 +2368,17 @@ const VisualsCinemaSimulator = () => {
       last = now;
       if (!reduced.matches) elapsed += dt;
 
-      if (stateRef.current.sweep < 1.3) {
-        stateRef.current.sweep += dt * 0.95;
-        const stepNow = Math.min(32, Math.max(1, Math.round((stateRef.current.sweep / 1.15) * 32)));
-        setDenoiseStep(stepNow);
-        if (stateRef.current.sweep >= 1.3) {
+      if (stateRef.current.sweep < 1.25) {
+        stateRef.current.sweep += dt * 1.15;
+        const pct = Math.min(100, Math.max(8, Math.round((stateRef.current.sweep / 1.15) * 100)));
+        setSynthPct(pct);
+        if (stateRef.current.sweep >= 1.25) {
           stateRef.current.sweep = 1.35;
-          setDenoiseStep(32);
+          setSynthPct(100);
         }
       }
 
       const k = 1 - Math.exp(-6.5 * dt);
-      curScene += (stateRef.current.scene - curScene) * k;
       ptrX += (targetPtrX - ptrX) * k;
       ptrY += (targetPtrY - ptrY) * k;
 
@@ -2052,7 +2388,9 @@ const VisualsCinemaSimulator = () => {
         gl.useProgram(prog);
         gl.uniform2f(uRes, canvas.width, canvas.height);
         gl.uniform1f(uTime, elapsed);
-        gl.uniform1f(uScene, curScene);
+        gl.uniform1f(uScene, stateRef.current.scene);
+        gl.uniform1f(uShot, stateRef.current.shot);
+        gl.uniform1f(uMode, stateRef.current.mode);
         gl.uniform1f(uSweep, stateRef.current.sweep);
         gl.uniform2f(uPtr, ptrX, ptrY);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -2093,69 +2431,92 @@ const VisualsCinemaSimulator = () => {
 
   return (
     <div className="flex flex-col h-full justify-between">
-      {/* Full-Height Live Neural Latent-to-Cinema Synthesis Stage (Zero Empty Black Space!) */}
-      <div className="relative flex-1 min-h-[255px] sm:min-h-[295px] w-full overflow-hidden bg-[#060812]">
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 w-full h-full block"
-          style={{
-            background: 'radial-gradient(circle at 50% 45%, rgba(34,211,238,0.22), rgba(168,85,247,0.16) 52%, #06070d 92%)',
-          }}
-        />
+      {/* Unobstructed 16:9 Live Multi-Shot AI Cinema Viewport (Zero Center Text Clutter!) */}
+      <div className="relative flex-1 min-h-[225px] sm:min-h-[255px] w-full overflow-hidden bg-[#05060c]">
+        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
 
-        {/* Generative AI Synthesis Telemetry & Live Multi-Shot Director Overlay */}
-        <div className="pointer-events-none absolute inset-0 p-3.5 sm:p-4 flex flex-col justify-between">
-          {/* Top AI Synthesis Status Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] sm:text-[9.5px] tracking-[0.16em] uppercase">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md border border-cyan-400/30 text-cyan-200">
-              <Sparkles size={11} className="text-cyan-300" />
-              <span>DIFFUSION · {denoiseStep}/32 STEPS</span>
+        {/* Subtle Corner-Only AI Generation Telemetry (Middle of Cinema Frame 100% Clean!) */}
+        <div className="pointer-events-none absolute top-3 inset-x-3.5 flex items-center justify-between gap-2 font-mono text-[8.5px] sm:text-[9px] tracking-[0.15em] uppercase">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-black/65 backdrop-blur-md border border-cyan-400/35 text-cyan-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>
+              {synthPct < 100
+                ? `GENERATING FRAMES · ${synthPct}%`
+                : `${activeScene.shots[shotIdx].code} · ${activeScene.shots[shotIdx].name}`}
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/12 text-white/80">
-              {workflows[workflowIdx]} · LOCKED
-            </span>
-          </div>
-
-          {/* Center Multi-Shot Storyboard Continuity Strip */}
-          <div className="my-auto py-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-            {activeScene.shots.map((shot, i) => (
-              <div
-                key={shot}
-                className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-black/55 backdrop-blur-md border border-white/14 flex items-center gap-1.5"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 flex-shrink-0" />
-                <span className="font-mono text-[8px] sm:text-[9px] tracking-[0.11em] text-white/85 uppercase whitespace-nowrap">
-                  {shot}
-                </span>
-                {i < 2 && <span className="text-cyan-300/50 text-[8.5px] ml-0.5">→</span>}
-              </div>
-            ))}
-          </div>
-
-          {/* Bottom Live Director Prompt Card */}
-          <div className="rounded-xl bg-black/65 backdrop-blur-md border border-white/14 px-3 py-2.5">
-            <div className="flex items-center justify-between gap-2 font-mono text-[8.5px] uppercase tracking-[0.18em] text-cyan-300/90 mb-1">
-              <span>AI DIRECTOR PROMPT</span>
-              <span className="text-white/55 truncate">{activeScene.engine}</span>
-            </div>
-            <p className="text-[11.5px] sm:text-[12px] text-white/90 leading-snug line-clamp-2 italic">
-              {activeScene.prompt}
-            </p>
-          </div>
+          </span>
+          <span className="px-2.5 py-0.5 rounded bg-black/65 backdrop-blur-md border border-white/15 text-white/80 truncate">
+            {workflowIdx === 1 ? 'KEYFRAME A ━━▶ B · 24 FPS' : `${activeScene.engine} · 24 FPS`}
+          </span>
         </div>
       </div>
 
-      {/* Interactive AI Video Concept & Synthesis Controls */}
-      <div className="p-4 sm:p-5 bg-[#070810] border-t border-white/[0.07] space-y-3">
+      {/* Interactive 3-Shot AI Storyboard Filmstrip + Prompt & Film Generator Console */}
+      <div className="p-3.5 sm:p-4.5 bg-[#070810] border-t border-white/[0.08] space-y-3">
+        {/* Clickable 3-Shot Storyboard Filmstrip Reel */}
+        <div className="grid grid-cols-3 gap-2">
+          {activeScene.shots.map((sh, i) => {
+            const isCur = shotIdx === i;
+            return (
+              <button
+                key={sh.code}
+                type="button"
+                onClick={() => {
+                  setAutoCut(false);
+                  setShotIdx(i);
+                  stateRef.current.shot = i;
+                }}
+                className={`pressable relative overflow-hidden rounded-xl px-2.5 py-2 text-left border transition-colors ${
+                  isCur
+                    ? 'bg-cyan-400/12 border-cyan-400/50'
+                    : 'bg-white/[0.025] border-white/[0.07] hover:border-white/20'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 font-mono text-[8.5px] uppercase tracking-[0.14em]">
+                  <span className={isCur ? 'text-cyan-300 font-semibold' : 'text-white/45'}>{sh.code}</span>
+                  <span className="text-white/35 hidden sm:inline tabular-nums">{sh.tc}</span>
+                </div>
+                <span className="block text-[11px] sm:text-[11.5px] font-medium text-white/90 truncate mt-0.5">
+                  {sh.name}
+                </span>
+                {/* Live Multi-Shot Playhead Progress Bar */}
+                <span className="block mt-1.5 h-[2px] w-full rounded-full bg-white/10 overflow-hidden">
+                  <span
+                    className="block h-full bg-gradient-to-r from-cyan-300 to-purple-300 transition-[width] duration-100"
+                    style={{ width: isCur ? `${shotProgress}%` : shotIdx > i ? '100%' : '0%' }}
+                  />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Live AI Director Prompt Box */}
+        <div className="rounded-xl bg-white/[0.025] border border-white/[0.07] px-3 py-2">
+          <div className="flex items-center justify-between gap-2 font-mono text-[8.5px] uppercase tracking-[0.16em] text-cyan-300/90 mb-0.5">
+            <span>AI FILM PROMPT</span>
+            <button
+              type="button"
+              onClick={() => setAutoCut((a) => !a)}
+              className="text-white/55 hover:text-cyan-200 transition-colors"
+            >
+              {autoCut ? 'AUTO-CUT: ON' : 'AUTO-CUT: LOCKED'}
+            </button>
+          </div>
+          <p className="text-[11px] sm:text-[11.5px] text-white/85 leading-snug line-clamp-1 italic">
+            {activeScene.prompt}
+          </p>
+        </div>
+
+        {/* AI Film Production Selector & Generate Cut Trigger */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">AI Scene Preset</span>
           <div className="flex flex-wrap gap-1.5">
             {scenes.map((s, idx) => (
               <button
                 key={s.label}
                 type="button"
                 onClick={() => triggerSynthesis(idx)}
-                className={`pressable px-2.5 py-1 rounded-lg font-mono text-[10.5px] transition-colors border ${
+                className={`pressable px-2.5 py-1 rounded-lg font-mono text-[10px] transition-colors border ${
                   sceneIdx === idx
                     ? 'bg-cyan-400/16 text-cyan-200 border-cyan-400/45'
                     : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
@@ -2165,37 +2526,35 @@ const VisualsCinemaSimulator = () => {
               </button>
             ))}
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {workflows.map((wf, idx) => (
               <button
                 key={wf}
                 type="button"
                 onClick={() => {
                   setWorkflowIdx(idx);
-                  triggerSynthesis();
+                  stateRef.current.mode = idx;
                 }}
-                className={`pressable px-2.5 py-1 rounded-lg font-mono text-[10px] transition-colors border ${
+                className={`pressable px-2 py-1 rounded-lg font-mono text-[9.5px] transition-colors border ${
                   workflowIdx === idx
                     ? 'bg-white/[0.11] text-white border-white/25'
-                    : 'bg-white/[0.03] text-white/55 border-white/[0.08] hover:text-white'
+                    : 'bg-white/[0.03] text-white/50 border-white/[0.08] hover:text-white'
                 }`}
               >
                 {wf}
               </button>
             ))}
-          </div>
 
-          <button
-            type="button"
-            onClick={() => triggerSynthesis()}
-            className="pressable inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/45 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100"
-          >
-            <Wand2 size={11} className="text-cyan-300" />
-            <span>Synthesize</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => triggerSynthesis()}
+              className="pressable inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-400/22 hover:bg-cyan-400/32 border border-cyan-400/50 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-100"
+            >
+              <Wand2 size={11} className="text-cyan-300" />
+              <span>Generate Film</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -3553,50 +3912,104 @@ function formatTimecode(sec: number): string {
   return `${m}:${s < 10 ? '0' : ''}${s}`;
 }
 
-// ─── VIDEO & IMAGE OVERLAY PLAYERS (DEDICATED RESPONSIVE CINEMA BOX · ZERO CROP · ZERO CENTER OBSTRUCTION) ───
+// ─── PERSISTENT 3-SLOT AUTO-PRELOADED & HOVER-PREWARMED INSTANT VIDEO OVERLAY PLAYER ───
 function getItemTag(item: WorkItem): string {
   return item.type === 'image' ? 'Graphics' : 'Video & Motion';
 }
 
-function VideoModal({
+interface VideoPoolSlot {
+  videoId: string;
+  isVertical: boolean;
+  directPlay: boolean;
+}
+
+const VIDEO_POOL_SIZE = 3;
+
+function PersistentVideoModal({
   item,
+  pool,
+  slotIframeRefs,
+  slotReady,
+  onSlotIframeLoad,
   onClose,
   onPrev,
   onNext,
 }: {
-  item: WorkItem;
+  item: WorkItem | null;
+  pool: VideoPoolSlot[];
+  slotIframeRefs: React.MutableRefObject<(HTMLIFrameElement | null)[]>;
+  slotReady: boolean[];
+  onSlotIframeLoad: (slotIdx: number) => void;
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;
 }) {
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const isOpen = !!item;
+  const activeId = item?.id || '';
+  const activeSlotIdx = useMemo(
+    () => (activeId ? pool.findIndex((s) => s.videoId === activeId) : -1),
+    [activeId, pool],
+  );
+
   const hasAdvancedRef = useRef(false);
-  const captionsClearedRef = useRef(false);
   const lastPlayerStateRef = useRef<number>(-1);
 
-  // Instant zero-jump aspect detection from verified table + live oEmbed auto-adjust fallback for any future video link
-  const [isVertical, setIsVertical] = useState<boolean>(() => isNativeVerticalVideo(item));
-  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [isVertical, setIsVertical] = useState<boolean>(() => (item ? isNativeVerticalVideo(item) : true));
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
+  const sendActiveCommand = useCallback(
+    (func: string, args: any[] = []) => {
+      if (activeSlotIdx < 0) return;
+      const win = slotIframeRefs.current[activeSlotIdx]?.contentWindow;
+      if (!win) return;
+      try {
+        win.postMessage(
+          JSON.stringify({ event: 'command', func, args, id: activeSlotIdx + 1, channel: 'widget' }),
+          '*',
+        );
+      } catch {
+        // ignore cross-origin postMessage race before load
+      }
+    },
+    [activeSlotIdx, slotIframeRefs],
+  );
+
+  // Sync state whenever user opens or switches active video
   useEffect(() => {
-    hasAdvancedRef.current = false;
-    captionsClearedRef.current = false;
-    lastPlayerStateRef.current = -1;
+    if (!item || !item.id) return;
+    const prewarmedReady = activeSlotIdx >= 0 && slotReady[activeSlotIdx];
+    hasAdvancedRef.current = prewarmedReady;
+    lastPlayerStateRef.current = prewarmedReady ? 1 : -1;
     setIsVertical(isNativeVerticalVideo(item));
-    setIframeLoaded(false);
-    setHasStarted(false);
+    setHasStarted(prewarmedReady);
     setIsPlaying(true);
     setIsMuted(false);
     setCurrentTime(0);
     setDuration(0);
 
-    if (!item.id) return;
-    // Runtime oEmbed dimension check so even newly added future YouTube IDs auto-adjust 9:16 vs 16:9 accurately
+    // Ensure active slot plays unmuted immediately when switched via Prev/Next or opened
+    if (activeSlotIdx >= 0) {
+      sendActiveCommand('unMute');
+      sendActiveCommand('setVolume', [100]);
+      sendActiveCommand('playVideo');
+      sendActiveCommand('unloadModule', ['captions']);
+      sendActiveCommand('unloadModule', ['cc']);
+    }
+
+    // Fallback watchdog only if a strict mobile WebView blocks unmuted autoplay on a non-prewarmed slot
+    const timer = setTimeout(() => {
+      if (!hasAdvancedRef.current && lastPlayerStateRef.current !== 1 && lastPlayerStateRef.current !== 3) {
+        sendActiveCommand('mute');
+        sendActiveCommand('playVideo');
+        setIsMuted(true);
+        setHasStarted(true);
+      }
+    }, 2400);
+
     if (!VERIFIED_VERTICAL_IDS.has(item.id)) {
       let cancelled = false;
       fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/${item.id}&format=json`)
@@ -3609,162 +4022,124 @@ function VideoModal({
         .catch(() => {});
       return () => {
         cancelled = true;
+        clearTimeout(timer);
       };
     }
-  }, [item]);
 
-  const sendIframeCommand = useCallback((func: string, args: any[] = []) => {
-    const win = iframeRef.current?.contentWindow;
-    if (!win) return;
-    try {
-      win.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*');
-    } catch {
-      // ignore cross-origin postMessage race before load
-    }
-  }, []);
+    return () => clearTimeout(timer);
+  }, [item, activeSlotIdx, slotReady, sendActiveCommand]);
 
   const togglePlayPause = useCallback(() => {
     setIsPlaying((prev) => {
       const next = !prev;
       if (next) {
-        sendIframeCommand('playVideo');
+        sendActiveCommand('playVideo');
         setHasStarted(true);
       } else {
-        sendIframeCommand('pauseVideo');
+        sendActiveCommand('pauseVideo');
       }
       return next;
     });
-  }, [sendIframeCommand]);
+  }, [sendActiveCommand]);
 
   const toggleMute = useCallback(() => {
     setIsMuted((prev) => {
       const next = !prev;
       if (next) {
-        sendIframeCommand('mute');
+        sendActiveCommand('mute');
       } else {
-        sendIframeCommand('unMute');
-        sendIframeCommand('setVolume', [100]);
+        sendActiveCommand('unMute');
+        sendActiveCommand('setVolume', [100]);
       }
       return next;
     });
-  }, [sendIframeCommand]);
+  }, [sendActiveCommand]);
 
   const handleReplay = useCallback(() => {
-    sendIframeCommand('seekTo', [0, true]);
-    sendIframeCommand('playVideo');
+    sendActiveCommand('seekTo', [0, true]);
+    sendActiveCommand('playVideo');
     setCurrentTime(0);
     setIsPlaying(true);
     setHasStarted(true);
-  }, [sendIframeCommand]);
+  }, [sendActiveCommand]);
 
   const handleSeek = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const nextTime = Number(e.target.value);
       setCurrentTime(nextTime);
-      sendIframeCommand('seekTo', [nextTime, true]);
+      sendActiveCommand('seekTo', [nextTime, true]);
     },
-    [sendIframeCommand],
+    [sendActiveCommand],
   );
 
-  // Direct high-speed postMessage telemetry & smart autoplay watchdog (zero YT.Player DOM mutation races)
+  // Listen to real-time timecode & state telemetry from the currently active slot
   useEffect(() => {
-    if (!item.id) return;
+    if (!isOpen || activeSlotIdx < 0) return;
 
     const onMessage = (e: MessageEvent) => {
-      if (e.source !== iframeRef.current?.contentWindow) return;
+      const activeWin = slotIframeRefs.current[activeSlotIdx]?.contentWindow;
+      if (!activeWin || e.source !== activeWin) return;
       try {
         const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-        if (!data) return;
+        if (!data || data.event !== 'infoDelivery' || !data.info) return;
+        const info = data.info;
 
-        if (data.event === 'infoDelivery' && data.info) {
-          const info = data.info;
-          if (typeof info.currentTime === 'number' && Number.isFinite(info.currentTime)) {
-            setCurrentTime(info.currentTime);
-            if (info.currentTime > 0.04) {
-              hasAdvancedRef.current = true;
-              setHasStarted(true);
-              if (!captionsClearedRef.current) {
-                captionsClearedRef.current = true;
-                sendIframeCommand('unloadModule', ['captions']);
-                sendIframeCommand('unloadModule', ['cc']);
-              }
-            }
+        if (typeof info.currentTime === 'number' && Number.isFinite(info.currentTime)) {
+          setCurrentTime(info.currentTime);
+          if (info.currentTime > 0.04) {
+            hasAdvancedRef.current = true;
+            setHasStarted(true);
           }
+        }
 
-          const dur =
-            typeof info.duration === 'number' && info.duration > 0
-              ? info.duration
-              : typeof info.progressState?.duration === 'number' && info.progressState.duration > 0
-                ? info.progressState.duration
-                : 0;
-          if (dur > 0) setDuration(dur);
+        const dur =
+          typeof info.duration === 'number' && info.duration > 0
+            ? info.duration
+            : typeof info.progressState?.duration === 'number' && info.progressState.duration > 0
+              ? info.progressState.duration
+              : 0;
+        if (dur > 0) setDuration(dur);
 
-          if (typeof info.muted === 'boolean') {
-            setIsMuted(info.muted);
-          }
+        if (typeof info.muted === 'boolean') {
+          setIsMuted(info.muted);
+        }
 
-          if (typeof info.playerState === 'number') {
-            lastPlayerStateRef.current = info.playerState;
-            if (info.playerState === 1) {
-              hasAdvancedRef.current = true;
-              setIsPlaying(true);
-              setHasStarted(true);
-              if (!captionsClearedRef.current) {
-                captionsClearedRef.current = true;
-                sendIframeCommand('unloadModule', ['captions']);
-                sendIframeCommand('unloadModule', ['cc']);
-              }
-            } else if (info.playerState === 2) {
-              setIsPlaying(false);
-            } else if (info.playerState === 0) {
-              // Clean loop replay so YouTube never drops an endscreen grid over the video
-              sendIframeCommand('seekTo', [0, true]);
-              sendIframeCommand('playVideo');
-              setIsPlaying(true);
-            }
+        if (typeof info.playerState === 'number') {
+          lastPlayerStateRef.current = info.playerState;
+          if (info.playerState === 1) {
+            hasAdvancedRef.current = true;
+            setIsPlaying(true);
+            setHasStarted(true);
+            sendActiveCommand('unloadModule', ['captions']);
+            sendActiveCommand('unloadModule', ['cc']);
+          } else if (info.playerState === 2) {
+            setIsPlaying(false);
+          } else if (info.playerState === 0) {
+            sendActiveCommand('seekTo', [0, true]);
+            sendActiveCommand('playVideo');
+            setIsPlaying(true);
           }
         }
       } catch {
-        // ignore non-JSON postMessage payloads
+        // ignore non-JSON messages
       }
     };
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [item.id, sendIframeCommand]);
+  }, [isOpen, activeSlotIdx, slotIframeRefs, sendActiveCommand]);
 
-  const handleIframeLoad = useCallback(() => {
-    setIframeLoaded(true);
-    const win = iframeRef.current?.contentWindow;
-    if (win) {
-      try {
-        win.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
-      } catch {
-        // ignore
-      }
-    }
-    // Only fall back to muted autoplay if a strict mobile WebView genuinely blocked autoplay (not merely buffering!)
-    setTimeout(() => {
-      if (
-        !hasAdvancedRef.current &&
-        lastPlayerStateRef.current !== 1 &&
-        lastPlayerStateRef.current !== 3 &&
-        iframeRef.current
-      ) {
-        sendIframeCommand('mute');
-        sendIframeCommand('playVideo');
-        setIsMuted(true);
-        setHasStarted(true);
-      }
-    }, 2600);
-  }, [sendIframeCommand]);
-
-  // Keyboard shortcuts: Escape closes, Space toggles Play/Pause, Left/Right navigates videos
+  // Body scroll/cursor lock & keyboard controls ONLY when modal is open
   useEffect(() => {
+    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
-      } else if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON' && document.activeElement?.tagName !== 'INPUT') {
+      } else if (
+        e.key === ' ' &&
+        document.activeElement?.tagName !== 'BUTTON' &&
+        document.activeElement?.tagName !== 'INPUT'
+      ) {
         e.preventDefault();
         togglePlayPause();
       } else if (e.key === 'ArrowLeft' && onPrev) {
@@ -3781,14 +4156,10 @@ function VideoModal({
       document.body.style.overflow = '';
       document.body.classList.remove('modal-open');
     };
-  }, [onClose, onPrev, onNext, togglePlayPause]);
+  }, [isOpen, onClose, onPrev, onNext, togglePlayPause]);
 
   const originParam = typeof window !== 'undefined' ? encodeURIComponent(window.location.origin) : '';
-  const embedSrc = `https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1${
-    originParam ? `&origin=${originParam}` : ''
-  }`;
 
-  // Maximized zero-crop responsive box geometry for both 9:16 Reels and 16:9 Films across Mobile & Desktop
   const stageWidthExpr = isVertical
     ? 'min(94vw, 465px, calc((100dvh - 152px) * 9 / 16))'
     : 'min(95vw, 1100px, calc((100dvh - 152px) * 16 / 9))';
@@ -3797,37 +4168,43 @@ function VideoModal({
     : stageWidthExpr;
 
   const progressPct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+  const tabIdx = isOpen ? 0 : -1;
+  const posterThumb = item
+    ? item.thumbnail ||
+      (isVertical
+        ? `https://i.ytimg.com/vi/${item.id}/oar2.jpg`
+        : `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`)
+    : '';
+  const showInstantPoster = isOpen && !hasStarted && !(activeSlotIdx >= 0 && slotReady[activeSlotIdx]);
 
   return (
-    <motion.div
-      role="dialog"
-      aria-modal="true"
-      aria-label={item.title || 'Video player'}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[10020] bg-black/92 backdrop-blur-xl flex flex-col items-center justify-center p-2.5 sm:p-5 select-none"
-      onClick={onClose}
+    <div
+      role={isOpen ? 'dialog' : undefined}
+      aria-modal={isOpen ? 'true' : undefined}
+      aria-hidden={!isOpen}
+      aria-label={isOpen ? item?.title || 'Video player' : undefined}
+      className={`fixed inset-0 z-[10020] flex flex-col items-center justify-center p-2.5 sm:p-5 select-none transition-opacity duration-150 ${
+        isOpen
+          ? 'opacity-100 pointer-events-auto bg-black/92 backdrop-blur-xl'
+          : 'opacity-0 pointer-events-none'
+      }`}
+      onClick={isOpen ? onClose : undefined}
     >
-      {/* Dedicated Responsive Cinema Overlay Box */}
-      <motion.div
-        initial={{ scale: 0.96, opacity: 0, y: 8 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.97, opacity: 0, y: 6 }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      <div
         style={{ width: chromeWidthExpr }}
-        className="flex flex-col items-center gap-2 sm:gap-2.5 max-h-[97dvh]"
+        className={`flex flex-col items-center gap-2 sm:gap-2.5 max-h-[97dvh] transition-transform duration-200 ${
+          isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-2'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* TOP BAR — Title, Aspect Badge, Prev/Next & Top Close Button (Zero Obstruction Over Video) */}
+        {/* TOP BAR — Title, Aspect Badge, Prev/Next & Top Close Button */}
         <div className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#0c0e17]/95 border border-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
           <div className="flex items-center gap-2 min-w-0">
             <span className="flex-shrink-0 px-2 py-0.5 rounded-md bg-purple-500/18 border border-purple-400/35 font-mono text-[9px] font-semibold uppercase tracking-[0.15em] text-purple-200">
               {isVertical ? '9:16 Reel' : '16:9 Film'}
             </span>
             <p className="text-white/90 font-medium text-[12px] sm:text-[13.5px] truncate">
-              {item.title || 'Portfolio Video'}
+              {item?.title || 'Portfolio Video'}
             </p>
           </div>
 
@@ -3835,6 +4212,7 @@ function VideoModal({
             {onPrev && (
               <button
                 type="button"
+                tabIndex={tabIdx}
                 onClick={onPrev}
                 aria-label="Previous video"
                 className="pressable w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.12] flex items-center justify-center text-white/85 hover:text-white"
@@ -3845,6 +4223,7 @@ function VideoModal({
             {onNext && (
               <button
                 type="button"
+                tabIndex={tabIdx}
                 onClick={onNext}
                 aria-label="Next video"
                 className="pressable w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.12] flex items-center justify-center text-white/85 hover:text-white"
@@ -3853,9 +4232,9 @@ function VideoModal({
               </button>
             )}
             <button
-              id="player-close-btn"
+              id={isOpen ? 'player-close-btn' : undefined}
               type="button"
-              autoFocus
+              tabIndex={tabIdx}
               onClick={onClose}
               aria-label="Close video player"
               className="pressable h-8 sm:h-9 px-3 sm:px-3.5 rounded-full bg-white/14 hover:bg-white text-white hover:text-[#06060b] border border-white/25 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors"
@@ -3866,48 +4245,92 @@ function VideoModal({
           </div>
         </div>
 
-        {/* PURE UNCROPPED VIDEO STAGE — pointer-events-none on iframe blocks YouTube hover HUD; transparent overlay toggles Play/Pause */}
+        {/* PERSISTENT 3-SLOT PRE-WARMED VIDEO STAGE — Zero Re-Parenting, <180ms Instant Start, Zero Crop */}
         <div
-          key={item.id}
           style={{
             width: stageWidthExpr,
             aspectRatio: isVertical ? '9 / 16' : '16 / 9',
           }}
           className="relative rounded-2xl overflow-hidden bg-[#05060b] border border-white/[0.13] shadow-[0_26px_80px_rgba(0,0,0,0.92)]"
         >
-          {(!iframeLoaded || !hasStarted) && (
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] z-20 overflow-hidden bg-white/10">
-              <div className="h-full w-1/2 bg-gradient-to-r from-purple-400 via-cyan-300 to-purple-400 animate-pulse" />
-            </div>
+          {/* Instant Crisp Thumbnail Backdrop Only If Un-Prewarmed Slot Is Fetching Frame 1 (Zero Black Void!) */}
+          {showInstantPoster && posterThumb && (
+            <>
+              <img
+                src={posterThumb}
+                onError={thumbFallback}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 w-full h-full object-cover z-[15]"
+              />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] z-20 overflow-hidden bg-white/15">
+                <div className="h-full w-1/2 bg-gradient-to-r from-purple-400 via-cyan-300 to-purple-400 animate-pulse" />
+              </div>
+            </>
           )}
 
-          <iframe
-            id="portfolio-active-video-iframe"
-            ref={iframeRef}
-            src={embedSrc}
-            title={item.title || 'Portfolio Video'}
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-            allowFullScreen
-            onLoad={handleIframeLoad}
-            className={`pointer-events-none absolute inset-0 w-full h-full border-0 transition-opacity duration-300 ${
-              iframeLoaded ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
+          {pool.map((slot, idx) => {
+            const isActiveSlot = isOpen && slot.videoId === activeId;
+            const muteFlag = slot.directPlay ? '0' : '1';
+            const slotSrc = slot.videoId
+              ? `https://www.youtube-nocookie.com/embed/${slot.videoId}?autoplay=1&mute=${muteFlag}&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1${
+                  originParam ? `&origin=${originParam}` : ''
+                }`
+              : '';
+
+            return (
+              <div
+                key={`video-pool-slot-${idx}`}
+                style={
+                  isActiveSlot
+                    ? undefined
+                    : {
+                        width: slot.isVertical ? '360px' : '640px',
+                        height: slot.isVertical ? '640px' : '360px',
+                      }
+                }
+                className={
+                  isActiveSlot
+                    ? 'absolute inset-0 z-10 opacity-100'
+                    : 'pointer-events-none absolute top-0 left-0 -z-10 opacity-0'
+                }
+              >
+                {slot.videoId && (
+                  <iframe
+                    key={slot.videoId}
+                    id={isActiveSlot ? 'portfolio-active-video-iframe' : `portfolio-prewarm-slot-${idx}`}
+                    ref={(el) => {
+                      slotIframeRefs.current[idx] = el;
+                    }}
+                    src={slotSrc}
+                    title={isActiveSlot ? item?.title || 'Portfolio Video' : `Preloaded Video Slot ${idx + 1}`}
+                    tabIndex={-1}
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                    allowFullScreen
+                    onLoad={() => onSlotIframeLoad(idx)}
+                    className="pointer-events-none w-full h-full border-0"
+                  />
+                )}
+              </div>
+            );
+          })}
 
           <button
             type="button"
+            tabIndex={tabIdx}
             aria-label={isPlaying ? 'Pause video' : 'Play video'}
             onClick={togglePlayPause}
-            className="absolute inset-0 z-10 w-full h-full bg-transparent cursor-pointer focus:outline-none"
+            className="absolute inset-0 z-[18] w-full h-full bg-transparent cursor-pointer focus:outline-none"
           />
         </div>
 
-        {/* BOTTOM INTERACTIVE CONTROL BAR — Play/Pause, Scrub Timeline, Timecode, Mute, Replay & External Link */}
+        {/* BOTTOM INTERACTIVE CONTROL BAR */}
         <div className="w-full flex items-center gap-2 sm:gap-3 px-3 py-2.5 rounded-2xl bg-[#0c0e17]/95 border border-white/[0.12] shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
           <button
-            id="player-play-pause-btn"
+            id={isOpen ? 'player-play-pause-btn' : undefined}
             type="button"
+            tabIndex={tabIdx}
             onClick={togglePlayPause}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             className="pressable flex-shrink-0 h-9 px-3.5 rounded-full bg-white text-[#06060b] hover:bg-purple-100 font-semibold text-[12px] flex items-center justify-center gap-1.5 shadow-md"
@@ -3925,7 +4348,6 @@ function VideoModal({
             )}
           </button>
 
-          {/* Interactive Timeline Seek Scrub Bar */}
           <div className="flex-1 flex items-center gap-2 min-w-0">
             <div className="relative flex-1 h-5 flex items-center">
               <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
@@ -3936,6 +4358,7 @@ function VideoModal({
               </div>
               <input
                 type="range"
+                tabIndex={tabIdx}
                 min={0}
                 max={duration > 0 ? duration : 100}
                 step={0.1}
@@ -3946,7 +4369,7 @@ function VideoModal({
               />
             </div>
             <span
-              id="player-timecode"
+              id={isOpen ? 'player-timecode' : undefined}
               className="flex-shrink-0 font-mono text-[10px] sm:text-[10.5px] text-white/70 tabular-nums"
             >
               {formatTimecode(currentTime)}
@@ -3956,6 +4379,7 @@ function VideoModal({
 
           <button
             type="button"
+            tabIndex={tabIdx}
             onClick={toggleMute}
             aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
             className={`pressable flex-shrink-0 h-8 sm:h-9 rounded-full border flex items-center justify-center gap-1 transition-colors ${
@@ -3976,6 +4400,7 @@ function VideoModal({
 
           <button
             type="button"
+            tabIndex={tabIdx}
             onClick={handleReplay}
             aria-label="Replay from start"
             title="Replay"
@@ -3986,10 +4411,13 @@ function VideoModal({
 
           <a
             href={
-              isVertical
-                ? `https://www.youtube.com/shorts/${item.id}`
-                : `https://www.youtube.com/watch?v=${item.id}`
+              item?.id
+                ? isVertical
+                  ? `https://www.youtube.com/shorts/${item.id}`
+                  : `https://www.youtube.com/watch?v=${item.id}`
+                : '#'
             }
+            tabIndex={tabIdx}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open on YouTube"
@@ -3999,8 +4427,8 @@ function VideoModal({
             <ExternalLink size={14} />
           </a>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
@@ -4130,10 +4558,38 @@ function ImageModal({
 const VideoCard: React.FC<{
   item: WorkItem;
   onCardClick: (item: WorkItem) => void;
+  onPrewarm?: (item: WorkItem) => void;
   eager?: boolean;
-}> = ({ item, onCardClick, eager }) => {
+}> = ({ item, onCardClick, onPrewarm, eager }) => {
+  const cardBtnRef = useRef<HTMLButtonElement | null>(null);
   const isVertical = isNativeVerticalVideo(item);
   const [pillarboxedFallback, setPillarboxedFallback] = useState(false);
+
+  // Mobile/Touch viewport pre-warming: silently pre-loads visible video cards while user browses so tap-to-play is instant
+  useEffect(() => {
+    const el = cardBtnRef.current;
+    if (!el || !onPrewarm || !item.id) return;
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (entry.isIntersecting) {
+          timer = setTimeout(() => onPrewarm(item), 320);
+        } else if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      },
+      { threshold: 0.55 },
+    );
+    io.observe(el);
+    return () => {
+      if (timer) clearTimeout(timer);
+      io.disconnect();
+    };
+  }, [item, onPrewarm]);
 
   const initialThumb =
     item.thumbnail ||
@@ -4157,11 +4613,15 @@ const VideoCard: React.FC<{
 
   return (
     <button
+      ref={cardBtnRef}
       id={item.id ? `play-video-${item.id}` : undefined}
       type="button"
       data-cursor="PLAY"
       aria-label={`Play video: ${item.title}`}
       className="break-inside-avoid block w-full text-left cursor-pointer group"
+      onPointerEnter={() => onPrewarm?.(item)}
+      onTouchStart={() => onPrewarm?.(item)}
+      onFocus={() => onPrewarm?.(item)}
       onClick={() => onCardClick(item)}
     >
       <div
@@ -4221,9 +4681,11 @@ const INITIAL_VISIBLE_COUNT = 24;
 
 const CreativeWorks = ({
   onPlayVideo,
+  onPrewarmVideo,
   onPreviewImage,
 }: {
   onPlayVideo: (item: WorkItem) => void;
+  onPrewarmVideo?: (item: WorkItem) => void;
   onPreviewImage: (src: string, title?: string) => void;
 }) => {
   const [activeCategory, setActiveCategory] = useState('All Work');
@@ -4309,7 +4771,7 @@ const CreativeWorks = ({
         </div>
       </button>
     ) : (
-      <VideoCard item={item} onCardClick={onPlayVideo} eager={index < 8} />
+      <VideoCard item={item} onCardClick={onPlayVideo} onPrewarm={onPrewarmVideo} eager={index < 8} />
     );
 
   return (
@@ -4490,11 +4952,13 @@ const ShowStrip = ({
   dir,
   glow,
   onSelectItem,
+  onPrewarmItem,
 }: {
   items: ShowItem[];
   dir: 'left' | 'right';
   glow: string;
   onSelectItem: (item: ShowItem) => void;
+  onPrewarmItem?: (item: ShowItem) => void;
 }) => {
   const doubled = [...items, ...items];
   const offsets = ['0px', '20px', '10px', '26px'];
@@ -4518,6 +4982,8 @@ const ShowStrip = ({
             type="button"
             data-cursor={it.kind === 'video' ? 'PLAY' : 'VIEW'}
             aria-label={`Open ${it.t}`}
+            onPointerEnter={() => onPrewarmItem?.(it)}
+            onTouchStart={() => onPrewarmItem?.(it)}
             onClick={() => onSelectItem(it)}
             className="show-card cursor-hot mr-5 sm:mr-6 w-[160px] h-[226px] sm:w-[200px] sm:h-[282px] text-left cursor-pointer"
             style={{
@@ -4570,7 +5036,13 @@ const ringFeaturedItems: ShowItem[] = [
   { kind: 'video', id: '4ooLnEDfc1s', aspect: 'horizontal', img: ytThumb('4ooLnEDfc1s'), t: 'World Environment Day 2026', k: 'Motion' },
 ];
 
-const Showreel3DRing = ({ onSelectItem }: { onSelectItem: (item: ShowItem) => void }) => {
+const Showreel3DRing = ({
+  onSelectItem,
+  onPrewarmItem,
+}: {
+  onSelectItem: (item: ShowItem) => void;
+  onPrewarmItem?: (item: ShowItem) => void;
+}) => {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const wheelRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -4704,6 +5176,8 @@ const Showreel3DRing = ({ onSelectItem }: { onSelectItem: (item: ShowItem) => vo
                 key={`${item.t}-${idx}`}
                 type="button"
                 aria-label={`Open ${item.t}`}
+                onPointerEnter={() => onPrewarmItem?.(item)}
+                onTouchStart={() => onPrewarmItem?.(item)}
                 onClick={() => {
                   if (totalDragRef.current < 10) onSelectItem(item);
                 }}
@@ -4775,9 +5249,11 @@ const Showreel3DRing = ({ onSelectItem }: { onSelectItem: (item: ShowItem) => vo
 
 const ShowcaseTriad = ({
   onPlayVideo,
+  onPrewarmVideo,
   onPreviewImage,
 }: {
   onPlayVideo: (item: WorkItem) => void;
+  onPrewarmVideo?: (item: WorkItem) => void;
   onPreviewImage: (src: string, title?: string) => void;
 }) => {
   const handleSelect = (item: ShowItem) => {
@@ -4791,6 +5267,18 @@ const ShowcaseTriad = ({
       });
     } else {
       onPreviewImage(item.img, item.t);
+    }
+  };
+
+  const handlePrewarm = (item: ShowItem) => {
+    if (item.kind === 'video' && item.id) {
+      onPrewarmVideo?.({
+        id: item.id,
+        title: item.t,
+        category: 'Video & Motion',
+        aspect: item.aspect || 'horizontal',
+        thumbnail: item.img,
+      });
     }
   };
 
@@ -4816,7 +5304,7 @@ const ShowcaseTriad = ({
         </div>
 
         {/* Interactive 3D Cylindrical Showreel Ring */}
-        <Showreel3DRing onSelectItem={handleSelect} />
+        <Showreel3DRing onSelectItem={handleSelect} onPrewarmItem={handlePrewarm} />
 
         <div className="space-y-24 md:space-y-32">
           {showcaseBands.map((b, idx) => (
@@ -4874,7 +5362,7 @@ const ShowcaseTriad = ({
                 </div>
               </div>
 
-              <ShowStrip items={b.items} dir={b.dir} glow={b.tone.glow} onSelectItem={handleSelect} />
+              <ShowStrip items={b.items} dir={b.dir} glow={b.tone.glow} onSelectItem={handleSelect} onPrewarmItem={handlePrewarm} />
             </motion.div>
           ))}
         </div>
@@ -5119,9 +5607,233 @@ export default function App() {
   const videoWorks = useMemo(() => allWorks.filter((w) => w.type !== 'image' && w.id), []);
   const imageWorks = useMemo(() => allWorks.filter((w) => w.type === 'image' && w.src), []);
 
-  const handlePlayVideo = useCallback((item: WorkItem) => {
-    setModalItem(item);
+  // 3-Slot Persistent Video Preload Pool: Auto-loads top 3 featured videos after first paint + pre-warms hovered/visible cards
+  const [videoPool, setVideoPool] = useState<VideoPoolSlot[]>(() =>
+    Array.from({ length: VIDEO_POOL_SIZE }, () => ({ videoId: '', isVertical: true, directPlay: false })),
+  );
+  const [slotReady, setSlotReady] = useState<boolean[]>([false, false, false]);
+  const slotIframeRefs = useRef<(HTMLIFrameElement | null)[]>([null, null, null]);
+  const slotLastUsedRef = useRef<number[]>([0, 0, 0]);
+  const slotWarmedRef = useRef<boolean[]>([false, false, false]);
+  const activeModalIdRef = useRef<string>('');
+  const videoPoolRef = useRef<VideoPoolSlot[]>(videoPool);
+
+  useEffect(() => {
+    videoPoolRef.current = videoPool;
+  }, [videoPool]);
+
+  const sendSlotCmd = useCallback((slotIdx: number, func: string, args: any[] = []) => {
+    const win = slotIframeRefs.current[slotIdx]?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(JSON.stringify({ event: 'command', func, args, id: slotIdx + 1, channel: 'widget' }), '*');
+    } catch {
+      // ignore
+    }
   }, []);
+
+  // Auto-preload top 3 videos right after initial Hero paint settles (~420ms, staggered so initial paint stays instant)
+  useEffect(() => {
+    const topThree = videoWorks.slice(0, VIDEO_POOL_SIZE);
+    const timers = topThree.map((item, idx) =>
+      setTimeout(() => {
+        if (!item.id) return;
+        setVideoPool((prev) => {
+          if (prev.some((s) => s.videoId === item.id)) return prev;
+          const next = [...prev];
+          if (!next[idx].videoId) {
+            slotWarmedRef.current[idx] = false;
+            slotLastUsedRef.current[idx] = Date.now() - (VIDEO_POOL_SIZE - idx) * 10;
+            next[idx] = {
+              videoId: item.id!,
+              isVertical: isNativeVerticalVideo(item),
+              directPlay: false,
+            };
+          }
+          return next;
+        });
+      }, 420 + idx * 240),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [videoWorks]);
+
+  // Background pre-warm listener: once an inactive preloaded slot decodes Frame 2 (>0.08s), pause & hold ready at 0% CPU!
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      let slotIdx = -1;
+      for (let i = 0; i < VIDEO_POOL_SIZE; i++) {
+        if (slotIframeRefs.current[i]?.contentWindow === e.source) {
+          slotIdx = i;
+          break;
+        }
+      }
+      if (slotIdx < 0) return;
+
+      try {
+        const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        if (!data || data.event !== 'infoDelivery' || !data.info) return;
+        const slot = videoPoolRef.current[slotIdx];
+        if (!slot?.videoId) return;
+
+        const ct = data.info.currentTime;
+        if (!slotWarmedRef.current[slotIdx] && typeof ct === 'number' && ct > 0.08) {
+          slotWarmedRef.current[slotIdx] = true;
+          setSlotReady((prev) => {
+            if (prev[slotIdx]) return prev;
+            const next = [...prev];
+            next[slotIdx] = true;
+            return next;
+          });
+
+          // Only pause if this slot is still waiting in background (not currently being watched!)
+          if (activeModalIdRef.current !== slot.videoId) {
+            sendSlotCmd(slotIdx, 'pauseVideo');
+            sendSlotCmd(slotIdx, 'unloadModule', ['captions']);
+            sendSlotCmd(slotIdx, 'unloadModule', ['cc']);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [sendSlotCmd]);
+
+  const handleSlotIframeLoad = useCallback((slotIdx: number) => {
+    const win = slotIframeRefs.current[slotIdx]?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(JSON.stringify({ event: 'listening', id: slotIdx + 1, channel: 'widget' }), '*');
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handlePrewarmVideo = useCallback((item: WorkItem) => {
+    if (!item.id) return;
+    const vid = item.id;
+    const curPool = videoPoolRef.current;
+    const existingIdx = curPool.findIndex((s) => s.videoId === vid);
+    if (existingIdx !== -1) {
+      slotLastUsedRef.current[existingIdx] = Date.now();
+      return;
+    }
+
+    // Pick least-recently-used inactive slot
+    let targetIdx = -1;
+    let oldestTs = Infinity;
+    for (let i = 0; i < VIDEO_POOL_SIZE; i++) {
+      if (curPool[i].videoId === activeModalIdRef.current) continue;
+      if (!curPool[i].videoId) {
+        targetIdx = i;
+        break;
+      }
+      if (slotLastUsedRef.current[i] < oldestTs) {
+        oldestTs = slotLastUsedRef.current[i];
+        targetIdx = i;
+      }
+    }
+    if (targetIdx < 0) return;
+
+    slotWarmedRef.current[targetIdx] = false;
+    slotLastUsedRef.current[targetIdx] = Date.now();
+    setSlotReady((prev) => {
+      const next = [...prev];
+      next[targetIdx] = false;
+      return next;
+    });
+    setVideoPool((prev) => {
+      const next = [...prev];
+      next[targetIdx] = {
+        videoId: vid,
+        isVertical: isNativeVerticalVideo(item),
+        directPlay: false,
+      };
+      return next;
+    });
+  }, []);
+
+  const activateAndPlayVideo = useCallback(
+    (item: WorkItem) => {
+      if (!item.id) return;
+      const vid = item.id;
+
+      // Pause any previously playing slot first
+      const prevActive = activeModalIdRef.current;
+      if (prevActive && prevActive !== vid) {
+        const prevIdx = videoPoolRef.current.findIndex((s) => s.videoId === prevActive);
+        if (prevIdx !== -1) {
+          sendSlotCmd(prevIdx, 'pauseVideo');
+          sendSlotCmd(prevIdx, 'mute');
+        }
+      }
+
+      activeModalIdRef.current = vid;
+      const curPool = videoPoolRef.current;
+      const hitIdx = curPool.findIndex((s) => s.videoId === vid);
+
+      if (hitIdx !== -1) {
+        // INSTANT HIT (<180ms): Synchronously start audio + video inside the user click gesture!
+        slotLastUsedRef.current[hitIdx] = Date.now();
+        sendSlotCmd(hitIdx, 'unMute');
+        sendSlotCmd(hitIdx, 'setVolume', [100]);
+        sendSlotCmd(hitIdx, 'playVideo');
+        sendSlotCmd(hitIdx, 'unloadModule', ['captions']);
+        sendSlotCmd(hitIdx, 'unloadModule', ['cc']);
+      } else {
+        // Cold click fallback: mount directly with unmuted autoplay into oldest slot
+        let targetIdx = 0;
+        let oldestTs = Infinity;
+        for (let i = 0; i < VIDEO_POOL_SIZE; i++) {
+          if (slotLastUsedRef.current[i] < oldestTs) {
+            oldestTs = slotLastUsedRef.current[i];
+            targetIdx = i;
+          }
+        }
+        slotWarmedRef.current[targetIdx] = false;
+        slotLastUsedRef.current[targetIdx] = Date.now();
+        setSlotReady((prev) => {
+          const next = [...prev];
+          next[targetIdx] = false;
+          return next;
+        });
+        setVideoPool((prev) => {
+          const next = [...prev];
+          next[targetIdx] = {
+            videoId: vid,
+            isVertical: isNativeVerticalVideo(item),
+            directPlay: true,
+          };
+          return next;
+        });
+      }
+
+      setModalItem(item);
+
+      // Proactively pre-warm the NEXT video in sequence so clicking Next is also instant!
+      const seqIdx = videoWorks.findIndex((v) => v.id === vid);
+      if (seqIdx !== -1 && videoWorks.length > 1) {
+        const nextItem = videoWorks[(seqIdx + 1) % videoWorks.length];
+        setTimeout(() => handlePrewarmVideo(nextItem), 350);
+      }
+    },
+    [sendSlotCmd, videoWorks, handlePrewarmVideo],
+  );
+
+  const handleCloseVideo = useCallback(() => {
+    const curId = activeModalIdRef.current;
+    activeModalIdRef.current = '';
+    if (curId) {
+      const idx = videoPoolRef.current.findIndex((s) => s.videoId === curId);
+      if (idx !== -1) {
+        sendSlotCmd(idx, 'pauseVideo');
+        sendSlotCmd(idx, 'mute');
+      }
+    }
+    setModalItem(null);
+  }, [sendSlotCmd]);
 
   const handlePreviewImage = useCallback((src: string, title?: string) => {
     setSelectedImage({ src, title });
@@ -5129,14 +5841,12 @@ export default function App() {
 
   const stepVideo = useCallback(
     (delta: number) => {
-      setModalItem((cur) => {
-        if (!cur || videoWorks.length === 0) return cur;
-        const idx = videoWorks.findIndex((v) => v.id === cur.id);
-        const nextIdx = idx === -1 ? 0 : (idx + delta + videoWorks.length) % videoWorks.length;
-        return videoWorks[nextIdx];
-      });
+      if (!modalItem || videoWorks.length === 0) return;
+      const idx = videoWorks.findIndex((v) => v.id === modalItem.id);
+      const nextIdx = idx === -1 ? 0 : (idx + delta + videoWorks.length) % videoWorks.length;
+      activateAndPlayVideo(videoWorks[nextIdx]);
     },
-    [videoWorks],
+    [modalItem, videoWorks, activateAndPlayVideo],
   );
 
   const stepImage = useCallback(
@@ -5164,24 +5874,32 @@ export default function App() {
         <ToolsMarquee />
         <AiToolsSection />
         <ServicesSection />
-        <ShowcaseTriad onPlayVideo={handlePlayVideo} onPreviewImage={handlePreviewImage} />
+        <ShowcaseTriad
+          onPlayVideo={activateAndPlayVideo}
+          onPrewarmVideo={handlePrewarmVideo}
+          onPreviewImage={handlePreviewImage}
+        />
         <ClientsSection />
-        <CreativeWorks onPlayVideo={handlePlayVideo} onPreviewImage={handlePreviewImage} />
+        <CreativeWorks
+          onPlayVideo={activateAndPlayVideo}
+          onPrewarmVideo={handlePrewarmVideo}
+          onPreviewImage={handlePreviewImage}
+        />
         <Contact />
       </main>
       <Footer />
       <ScrollToTop />
 
-      <AnimatePresence>
-        {modalItem && (
-          <VideoModal
-            item={modalItem}
-            onClose={() => setModalItem(null)}
-            onPrev={() => stepVideo(-1)}
-            onNext={() => stepVideo(1)}
-          />
-        )}
-      </AnimatePresence>
+      <PersistentVideoModal
+        item={modalItem}
+        pool={videoPool}
+        slotIframeRefs={slotIframeRefs}
+        slotReady={slotReady}
+        onSlotIframeLoad={handleSlotIframeLoad}
+        onClose={handleCloseVideo}
+        onPrev={() => stepVideo(-1)}
+        onNext={() => stepVideo(1)}
+      />
       <AnimatePresence>
         {selectedImage && (
           <ImageModal
