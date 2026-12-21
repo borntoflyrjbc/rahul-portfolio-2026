@@ -239,6 +239,18 @@ body.has-custom-cursor a,
 body.has-custom-cursor button {
   cursor: none;
 }
+body.modal-open .cursor-dot,
+body.modal-open .cursor-ring {
+  opacity: 0 !important;
+}
+body.modal-open {
+  cursor: auto !important;
+}
+body.modal-open a,
+body.modal-open button,
+body.modal-open input[type="range"] {
+  cursor: pointer !important;
+}
 
 /* Showcase 3D perspective strips */
 .perspective {

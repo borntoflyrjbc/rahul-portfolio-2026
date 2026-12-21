@@ -3210,20 +3210,20 @@ const AiToolsSection = () => {
               </div>
 
               {/* 3-Step Human-in-the-Loop Production Chain */}
-              <div className="px-5 py-4 border-t border-white/[0.07] bg-[#080a12]">
-                <div className="grid grid-cols-3 gap-2.5">
+              <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-t border-white/[0.07] bg-[#080a12]">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                   {currentMode.pipeline.map((step, idx) => (
                     <div
                       key={step}
-                      className="rounded-xl bg-white/[0.025] border border-white/[0.06] px-3 py-2 min-w-0"
+                      className="rounded-xl bg-white/[0.025] border border-white/[0.06] px-2.5 sm:px-3 py-2 min-w-0"
                     >
                       <span
-                        className="block font-mono text-[9.5px] font-semibold tracking-[0.16em] uppercase mb-0.5 tabular-nums"
+                        className="block font-mono text-[9px] sm:text-[9.5px] font-semibold tracking-[0.15em] uppercase mb-0.5 tabular-nums"
                         style={{ color: currentMode.accentCss }}
                       >
                         Step 0{idx + 1}
                       </span>
-                      <span className="block text-[11.5px] sm:text-[12px] text-white/85 font-medium truncate">
+                      <span className="block text-[11px] sm:text-[12px] text-white/85 font-medium leading-tight">
                         {step}
                       </span>
                     </div>
@@ -3572,6 +3572,7 @@ function VideoModal({
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const hasAdvancedRef = useRef(false);
   const captionsClearedRef = useRef(false);
+  const lastPlayerStateRef = useRef<number>(-1);
 
   // Instant zero-jump aspect detection from verified table + live oEmbed auto-adjust fallback for any future video link
   const [isVertical, setIsVertical] = useState<boolean>(() => isNativeVerticalVideo(item));
@@ -3585,6 +3586,7 @@ function VideoModal({
   useEffect(() => {
     hasAdvancedRef.current = false;
     captionsClearedRef.current = false;
+    lastPlayerStateRef.current = -1;
     setIsVertical(isNativeVerticalVideo(item));
     setIframeLoaded(false);
     setHasStarted(false);
@@ -3702,6 +3704,7 @@ function VideoModal({
           }
 
           if (typeof info.playerState === 'number') {
+            lastPlayerStateRef.current = info.playerState;
             if (info.playerState === 1) {
               hasAdvancedRef.current = true;
               setIsPlaying(true);
@@ -3740,15 +3743,20 @@ function VideoModal({
         // ignore
       }
     }
-    // If a strict mobile WebView blocks unmuted cross-origin autoplay after 1150ms, seamlessly mute & play so video never stalls
+    // Only fall back to muted autoplay if a strict mobile WebView genuinely blocked autoplay (not merely buffering!)
     setTimeout(() => {
-      if (!hasAdvancedRef.current && iframeRef.current) {
+      if (
+        !hasAdvancedRef.current &&
+        lastPlayerStateRef.current !== 1 &&
+        lastPlayerStateRef.current !== 3 &&
+        iframeRef.current
+      ) {
         sendIframeCommand('mute');
         sendIframeCommand('playVideo');
         setIsMuted(true);
         setHasStarted(true);
       }
-    }, 1150);
+    }, 2600);
   }, [sendIframeCommand]);
 
   // Keyboard shortcuts: Escape closes, Space toggles Play/Pause, Left/Right navigates videos
@@ -3767,9 +3775,11 @@ function VideoModal({
     };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('modal-open');
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      document.body.classList.remove('modal-open');
     };
   }, [onClose, onPrev, onNext, togglePlayPause]);
 
@@ -3797,7 +3807,7 @@ function VideoModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[999] bg-black/92 backdrop-blur-xl flex flex-col items-center justify-center p-2.5 sm:p-5 select-none"
+      className="fixed inset-0 z-[10020] bg-black/92 backdrop-blur-xl flex flex-col items-center justify-center p-2.5 sm:p-5 select-none"
       onClick={onClose}
     >
       {/* Dedicated Responsive Cinema Overlay Box */}
@@ -4021,9 +4031,11 @@ function ImageModal({
     };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('modal-open');
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      document.body.classList.remove('modal-open');
     };
   }, [onClose, onPrev, onNext]);
 
@@ -4037,7 +4049,7 @@ function ImageModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[999] bg-black/92 backdrop-blur-xl flex flex-col items-center justify-center p-2.5 sm:p-5"
+      className="fixed inset-0 z-[10020] bg-black/92 backdrop-blur-xl flex flex-col items-center justify-center p-2.5 sm:p-5"
       onClick={onClose}
     >
       <div
@@ -4216,6 +4228,22 @@ const CreativeWorks = ({
 }) => {
   const [activeCategory, setActiveCategory] = useState('All Work');
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+  const [colCount, setColCount] = useState<number>(() => {
+    if (typeof window === 'undefined') return 3;
+    if (window.innerWidth >= 1024) return 3;
+    if (window.innerWidth >= 640) return 2;
+    return 1;
+  });
+
+  useEffect(() => {
+    const updateCols = () => {
+      const w = window.innerWidth;
+      setColCount(w >= 1024 ? 3 : w >= 640 ? 2 : 1);
+    };
+    updateCols();
+    window.addEventListener('resize', updateCols, { passive: true });
+    return () => window.removeEventListener('resize', updateCols);
+  }, []);
 
   const filtered = useMemo(
     () => (activeCategory === 'All Work' ? allWorks : allWorks.filter((item) => item.category === activeCategory)),
@@ -4225,10 +4253,64 @@ const CreativeWorks = ({
   const displayed = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const remaining = filtered.length - displayed.length;
 
+  // Row-first balanced masonry columns so the newest featured items (0, 1, 2) always occupy Row 1 left-to-right!
+  const masonryCols = useMemo(() => {
+    const cols: { item: WorkItem; index: number }[][] = Array.from({ length: colCount }, () => []);
+    const heights = new Array(colCount).fill(0);
+    displayed.forEach((item, index) => {
+      let targetCol = 0;
+      if (index < colCount) {
+        targetCol = index;
+      } else {
+        for (let c = 1; c < colCount; c++) {
+          if (heights[c] < heights[targetCol]) targetCol = c;
+        }
+      }
+      cols[targetCol].push({ item, index });
+      const weight = item.type === 'image' ? 1.18 : isNativeVerticalVideo(item) ? 1.78 : 0.62;
+      heights[targetCol] += weight;
+    });
+    return cols;
+  }, [displayed, colCount]);
+
   const handleCategoryChange = (cat: string) => {
     setActiveCategory(cat);
     setVisibleCount(INITIAL_VISIBLE_COUNT);
   };
+
+  const renderWorkCard = (item: WorkItem, index: number) =>
+    item.type === 'image' ? (
+      <button
+        id={`view-creative-${index}`}
+        type="button"
+        data-cursor="VIEW"
+        aria-label={`View artwork: ${item.title}`}
+        className="relative block w-full overflow-hidden rounded-2xl bg-[#0c0d14] ring-1 ring-white/[0.08] hover:ring-purple-400/40 cursor-pointer group text-left transition-all duration-300"
+        onClick={() => item.src && onPreviewImage(item.src, item.title)}
+      >
+        <img
+          src={item.src}
+          alt={item.title}
+          className="w-full h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          referrerPolicy="no-referrer"
+          loading={index < 6 ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-[3px] rounded-full bg-black/60 backdrop-blur-sm font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.14em] text-white/85 border border-white/[0.12] pointer-events-none">
+          {getItemTag(item)}
+        </span>
+        <span className="sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-250 absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-white pointer-events-none">
+          <Eye size={13.5} />
+        </span>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
+          <p className="text-white text-[13px] font-semibold leading-snug drop-shadow-md">
+            {item.title !== 'Creative Design' ? item.title : 'Inspect Creative'}
+          </p>
+        </div>
+      </button>
+    ) : (
+      <VideoCard item={item} onCardClick={onPlayVideo} eager={index < 8} />
+    );
 
   return (
     <section id="creative-works" className="py-18 md:py-24 px-4 sm:px-6 bg-[#050508] border-t border-white/[0.06]">
@@ -4274,45 +4356,13 @@ const CreativeWorks = ({
           </div>
         </div>
 
-        {/* Masonry Grid */}
-        <div className="columns-1 sm:columns-2 lg:columns-3 gap-3.5 md:gap-4">
-          {displayed.map((item, index) => (
-            <div
-              key={`${item.id || item.src}-${index}`}
-              className="break-inside-avoid mb-3.5 md:mb-4"
-            >
-              {item.type === 'image' ? (
-                <button
-                  id={`view-creative-${index}`}
-                  type="button"
-                  data-cursor="VIEW"
-                  aria-label={`View artwork: ${item.title}`}
-                  className="relative block w-full overflow-hidden rounded-2xl bg-[#0c0d14] ring-1 ring-white/[0.08] hover:ring-purple-400/40 cursor-pointer group text-left transition-all duration-300"
-                  onClick={() => item.src && onPreviewImage(item.src, item.title)}
-                >
-                  <img
-                    src={item.src}
-                    alt={item.title}
-                    className="w-full h-auto object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    referrerPolicy="no-referrer"
-                    loading={index < 6 ? 'eager' : 'lazy'}
-                    decoding="async"
-                  />
-                  <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-[3px] rounded-full bg-black/60 backdrop-blur-sm font-mono text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.14em] text-white/85 border border-white/[0.12] pointer-events-none">
-                    {getItemTag(item)}
-                  </span>
-                  <span className="sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-250 absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-white pointer-events-none">
-                    <Eye size={13.5} />
-                  </span>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
-                    <p className="text-white text-[13px] font-semibold leading-snug drop-shadow-md">
-                      {item.title !== 'Creative Design' ? item.title : 'Inspect Creative'}
-                    </p>
-                  </div>
-                </button>
-              ) : (
-                <VideoCard item={item} onCardClick={onPlayVideo} eager={index < 8} />
-              )}
+        {/* Row-First Balanced Masonry Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4 items-start">
+          {masonryCols.map((col, cIdx) => (
+            <div key={cIdx} className="flex flex-col gap-3.5 md:gap-4 min-w-0">
+              {col.map(({ item, index }) => (
+                <div key={`${item.id || item.src}-${index}`}>{renderWorkCard(item, index)}</div>
+              ))}
             </div>
           ))}
         </div>
