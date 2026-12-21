@@ -1773,7 +1773,7 @@ const studioModes: ModeData[] = [
     id: 'automations',
     index: '04',
     label: 'AI Editing Automations',
-    shortLabel: 'Editing Automations',
+    shortLabel: 'Edit Automations',
     category: 'Smart Post-Production',
     stageTag: 'SMART RIPPLE & REFRAME ENGINE',
     tagline: 'Removing repetitive assembly bottlenecks — automated rough cuts, accurate transcription, and multi-aspect versioning.',
@@ -2117,17 +2117,17 @@ const VisualsCinemaSimulator = () => {
           </div>
 
           {/* Center Multi-Shot Storyboard Continuity Strip */}
-          <div className="my-auto flex items-center justify-center gap-1.5 sm:gap-2">
+          <div className="my-auto py-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             {activeScene.shots.map((shot, i) => (
               <div
                 key={shot}
-                className="px-2.5 py-1.5 rounded-lg bg-black/50 backdrop-blur-md border border-white/14 flex items-center gap-1.5"
+                className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-black/55 backdrop-blur-md border border-white/14 flex items-center gap-1.5"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-300" />
-                <span className="font-mono text-[8.5px] sm:text-[9px] tracking-[0.12em] text-white/85 uppercase whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 flex-shrink-0" />
+                <span className="font-mono text-[8px] sm:text-[9px] tracking-[0.11em] text-white/85 uppercase whitespace-nowrap">
                   {shot}
                 </span>
-                {i < 2 && <span className="text-cyan-300/50 text-[9px] ml-0.5">→</span>}
+                {i < 2 && <span className="text-cyan-300/50 text-[8.5px] ml-0.5">→</span>}
               </div>
             ))}
           </div>
