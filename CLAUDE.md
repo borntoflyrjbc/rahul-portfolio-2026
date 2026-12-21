@@ -1,211 +1,79 @@
-# Rahul Jain Portfolio — Project Context
+# Rahul Jain Portfolio — Project Context (v6 — Locked Dec 2026)
 
-This file gives any LLM/agent immediate context for working on this project. Read this first.
+This file gives any LLM/agent immediate, accurate context for working on Rahul Jain's live portfolio and creative resume. Read this first.
 
 ## What this is
 
-Personal portfolio website for **Rahul Jain** — Video Editor, Graphics & Motion Designer based in Jabalpur, Madhya Pradesh, India.
+Personal portfolio website and creative resume dossier for **Rahul Jain** — Video Editor, Graphics & Motion Designer based in Jabalpur, Madhya Pradesh, India.
 
-**Owner contact:** borntoflyrj@gmail.com · +91 99936 81478
+- **Live Portfolio:** `https://rahul-portfolio-2026.vercel.app/`
+- **Live Resume:** `https://rahul-portfolio-2026.vercel.app/resume.html`
+- **GitHub Repo:** `https://github.com/borntoflyrjbc/rahul-portfolio-2026.git` (`main` branch auto-deploys to Vercel)
+- **Owner Contact:** `borntoflyrj@gmail.com` · `+91 99936 81478`
 
 ## Tech stack
 
 - **Framework:** React 19 + Vite 6 + TypeScript
-- **Styling:** Tailwind CSS v4 (uses new `@import "tailwindcss"` + `@theme` syntax — NOT v3)
-- **Animation:** Framer Motion (`motion/react`)
-- **Icons:** lucide-react
-- **Fonts:** Clash Display (loaded via Fontshare CDN)
-- **Build output:** ~123 KB gzipped JS, ~14 KB gzipped CSS
+- **Styling:** Tailwind CSS v4 (`@import "tailwindcss"` + `@theme` syntax in `src/index.css`)
+- **Animation & 3D:** Framer Motion (`motion/react`), custom WebGL2 GLSL 300 ES shaders (`HeroAtmosphereShader`, `VisualsCinemaSimulator`), HTML5 60fps Canvas (`AudioMasteringSimulator`, `AvatarPresenterSimulator`), and pointer-tracked CSS 3D transforms (`TiltCard3D`)
+- **Icons:** `lucide-react` + bespoke inline brand/craft SVGs
+- **Fonts:** `Clash Display` + `Satoshi` (Fontshare CDN) + `JetBrains Mono` (Google Fonts)
 
 ## File structure
 
-```
+```text
 src/
-  App.tsx        ← EVERYTHING is here (~1940 lines, single file)
-  index.css      ← Global styles, animations (grain, marquee, fadeIn)
-  main.tsx       ← Vite entry
-index.html       ← Has YouTube/Cloudinary preconnects for perf
-package.json     ← name: "rahul-jain-portfolio"
+  App.tsx                        ← Single-file portfolio architecture (~5,942 lines)
+  index.css                      ← Tailwind v4 @theme, keyframes, modal-open cursor rules
+  main.tsx                       ← Vite React root mount
+public/
+  resume.html                    ← 25-card Motion-Studio Bento Resume (Dark/Light + exact 2-page A4 PDF)
+  Rahul_Jain_Resume.pdf          ← Static 2-page A4 PDF mirror of resume.html
+  Rahul_Jain_Portfolio_Resume.pdf← Static 2-page A4 PDF mirror of resume.html
+  logos/                         ← Local brand assets
+index.html                       ← Preconnects + <link rel="prefetch" href="/resume.html" />
 ```
 
-`src/App.tsx` contains all components inline. There is no component-per-file split — keep it that way unless explicitly asked.
+**Single-file rule:** Keep all React portfolio components inside `src/App.tsx`. Do NOT split into multiple files and do NOT add external UI component libraries (`shadcn`, `MUI`, etc.).
 
-## Sections (top to bottom in App.tsx)
+## Hard Governance Bans (`0` Matches Permitted Across `src/`, `public/`, `index.html`, `dist/`)
 
-| Order | Component | What it is |
+1. **Forbidden terms:** `XML` (except `<link type="image/svg+xml">`), `vibe coding`, `Python/TypeScript scripting`, `Figma`, `Sketch`, `DaVinci Resolve`, `Veo` (always write **`Google Omni Flash`**, or `Omni Flash` in compact single-line resume pills).
+2. **No AI version numbers:** Always write `Seedance`, `Kling`, `Google Omni Flash`, `Runway`, `ElevenLabs`, `Midjourney`, `Suno`, `Hedra` (strip `2.5`, `Gen-3`, `v6/v7`, etc.).
+3. **No hard project count caps (`139+ Works`):** Never show `139+` or numeric project counts in Hero badges, filter tabs, or `Load More Work` / `View Full Archive` buttons.
+4. **Exact 4 Work Experience entities:**
+   - `Degree 360, Delhi · Project: West Central Railway (WCR)` (`May 2026 – Present`) — `Video Editor & Motion Graphics Artist` (NEVER show `Degree 360` in Hero; NEVER write `Degree 360 | Remote`).
+   - `Business Culture, Jabalpur` (`2023 – Present`) — `Video Editor, Graphics & Motion Designer`.
+   - `CIN News Network, Jabalpur` (`Nov 2020 – Aug 2023`) — `Social Media Manager` (strictly `CIN`, never `CI`).
+   - `Cubedots India, Indore` (`Jan 2019 – Jun 2020`) — `UI/UX & Graphic Designer`.
+5. **Header Navigation (Strictly 5 1-to-1 Links + `Resume` CTA):**
+   - `About` (`#about`), `Expertise` (`#services`), `Showreel` (`#showreel`), `My Work` (`#creative-works`), `Contact` (`#contact`) + top-right `Resume` (`/resume.html`). Never add `AI Studio` or duplicate `Showcase` links in the header.
+
+## Sections & Architecture Map (`src/App.tsx`)
+
+| Lines (approx.) | Component | Key Architecture Rules |
 |---|---|---|
-| 1 | `Preloader` | Brand intro animation (~2.4s) before site loads |
-| 2 | `ResumeModal` | Glassmorphism modal with full resume — opens via header button |
-| 3 | `Header` | Fixed top nav, scroll-aware, mobile hamburger menu |
-| 4 | `Hero` | Landing — badge with pulsing dot before "with AI Innovation", h1, CTAs, tools row |
-| 5 | `About` | YouTube background video (mobile gets vertical short, desktop wide), experience cards |
-| 6 | `ToolsMarquee` | Software icons (Premiere, AE, Ps, Ai, OBS, Sketch) — horizontal scroll on mobile |
-| 7 | `AiToolsSection` | Single-row marquee of AI tool names (Runway, Kling, Google Omni Flash, etc.) |
-| 8 | `ServicesSection` | 8 expertise cards in 2x4 grid (mobile 2-col, desktop 4-col) |
-| 9 | `ClientsSection` | Two-row marquee of client logos in white pill cards (left + right scroll) |
-| 10 | `CreativeWorks` | Masonry gallery (1/2/3 col) of YouTube videos + Cloudinary images, filterable |
-| 11 | `Contact` | 3 cards: Email, Phone, Location |
-| 12 | `Footer` | Minimal copyright row |
-| 13 | `ScrollToTop` | FAB visible after 500px scroll |
+| `L24–L195` | `VERIFIED_VERTICAL_IDS` & `allWorks` | `140` total works (`81` YouTube videos: `57` verified `9:16` Shorts + `24` `16:9` films; `59` Cloudinary graphics). Top 3 pinned videos: `vVpMa_8Bibg` (`9:16`), `XGcGeLDLZmQ` (`9:16`), `6vH31i2EtS8` (`16:9`). |
+| `L207–L540` | `HeroAtmosphereShader` & `TiltCard3D` | WebGL2 studio light-field shader (auto-pauses offscreen) + 3D spring-tilted card wrapper. |
+| `L541–L745` | `Header` | Fixed scroll-aware glass header, 5 nav links + `/resume.html` CTA + mobile drawer. |
+| `L749–L1399` | `Hero` | **Strictly video-free!** Interactive 3D Spatial Post-Production & Motion Suite (`Editorial Cut`, `Motion Graph`, `Color & Sound`), draggable playhead, live Bezier curve & Lumetri/LUFS meters, `6+ Yrs Experience · Broadcast & Brand Ready` badge. |
+| `L1401–L1570` | `About` | Ambient YouTube background (`X0a5TWVw5Ns` mobile vertical / `HLwZQqF1xYE` desktop wide) + staggered `whileInView` 4 canonical career cards with live emerald status beacons. |
+| `L1601–L1715` | `ToolsMarquee` | Seamless `mr-X` marquee of core creative software & IDEs (Premiere, AE, Ps, Ai, Audition, OBS, VS Code, Cursor IDE). |
+| `L1843–L3734` | `AiToolsSection` (`#ai-studio`) | **2-col zero-overflow mobile bento tab dock** (`grid-cols-2 md:flex`) + **5 bespoke interactive instruments**: `01` Multi-Shot 3D AI Filmmaking Generator (`VisualsCinemaSimulator` WebGL2: Express Train / Product CGI / Sci-Fi World × 3 shots), `02` `AudioMasteringSimulator`, `03` `AvatarPresenterSimulator`, `04` `AutomationsTimelineSimulator`, `05` `AgenticPipelineSimulator`. |
+| `L3736–L3914` | `ClientsSection` & `ServicesSection` | Dual-row client logo marquee (`mr-X`) + 8 expertise cards (`#services`). |
+| `L3935–L4442` | `PersistentVideoModal` | **3-slot persistent pre-warmed YouTube overlay player (`VIDEO_POOL_SIZE = 3`)**: auto-preloads top 3 videos (`160ms` stagger, paused at Frame 2 `>0.08s`) + hover/touch/`Next`/mobile-viewport pre-warm (`<180ms` instant play). `pointer-events-none` on `<iframe>` (zero middle icons/distortion), top `Close` + `Prev/Next`, bottom `Play/Pause` + timeline scrub + timecode + `Mute` + `Replay`, zero-crop `9:16` / `16:9` box + runtime oEmbed fallback. |
+| `L4444–L4565` | `ImageModal` | High-visibility uncropped graphics lightbox with top `Close` + `Prev/Next` + click-to-zoom (`1×` ↔ `1.55×`). |
+| `L4567–L4880` | `VideoCard` & `CreativeWorks` | **Row-first balanced masonry (`masonryCols`)** so items `0, 1, 2` sit left-to-right across Desktop Row 1; native `1080×1920` `oar2.jpg` portrait thumbnails for `9:16` Shorts (`hqdefault.jpg` fallback); `#play-video-<id>` buttons; spring `layoutId` filter pills without numeric counts. |
+| `L4914–L5399` | `Showreel3DRing` & `ShowcaseTriad` | Interactive 3D cylindrical video carousel (`#showreel`) + 3-row kinetic strip showcase opening into `PersistentVideoModal` / `ImageModal`. |
+| `L5401–L5640` | `Contact`, `Footer`, `ScrollToTop`, `CustomCursor`, `ScrollProgress` | Contact cards, footer, custom desktop cursor ring (auto-hidden when `body.modal-open` is active). |
 
-Cinematic overlays: `.film-grain` and `.vignette` (fixed `z-9999/9998`, disabled on mobile).
+## Creative Bento Resume (`public/resume.html`)
 
-## Design system
+- **Instant Load (`~320ms` cold / `<50ms` cached):** Prefetched from `index.html`, non-blocking print-swap font stylesheets, and `5 KB` preloaded face-cropped Cloudinary portrait (`w_220,h_220,c_fill,g_face,q_auto,f_auto`).
+- **25-Card Motion-Studio Bento Layout:** Segmented obsidian-glass cards, custom inline SVG icons on all 6 Core Skills (zero `%` numbers, zero emojis), color-dot 4-tier `Tools & AI Stack` (`VS Code (Agentic AI & Automations)`), interactive cursor-tracked radial rim-light spotlight (`--mx`, `--my`), top timeline scan-beam, staggered scroll-reveal, and `Dark Studio` ↔ `Paper Light` toggle.
+- **Exact 2-Page A4 PDF Lock:** `Save PDF` (`window.print()`) outputs **exact 2 A4 pages** (`overflowPx: 0` on both sheets, zero `-webkit-background-clip: text` print artifacts). When updating `public/resume.html`, also regenerate `public/Rahul_Jain_Resume.pdf` and `public/Rahul_Jain_Portfolio_Resume.pdf` via Playwright `page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })`.
 
-- **Background:** Pure black `#000000` everywhere (some sections `#050505` / `#0b0b0b` for slight depth)
-- **Text:** `#F0F0F0` base; opacity scales (`text-white/70`, `text-white/40`, etc.) for hierarchy
-- **Accent gradient:** `from-purple-300 via-fuchsia-300 to-cyan-300` — used for highlighted words in headings
-- **Eyebrow labels:** `text-[10px] tracking-[0.35em] uppercase text-purple-400/70 font-medium` — every section has one
-- **Headings:** Clash Display, `tracking-tight`, gradient on accent word
-- **Body letter-spacing:** `0.015em` globally (set in index.css)
-- **Borders:** very subtle — `border-white/[0.05]` to `border-white/[0.12]`
-- **Hover lift:** `-translate-y-0.5` to `-translate-y-1` with shadow
+## User communication & deployment workflow
 
-## Animation conventions
-
-- **Entry:** `motion.div` with `initial={{ opacity: 0, y: 14-20 }} animate={{ opacity: 1, y: 0 }}` — duration 0.4-0.6s
-- **Scroll-triggered:** `whileInView` + `viewport={{ once: true }}` (don't re-trigger)
-- **Stagger:** delays 0.05-0.15s between siblings
-- **Easings:** prefer `[0.22, 1, 0.36, 1]` (custom ease-out-quart) for premium feel
-- **Marquee:** CSS keyframes with `translate3d` for GPU compositing (defined in index.css)
-- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` disables grain + marquees
-
-## Mobile considerations (CRITICAL — site is mobile-first)
-
-- **About section:** Different YouTube video on mobile (`X0a5TWVw5Ns` vertical short) vs desktop (`HLwZQqF1xYE` wide). Detected via `window.innerWidth < 768`.
-- **VideoCard autoplay:** Two-observer system — preload observer mounts iframe invisibly when card is 400px below viewport, active observer triggers playback at 35% visibility. Result: instant play, no buffer wait.
-- **Marquees:** Use `mr-X` instead of `gap-X` for seamless `translate3d(-50%)` loop (gap causes 1px jitter at the wrap point — DO NOT change to gap).
-- **Heavy effects disabled on mobile:** film-grain, blur orbs (`hidden md:block`), animated background gradients.
-- **Hover detection:** `window.matchMedia("(hover: none)").matches` — captured once via `useRef`.
-
-## Image/video assets
-
-- **Stills:** Cloudinary `res.cloudinary.com/dijteej5k/...`
-- **Videos:** YouTube embeds via `youtube-nocookie.com` (lighter, no cookie tracking)
-- **Logos:** Cloudinary too. Client logos in `clientLogos` array (~16 brands).
-- **Profile photo:** `https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg`
-
-When adding new works, push to `allWorks` array with shape:
-```ts
-{ id: "youtubeId", title: "...", category: "Video & Motion", aspect: "vertical|aspect-square|horizontal" }
-// or for images:
-{ type: "image", src: "cloudinary url", title: "...", category: "Graphics & Design" }
-```
-
-`getItemTag()` returns "Graphics" for images, "Video & Motion" for videos. Don't reintroduce per-aspect tags.
-
-## Deployment
-
-- **GitHub repo:** https://github.com/borntoflyrjbc/rahul-portfolio-2026
-- **Hosting:** Vercel (free Hobby tier), auto-deploy on push to `main`
-- **Branch:** `main` only (no dev/staging)
-- **Build command:** `vite build` (Vercel auto-detects)
-- **No env vars needed**
-
-## Future-changes workflow
-
-```bash
-# After editing any file:
-git add .
-git commit -m "describe the change"
-git push
-# Vercel auto-deploys in 30-60 seconds
-```
-
-User has GitHub credentials cached on Windows — push works without prompt.
-
-## User communication style
-
-- User is **layman** — does not write code. Communicate in **Hindi-English mix (Hinglish)**, simple language.
-- User prefers **direct execution** over long explanations: "kar do" means do it, don't ask.
-- For deployment/CLI tasks: walk through step-by-step, anticipate confusion.
-- Confirm before destructive actions only — for editorial site changes, just do them and `git push`.
-
-## Things NOT to break
-
-1. **Don't restructure App.tsx** into multiple files unless explicitly asked — single-file is intentional.
-2. **Don't remove the YouTube IFrame Player API setup** in `About` — it handles auto-restart after end + mobile/desktop video swap.
-3. **Don't change marquee `mr-X` to `gap-X`** — breaks seamless loop.
-4. **Don't preload too aggressively on mobile** (current rootMargin 400px is the sweet spot — more = bandwidth thrash, less = laggy autoplay).
-5. **Don't add per-aspect tags back** to `getItemTag()` — user explicitly removed Short/Reel/Video distinction.
-6. **Don't introduce a UI library** (shadcn, MUI, etc.) — design is hand-rolled and intentional.
-7. **Don't comment WHAT code does** — well-named identifiers are enough. Only explain WHY for non-obvious things.
-
-## Recent decisions worth remembering
-
-  - **Resume Layout Precision Rules (Locked 22-Oct-2026)**:
-    - In Core Skills: use AI Video Generation (Seedance / Kling / Omni Flash) (omit 'Google ' in resume to prevent 2-line wrapping).
-    - In Tools & AI Stack (Resume only):
-      - Video Editing & Post: Adobe Premiere Pro, After Effects, Adobe Audition (omit OBS Studio & Color Grading).
-      - Graphic & Motion Design: Photoshop, Illustrator (omit Social Media Content).
-      - Generative AI Video & Voice: Seedance, Kling, Omni Flash, Runway, ElevenLabs, Midjourney.
-      - Code & Development: VS Code (omit Cursor IDE & Workflow Automation in resume).
-    - Ensures right column aligns with left column and never causes page stretching.
-  - **Featured Gallery Curation Order (Locked 22-Oct-2026)**:
-    - Position 1 (Top Hero Work): DxlG4S1B7jI (CGI AI Product Commercial)
-    - Position 2: OEVnJtqnaLc (SAM — End of Season Sale)
-    - Position 3: GRZH515PBiw (SAM Parking AI Commercial)
-    - Position 4: Fa2lhAShL34 (SAM Event AI Commercial)
-    - Gallery Middle: V6aM_ugfihs (SAM — Battle of the Bands) and gSmx6HeQPWI (Amrit Bharat Station — Gangapur City Teaser)
-    - Gallery Lower: WHUFW_fuk5k (AI Promotion Commercial) and ZT5UbhJlM94 (Rail Talk — Official Railway Podcast)
-  - **Core Skills Clean Rules (Locked 22-Oct-2026)**:
-    - Zero percentages (%) on skills bars in resume (clean titles with animated gradient lines only).
-    - Exact 6 Core Skills:
-      1. Video Editing (Premiere Pro)
-      2. Motion Graphics (After Effects)
-      3. AI Video Generation (Seedance / Kling / Google Omni Flash)
-      4. AI Voiceover & Music Generation (ElevenLabs / Suno)
-      5. AI Image Generation (Midjourney / Concept Design)
-      6. AI Graphics & Visual Design (Photoshop / Illustrator)
-  - **Resume & Tools Stack Rules (Locked 22-Oct-2026)**:
-    - Zero 'Available for work' badges on resume (clean header only).
-    - ZERO 'Veo' mentions — ALWAYS write 'Google Omni Flash' everywhere in portfolio and resume.
-    - 'Tools & AI Stack' in resume and modal must ALWAYS be systematically categorized into 4 tiers:
-      1. Video Editing & Post-Production (Premiere, AE, Audition, OBS, Lumetri)
-      2. Graphic & Motion Design (Photoshop, Illustrator, Social Media Content)
-      3. Generative AI Video & Voice (Seedance, Kling, Google Omni Flash, Runway, ElevenLabs, Midjourney)
-      4. Workflow Automation & IDE (VS Code, Cursor IDE, Workflow Automation)
-- **Locked 21-Oct-2026 Decisions (CRITICAL)**:
-  - **Forbidden terms completely banned**: ZERO mentions of 'XML', 'vibe coding', 'Python/TypeScript scripting', 'Figma', 'Sketch', or 'DaVinci Resolve' across the entire codebase (src/App.tsx, public/resume.html, dist/).
-  - **Tool names cleaned**: Version numbers stripped (Seedance, Kling, Google Omni Flash, Runway, ElevenLabs, Midjourney). Added VS Code (with custom SVG logo) & Cursor IDE / Workflow Automation. Added Illustrator to Hero bottom strip.
-  - **Company & Railway names locked**: 'CIN News Network, Jabalpur' (strictly CIN, not CI) and 'Degree 360, Delhi · Project: West Central Railway (WCR)' (never 'Degree 360 | Remote' on public cards/resume).
-  - **Header navigation (Strictly 5 items)**: 1-to-1 matching section titles: About (#about), Expertise (#services), Showreel (#showreel), My Work (#creative-works), Contact (#contact) + Top-Right Resume CTA. No internal experimental 'AI Studio' links.
-  - **AI Studio 5 Pure AI Modes Architecture (Updated 22-Oct-2026)**:
-    - Traditional 'Motion Graphics & VFX' completely removed from the AI section (traditional editing lives in ToolsMarquee/Expertise).
-    - AI Studio strictly features 5 Pure AI modes:
-      1. AI Image & Video (Seedance, Kling, Google Omni Flash, Runway, Midjourney)
-      2. AI Music & Voice (ElevenLabs, Suno, Adobe Audition, Premiere Pro Sound)
-      3. AI Avatar & Presenter (Hedra, LivePortrait, OmniHuman, ElevenLabs)
-      4. AI Editing Automations (Automated Pipelines, Whisper AI, Smart Scene Detection, Auto-Captions)
-      5. AI Agentic Workflows (VS Code, Cursor IDE, Autonomous Agents, Workflow Scripts)
-  - **Hero 3D Canvas (Hero3DCanvas)**: Three.js WebGL canvas at z-[2] with 16:9 cinema viewfinder, 9:16 vertical reel frame, dual CatmullRom timeline curves, optical aperture rings, 420 volumetric cinema dust motes, and smooth mouse parallax.
-
-- **Preloader subtitles** are NOT uppercase ("Video Editor" not "VIDEO EDITOR") — user explicitly fixed this.
-- **Hero badge dot** sits BEFORE "with AI Innovation" gradient text, not at the start of the badge.
-- **Client logo cards** are large (170-210px wide, 90-110px tall) with subtle gradient bg + ring + soft shadow — user explicitly wanted bigger boxes with glassmorphism feel.
-- **Resume opens in modal** (not PDF download) — glassmorphism dark UI, scan-line entry animation.
-- **About section is centered** on all screens (not split-layout).
-
-- **Showcase Triad Creative Replacement & Instant Video Thumbnail Engine (Locked 22-Oct-2026)**:
-    - Replaced black-and-white salon logo 'Inspire — Campaign' (Inspire.jpg) in Showcase Triad and allWorks with vibrant commercial campaign 'Udyam Villas — Brand Campaign' (Why_go_through_the_stress_of_building_from_scratchUdyam_Villas_bring_you_the_best_of_both_worlds.jpg).
-    - Fixed all video thumbnail latency and loading failures:
-      1. Vertical shorts (isVertical) directly request 'hqdefault.jpg' (480x360), completely eliminating maxresdefault 404 network errors and multi-hop retry waterfalls.
-      2. Non-vertical videos lacking maxres (_zCEfwWNPM8, ro2JpXOJzPQ, RW5gsFCVEfs, ckqwp5DZ154) configured with direct 'thumbnail: .../hqdefault.jpg'.
-      3. fallbackThumbnail skips 404-prone sddefault and goes straight to hqdefault, with 120px YouTube placeholder detection on onLoad.
-      4. Eager-loading expanded to top 8 video cards (eager={index < 8}) for instant above-the-fold display.
-      5. ShowcaseTriad ytThumb switched to 'hqdefault.jpg' for 100% instant marquee card load.
-
-## Quick reference: where common things live in App.tsx
-
-- `allWorks` array: lines ~40-177 — all gallery items (videos + images)
-- `services` array: lines ~179-186 — alternative services list (currently unused, prefer `serviceCards`)
-- `serviceCards` array: lines ~1312-1385 — 8 expertise cards rendered in `ServicesSection`
-- `clientLogos` array: lines ~1207-1224 — brands rendered in marquee
-- `aiToolsRow1`: line ~1137 — tool names in AI marquee
-- `experiences` array: lines ~845-867 — work history shown in About
-- `Preloader`: lines ~189-283
-- `Hero`: lines ~678-841
-- `VideoCard`: lines ~1509-1641
-- `getItemTag`: lines ~1450-1452
-
-(Line numbers approximate — search by name if shifted.)
+- Communicate with Rahul in **casual, direct layman Hinglish** (Roman script). `"kar do"` = execute end-to-end without asking permission.
+- Always test desktop (`1440×900`) and mobile (`390×844` & `320×568`) for `0px` horizontal overflow, `0` console/build errors, and `0` forbidden terms before running `git push origin main`.
