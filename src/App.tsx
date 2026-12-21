@@ -607,7 +607,7 @@ const Header = () => {
           >
             <div className="relative w-9 h-9 rounded-xl overflow-hidden ring-1 ring-white/15 group-hover:ring-purple-400/60 transition-colors duration-200 flex-shrink-0">
               <img
-                src="https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg"
+                src="https://res.cloudinary.com/dijteej5k/image/upload/w_220,h_220,c_fill,g_face,q_auto,f_auto/v1776566296/image_copy_f4hwky.jpg"
                 alt="Rahul Jain"
                 className="w-full h-full object-cover"
               />
@@ -1523,22 +1523,31 @@ const About = () => {
 
         <div className="flex flex-col gap-3 text-left">
           {experiences.map((card, i) => (
-            <div
+            <motion.div
               key={card.company}
-              className={`group flex flex-col sm:flex-row sm:items-center gap-3.5 px-4 sm:px-5 py-4 rounded-2xl border bg-[#090a11]/75 backdrop-blur-md transition-colors duration-200 ${
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.46, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+              className={`group flex flex-col sm:flex-row sm:items-center gap-3.5 px-4 sm:px-5 py-4 rounded-2xl border bg-[#090a11]/78 backdrop-blur-md transition-all duration-250 hover:-translate-y-0.5 hover:shadow-[0_16px_38px_rgba(0,0,0,0.55)] ${
                 i === 0
-                  ? 'border-purple-400/35 hover:border-purple-400/55'
-                  : 'border-white/[0.09] hover:border-white/[0.2]'
+                  ? 'border-purple-400/35 hover:border-purple-400/60'
+                  : 'border-white/[0.09] hover:border-white/[0.22]'
               }`}
             >
               <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/12 border border-purple-400/25 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/12 border border-purple-400/25 flex items-center justify-center flex-shrink-0 group-hover:scale-105 group-hover:border-purple-400/50 transition-all duration-200">
                   {card.icon}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-white font-semibold text-[14.5px] sm:text-[15.5px] leading-snug">
-                    {card.title}
-                  </h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-white font-semibold text-[14.5px] sm:text-[15.5px] leading-snug">
+                      {card.title}
+                    </h3>
+                    {i < 2 && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] flex-shrink-0" />
+                    )}
+                  </div>
                   <p className="text-[13.5px] mt-0.5 text-purple-200/90 font-medium">
                     {card.company}
                   </p>
@@ -1549,10 +1558,10 @@ const About = () => {
                   )}
                 </div>
               </div>
-              <span className="font-mono text-[10.5px] text-white/55 tracking-wider uppercase sm:text-right flex-shrink-0 pl-[54px] sm:pl-0">
+              <span className="font-mono text-[10.5px] text-white/60 tracking-wider uppercase sm:text-right flex-shrink-0 pl-[54px] sm:pl-0">
                 {card.duration}
               </span>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -4794,8 +4803,12 @@ const CreativeWorks = ({
             </p>
           </div>
 
-          {/* Filter pills (clean, without artificial count badges) */}
-          <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter portfolio work">
+          {/* Filter pills (spring-animated studio dock, without artificial count badges) */}
+          <div
+            className="inline-flex flex-wrap justify-center gap-1.5 p-1.5 rounded-full bg-[#0a0b13] border border-white/[0.09]"
+            role="tablist"
+            aria-label="Filter portfolio work"
+          >
             {categories.map((cat) => {
               const active = activeCategory === cat;
               return (
@@ -4805,13 +4818,18 @@ const CreativeWorks = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleCategoryChange(cat)}
-                  className={`pressable min-h-[42px] px-5 py-2 rounded-full text-[13px] font-medium flex items-center gap-2 border ${
-                    active
-                      ? 'bg-white text-[#06060b] border-white shadow-[0_8px_24px_rgba(255,255,255,0.14)]'
-                      : 'bg-white/[0.04] text-white/65 border-white/[0.09] hover:bg-white/[0.08] hover:text-white'
+                  className={`pressable relative min-h-[38px] px-5 py-1.5 rounded-full text-[13px] font-medium flex items-center gap-2 transition-colors duration-200 ${
+                    active ? 'text-[#06060b] font-semibold' : 'text-white/65 hover:text-white'
                   }`}
                 >
-                  <span>{cat}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="workCategoryActivePill"
+                      className="absolute inset-0 rounded-full bg-white shadow-[0_6px_20px_rgba(255,255,255,0.18)] -z-10"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
                 </button>
               );
             })}
@@ -4823,7 +4841,15 @@ const CreativeWorks = ({
           {masonryCols.map((col, cIdx) => (
             <div key={cIdx} className="flex flex-col gap-3.5 md:gap-4 min-w-0">
               {col.map(({ item, index }) => (
-                <div key={`${item.id || item.src}-${index}`}>{renderWorkCard(item, index)}</div>
+                <motion.div
+                  key={`${activeCategory}-${item.id || item.src}-${index}`}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-30px' }}
+                  transition={{ duration: 0.36, delay: (index % 3) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {renderWorkCard(item, index)}
+                </motion.div>
               ))}
             </div>
           ))}
@@ -5632,7 +5658,7 @@ export default function App() {
     }
   }, []);
 
-  // Auto-preload top 3 videos right after initial Hero paint settles (~420ms, staggered so initial paint stays instant)
+  // Auto-preload top 3 videos right after initial Hero paint settles (~160ms, staggered so initial paint stays instant)
   useEffect(() => {
     const topThree = videoWorks.slice(0, VIDEO_POOL_SIZE);
     const timers = topThree.map((item, idx) =>
@@ -5652,7 +5678,7 @@ export default function App() {
           }
           return next;
         });
-      }, 420 + idx * 240),
+      }, 160 + idx * 180),
     );
     return () => timers.forEach(clearTimeout);
   }, [videoWorks]);

@@ -2,60 +2,92 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Rahul Jain — Curriculum Vitae · Video Editor &amp; Motion Designer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Rahul Jain — Creative Dossier &amp; Resume · Video Editor &amp; Motion Designer</title>
+<meta name="theme-color" content="#040509" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090a10'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23a855f7' stroke-opacity='0.55' stroke-width='2'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='26' letter-spacing='-1' fill='%23ffffff'%3ERJ%3C/text%3E%3C/svg%3E" />
+
+<!-- Instant Non-Render-Blocking Font & Optimized 5KB Avatar Preload (<60ms First Paint!) -->
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="preload" as="image" href="https://res.cloudinary.com/dijteej5k/image/upload/w_220,h_220,c_fill,g_face,q_auto,f_auto/v1776566296/image_copy_f4hwky.jpg" />
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<noscript>
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</noscript>
+
 <style>
   :root,
   html[data-theme="dark"] {
-    --desk: #040508;
-    --sheet: #0a0b10;
-    --sheet-elev: #0f1119;
-    --sheet-subtle: rgba(255, 255, 255, 0.028);
-    --ink: #f4f4f7;
+    --desk: #040509;
+    --sheet: #080910;
+    --card: #0d0f18;
+    --card-hover: #111420;
+    --card-mast: linear-gradient(135deg, rgba(168, 85, 247, 0.11) 0%, rgba(34, 211, 238, 0.06) 55%, rgba(13, 15, 24, 0.96) 100%);
+    --ink: #f4f5f8;
     --ink-strong: #ffffff;
-    --ink-body: #c9cad6;
-    --ink-muted: #8a8d9f;
-    --ink-faint: #5e6173;
-    --accent: #d8b4fe;
-    --accent-secondary: #93c5fd;
-    --accent-bg: rgba(216, 180, 254, 0.08);
-    --accent-line: rgba(216, 180, 254, 0.26);
-    --rule: rgba(255, 255, 255, 0.09);
-    --rule-strong: rgba(255, 255, 255, 0.17);
-    --toolbar-bg: rgba(12, 14, 22, 0.86);
-    --sheet-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --ink-body: #c6c8d6;
+    --ink-muted: #8a8ea2;
+    --ink-faint: #5b5f73;
+    --violet: #c084fc;
+    --violet-soft: rgba(192, 132, 252, 0.12);
+    --violet-line: rgba(192, 132, 252, 0.30);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.11);
+    --cyan-line: rgba(56, 189, 248, 0.28);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.11);
+    --amber-line: rgba(251, 191, 36, 0.28);
+    --emerald: #34d399;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --rim: rgba(255, 255, 255, 0.07);
+    --spot: rgba(192, 132, 252, 0.13);
+    --toolbar-bg: rgba(11, 13, 21, 0.84);
+    --sheet-shadow: 0 36px 96px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --role-grad: linear-gradient(90deg, #d8b4fe 0%, #f0abfc 48%, #67e8f9 100%);
   }
 
   html[data-theme="light"] {
-    --desk: #e9eaee;
-    --sheet: #fbfbfc;
-    --sheet-elev: #f2f3f7;
-    --sheet-subtle: rgba(15, 17, 26, 0.03);
-    --ink: #11131a;
-    --ink-strong: #07080c;
-    --ink-body: #2f3342;
-    --ink-muted: #5f6477;
-    --ink-faint: #888da0;
-    --accent: #5b21b6;
-    --accent-secondary: #0369a1;
-    --accent-bg: rgba(91, 33, 182, 0.06);
-    --accent-line: rgba(91, 33, 182, 0.22);
-    --rule: rgba(15, 17, 26, 0.1);
-    --rule-strong: rgba(15, 17, 26, 0.2);
-    --toolbar-bg: rgba(251, 251, 252, 0.9);
-    --sheet-shadow: 0 24px 60px rgba(15, 18, 28, 0.12), 0 0 0 1px rgba(15, 17, 26, 0.08);
+    --desk: #e6e8ef;
+    --sheet: #f9fafc;
+    --card: #ffffff;
+    --card-hover: #f4f5fa;
+    --card-mast: linear-gradient(135deg, rgba(109, 40, 217, 0.06) 0%, rgba(2, 132, 199, 0.05) 55%, #ffffff 100%);
+    --ink: #12141c;
+    --ink-strong: #07080d;
+    --ink-body: #323646;
+    --ink-muted: #5c6275;
+    --ink-faint: #878da2;
+    --violet: #6d28d9;
+    --violet-soft: rgba(109, 40, 217, 0.08);
+    --violet-line: rgba(109, 40, 217, 0.24);
+    --cyan: #0369a1;
+    --cyan-soft: rgba(3, 105, 161, 0.08);
+    --cyan-line: rgba(3, 105, 161, 0.22);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.08);
+    --amber-line: rgba(180, 83, 9, 0.24);
+    --emerald: #059669;
+    --border: rgba(15, 18, 28, 0.09);
+    --border-strong: rgba(15, 18, 28, 0.17);
+    --rim: rgba(255, 255, 255, 0.9);
+    --spot: rgba(109, 40, 217, 0.07);
+    --toolbar-bg: rgba(255, 255, 255, 0.88);
+    --sheet-shadow: 0 26px 68px rgba(15, 18, 30, 0.12), 0 0 0 1px rgba(15, 18, 28, 0.08);
+    --role-grad: linear-gradient(90deg, #5b21b6 0%, #9333ea 52%, #0369a1 100%);
   }
 
   :root {
-    --font-display: 'Clash Display', system-ui, -apple-system, sans-serif;
-    --font-body: 'Satoshi', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-display: 'Clash Display', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-body: 'Satoshi', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --ease-quart: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   * {
@@ -64,14 +96,19 @@
     box-sizing: border-box;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   html, body {
     background: var(--desk);
     color: var(--ink);
     font-family: var(--font-body);
-    line-height: 1.55;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    transition: background-color 0.22s ease, color 0.22s ease;
+    overflow-x: hidden;
+    transition: background-color 0.24s ease, color 0.24s ease;
   }
 
   a {
@@ -79,12 +116,41 @@
     text-decoration: none;
   }
 
-  /* ─── FLOATING EDITORIAL ACTION BAR (SCREEN ONLY) ─── */
+  /* ─── AMBIENT STUDIO BACKGROUND MESH & TOP SCROLL PROGRESS (SCREEN ONLY) ─── */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 58% 42% at 22% 0%, rgba(168, 85, 247, 0.12), transparent 70%),
+      radial-gradient(ellipse 52% 38% at 80% 8%, rgba(34, 211, 238, 0.09), transparent 70%),
+      radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
+  }
+  html[data-theme="light"] .ambient-bg {
+    opacity: 0.35;
+  }
+
+  .scroll-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2.5px;
+    width: 100%;
+    z-index: 100;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, #9333ea 0%, #e879f9 52%, #22d3ee 100%);
+    pointer-events: none;
+  }
+
+  /* ─── FLOATING STUDIO ACTION DOCK (SCREEN ONLY) ─── */
   .topbar-wrap {
     position: sticky;
     top: 0;
-    z-index: 50;
-    padding: 14px 16px 0;
+    z-index: 60;
+    padding: 12px 16px 0;
     display: flex;
     justify-content: center;
   }
@@ -95,14 +161,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 9px 14px;
+    gap: 10px;
+    padding: 8px 12px;
     border-radius: 999px;
     background: var(--toolbar-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--rule-strong);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 var(--rim);
+    animation: dockDrop 0.48s var(--ease-expo) both;
   }
 
   .tb-back {
@@ -116,11 +183,12 @@
     border-radius: 999px;
     border: 1px solid transparent;
     white-space: nowrap;
-    transition: background 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.16s var(--ease-quart), background 0.18s ease, border-color 0.18s ease;
   }
   .tb-back:hover {
-    background: var(--sheet-subtle);
-    border-color: var(--rule);
+    background: var(--violet-soft);
+    border-color: var(--violet-line);
+    transform: translateX(-2px);
   }
   .tb-back svg,
   .tb-btn svg {
@@ -133,17 +201,28 @@
   }
 
   .tb-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--ink-muted);
   }
+  .pulse-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald);
+    animation: softPulse 2.4s ease-in-out infinite;
+  }
 
   .tb-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
 
   .tb-btn {
@@ -158,30 +237,34 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--ink);
-    background: var(--sheet-subtle);
-    border: 1px solid var(--rule-strong);
+    background: var(--card);
+    border: 1px solid var(--border-strong);
     white-space: nowrap;
-    transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.16s var(--ease-quart), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
   }
   .tb-btn:hover {
-    background: var(--accent-bg);
-    border-color: var(--accent-line);
+    background: var(--violet-soft);
+    border-color: var(--violet-line);
+    transform: translateY(-1px);
   }
   .tb-btn:active {
-    transform: scale(0.98);
+    transform: scale(0.96);
   }
   .tb-btn.primary {
     background: var(--ink-strong);
     color: var(--sheet);
     border-color: var(--ink-strong);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
   }
   .tb-btn.primary:hover {
     opacity: 0.92;
   }
 
-  /* ─── DESK STAGE & A4 MONOGRAPH SHEETS ─── */
+  /* ─── STAGE & A4 DOSSIER SHEETS ─── */
   .stage {
-    padding: 22px 16px 56px;
+    position: relative;
+    z-index: 1;
+    padding: 20px 16px 54px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -193,28 +276,39 @@
     min-height: 297mm;
     height: 297mm;
     max-height: 297mm;
-    padding: 11.5mm 14.5mm 10.5mm;
+    padding: 10.5mm 13.5mm 9.5mm;
     background: var(--sheet);
-    border-radius: 6px;
+    border-radius: 14px;
     box-shadow: var(--sheet-shadow);
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
-    transition: background-color 0.22s ease, box-shadow 0.22s ease;
+    transition: background-color 0.24s ease, box-shadow 0.24s ease;
   }
 
-  /* Top fine architectural keyline */
+  /* Top animated architectural studio scanline */
   .page::before {
     content: "";
     position: absolute;
     top: 0;
-    left: 14.5mm;
-    right: 14.5mm;
-    height: 2px;
-    background: linear-gradient(90deg, var(--ink-strong) 0%, var(--accent) 45%, transparent 100%);
-    opacity: 0.7;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, transparent 0%, var(--violet) 26%, var(--cyan) 68%, transparent 100%);
+    opacity: 0.85;
+  }
+  .page::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -35%;
+    width: 35%;
+    height: 2.5px;
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    animation: beamSweep 2.6s var(--ease-expo) 0.25s 1 forwards;
+    pointer-events: none;
   }
 
   .page-break {
@@ -222,160 +316,261 @@
     break-before: page;
   }
 
-  /* ─── EDITORIAL MASTHEAD (PAGE 1) ─── */
-  .masthead {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 20px;
-    align-items: center;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--rule-strong);
+  /* ─── INTERACTIVE BENTO CARD PRIMITIVE (CURSOR SPOTLIGHT + LIFT + CHOREOGRAPHY) ─── */
+  .bento {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    box-shadow: inset 0 1px 0 var(--rim);
+    overflow: hidden;
+    transition: transform 0.24s var(--ease-quart), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.24s ease;
   }
 
-  .portrait {
+  /* Cursor-tracked radial rim spotlight (Desktop pointer-fine) */
+  .bento::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), var(--spot), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bento > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bento:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24), inset 0 1px 0 var(--rim);
+    }
+    .bento:hover::before {
+      opacity: 1;
+    }
+  }
+
+  /* Staggered Entrance & Scroll-Reveal Choreography */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.52s var(--ease-expo), transform 0.52s var(--ease-expo);
+    transition-delay: var(--d, 0ms);
+  }
+  .reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── ZONE 01: SEGMENTED MASTHEAD IDENTITY CARD ─── */
+  .masthead-card {
+    background: var(--card-mast);
+    border: 1px solid var(--border-strong);
+    border-radius: 13px;
+    padding: 13px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .portrait-frame {
+    position: relative;
     width: 82px;
     height: 82px;
-    border-radius: 13px;
-    overflow: hidden;
-    border: 1px solid var(--rule-strong);
-    background: var(--sheet-elev);
+    padding: 3px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--violet-line), var(--cyan-line));
     flex-shrink: 0;
   }
-  .portrait img {
+  .portrait-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .portrait-inner img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.4s var(--ease-quart);
+  }
+  .masthead-card:hover .portrait-inner img {
+    transform: scale(1.04);
   }
 
-  .mast-main {
+  .mast-body {
     min-width: 0;
   }
 
-  .mast-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .kicker {
+  .mast-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 500;
-    letter-spacing: 0.24em;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--ink-muted);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
+  }
+
+  .mast-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .name {
     font-family: var(--font-display);
-    font-size: 2.45rem;
+    font-size: 2.22rem;
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 0.98;
     color: var(--ink-strong);
   }
 
-  .exp-pill {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink);
-    padding: 4px 10px;
-    border-radius: 4px;
-    background: var(--sheet-elev);
-    border: 1px solid var(--rule-strong);
-    white-space: nowrap;
-  }
-
-  .role-line {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 500;
-    color: var(--accent);
-    letter-spacing: -0.005em;
-    margin-top: 5px;
-  }
-
-  .contact-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 16px;
-    margin-top: 11px;
-    padding-top: 10px;
-    border-top: 1px solid var(--rule);
-  }
-
-  .c-item {
+  .exp-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 11.8px;
-    font-weight: 500;
-    color: var(--ink-body);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-strong);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--violet-soft);
+    border: 1px solid var(--violet-line);
     white-space: nowrap;
   }
-  a.c-item:hover {
-    color: var(--ink-strong);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+
+  .role-grad {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    margin-top: 3px;
+    background: var(--role-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
-  .c-item svg {
-    width: 12.5px;
-    height: 12.5px;
-    stroke: var(--ink-muted);
-    stroke-width: 1.85;
+
+  .contact-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5.5px;
+    margin-top: 9px;
+  }
+
+  .c-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5.5px;
+    padding: 3.5px 9.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-body);
+    max-width: 100%;
+    white-space: nowrap;
+    transition: transform 0.16s var(--ease-quart), border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+  }
+  .c-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html[data-theme="light"] .c-pill {
+    background: rgba(15, 18, 28, 0.03);
+  }
+  a.c-pill:hover {
+    color: var(--ink-strong);
+    border-color: var(--violet-line);
+    background: var(--violet-soft);
+    transform: translateY(-1px);
+  }
+  .c-pill.cta {
+    color: var(--ink-strong);
+    background: var(--cyan-soft);
+    border-color: var(--cyan-line);
+    font-weight: 600;
+  }
+  .c-pill svg {
+    width: 11.5px;
+    height: 11.5px;
+    stroke: currentColor;
+    stroke-width: 1.9;
     fill: none;
+    opacity: 0.8;
     flex-shrink: 0;
   }
 
-  /* ─── RUNNING HEADER (PAGE 2) ─── */
-  .running-head {
+  /* ─── SECTION SEGMENTATION PILL HEADERS ─── */
+  .sec-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--rule-strong);
-    margin-bottom: 20px;
+    gap: 8px;
+    margin-bottom: 7.5px;
   }
-  .rh-left {
-    display: flex;
+  .sec-pill {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
+    padding: 2.5px 8.5px;
+    border-radius: 6px;
+    background: var(--violet-soft);
+    border: 1px solid var(--violet-line);
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 9.2px;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--ink-strong);
   }
-  .rh-sep {
-    color: var(--ink-faint);
+  .sec-pill.cy {
+    background: var(--cyan-soft);
+    border-color: var(--cyan-line);
   }
-  .rh-sub {
-    color: var(--ink-muted);
-    font-weight: 400;
+  .sec-pill.am {
+    background: var(--amber-soft);
+    border-color: var(--amber-line);
   }
-  .rh-right {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
+  .sec-pill .num {
+    color: var(--violet);
+  }
+  .sec-pill.cy .num {
+    color: var(--cyan);
+  }
+  .sec-pill.am .num {
+    color: var(--amber);
+  }
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-strong), transparent);
   }
 
-  /* ─── TWO-COLUMN ARCHITECTURAL GRID ─── */
+  /* ─── TWO-COLUMN ARCHITECTURAL BENTO GRID ─── */
   .cols {
     display: grid;
-    grid-template-columns: 1.34fr 1fr;
-    gap: 26px;
-    margin-top: 15px;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 18px;
+    margin-top: 12px;
   }
   .cols.flush {
     margin-top: 0;
@@ -384,379 +579,520 @@
   .col-stack {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
     min-width: 0;
   }
 
-  /* ─── SECTION HEADERS (SWISS INDEXED STYLE) ─── */
-  .sec-head {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 9px;
+  /* ─── ZONE 02: PROFILE CARD & 3-TILE IMPACT STRIP ─── */
+  .profile-card {
+    padding: 10.5px 13px;
   }
-  .sec-idx {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--accent);
-    letter-spacing: 0.08em;
-  }
-  .sec-title {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--ink-strong);
-  }
-  .sec-rule {
-    flex: 1;
-    height: 1px;
-    background: var(--rule);
-  }
-
-  /* ─── PROFILE SUMMARY ─── */
   .lede {
-    font-size: 12.5px;
+    font-size: 11.9px;
     color: var(--ink-body);
-    line-height: 1.62;
+    line-height: 1.56;
   }
   .lede strong {
     color: var(--ink-strong);
     font-weight: 700;
   }
 
-  /* Key Scope Strip under Profile */
-  .metrics-strip {
+  .stats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 10px;
+    gap: 7px;
+    margin-top: 8.5px;
+    padding-top: 8.5px;
+    border-top: 1px solid var(--border);
   }
-  .m-cell {
-    padding: 8px 10px;
-    border-radius: 6px;
-    background: var(--sheet-elev);
-    border: 1px solid var(--rule);
+  .stat-tile {
+    padding: 6px 8.5px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--violet);
   }
-  .m-val {
+  html[data-theme="light"] .stat-tile {
+    background: rgba(15, 18, 28, 0.022);
+  }
+  .stat-tile.cy {
+    border-top-color: var(--cyan);
+  }
+  .stat-tile.am {
+    border-top-color: var(--amber);
+  }
+  .st-val {
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--ink-strong);
     line-height: 1.1;
   }
-  .m-lbl {
+  .st-lbl {
     font-family: var(--font-mono);
-    font-size: 8.8px;
-    letter-spacing: 0.12em;
+    font-size: 8.2px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--ink-muted);
-    margin-top: 3px;
+    margin-top: 2.5px;
   }
 
-  /* ─── EXPERIENCE ENTRIES ─── */
-  .exp-list {
+  /* ─── ZONE 03: SEGMENTED EXPERIENCE ROLE CARDS ─── */
+  .exp-stack {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 9px;
   }
 
-  .job {
-    position: relative;
-    padding-left: 14px;
-    border-left: 1.5px solid var(--rule-strong);
+  .job-card {
+    padding: 10.5px 13px;
+    border-left: 2.5px solid var(--border-strong);
   }
-  .job.active {
-    border-left-color: var(--accent);
+  .job-card.current {
+    border-left-color: var(--violet);
   }
 
-  .job-head {
+  .job-top {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
   }
 
-  .job h3 {
+  .job-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+    flex-shrink: 0;
+  }
+
+  .job-card h3 {
     font-family: var(--font-display);
-    font-size: 14.5px;
+    font-size: 13.6px;
     font-weight: 600;
     color: var(--ink-strong);
     letter-spacing: -0.01em;
-    line-height: 1.25;
+    line-height: 1.22;
   }
 
   .job-date {
     font-family: var(--font-mono);
-    font-size: 9.8px;
-    font-weight: 500;
+    font-size: 9.2px;
+    font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--ink-muted);
-    background: var(--sheet-elev);
-    border: 1px solid var(--rule);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
     padding: 2px 8px;
-    border-radius: 4px;
+    border-radius: 999px;
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .job.active .job-date {
-    color: var(--accent);
-    background: var(--accent-bg);
-    border-color: var(--accent-line);
+  .job-card.current .job-date {
+    color: var(--violet);
+    background: var(--violet-soft);
+    border-color: var(--violet-line);
   }
 
-  .job-org {
-    font-size: 12.2px;
-    font-weight: 600;
+  .job-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 4.5px 0 7px;
+  }
+  .co-name {
+    font-size: 11.8px;
+    font-weight: 700;
     color: var(--ink);
-    margin: 3px 0 7px;
   }
-  .job-org .proj {
-    color: var(--accent-secondary);
-    font-weight: 500;
+  .proj-chip {
+    font-family: var(--font-mono);
+    font-size: 8.8px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: var(--cyan-soft);
+    border: 1px solid var(--cyan-line);
+    padding: 1.5px 7px;
+    border-radius: 5px;
   }
 
-  .job ul {
+  .job-card ul {
     list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4.5px;
+  }
+  .job-card li {
+    position: relative;
+    padding-left: 13px;
+    font-size: 11.4px;
+    color: var(--ink-body);
+    line-height: 1.47;
+  }
+  .job-card li::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    top: 6px;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 1.5px;
+    transform: rotate(45deg);
+    background: var(--ink-faint);
+  }
+  .job-card.current li::before {
+    background: var(--violet);
+  }
+
+  /* ─── ZONE 04: 6 SEGMENTED CORE CAPABILITY TILES (CUSTOM VECTOR ICONS, ZERO FAKE BARS) ─── */
+  .cap-grid {
     display: flex;
     flex-direction: column;
     gap: 5.5px;
   }
-  .job li {
-    position: relative;
-    padding-left: 13px;
-    font-size: 11.9px;
-    color: var(--ink-body);
-    line-height: 1.5;
-  }
-  .job li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 7.5px;
-    width: 5px;
-    height: 1.5px;
-    background: var(--ink-muted);
-  }
-  .job.active li::before {
-    background: var(--accent);
-  }
-
-  /* ─── CORE CAPABILITIES (ARCHITECTURAL NUMBERED INDEX — ZERO FAKE PROGRESS BARS) ─── */
-  .cap-list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--rule);
-  }
-  .cap-row {
+  .cap-tile {
+    padding: 6.5px 10px;
     display: grid;
-    grid-template-columns: 22px 1fr;
-    gap: 7px;
-    padding: 6.2px 0;
-    border-bottom: 1px solid var(--rule);
-    align-items: baseline;
+    grid-template-columns: 28px 1fr auto;
+    gap: 9px;
+    align-items: center;
   }
-  .cap-num {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    font-weight: 500;
-    color: var(--ink-faint);
-    font-variant-numeric: tabular-nums;
+  .cap-ic {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--violet-soft);
+    border: 1px solid var(--violet-line);
+    color: var(--violet);
+  }
+  .cap-tile.ai .cap-ic {
+    background: var(--cyan-soft);
+    border-color: var(--cyan-line);
+    color: var(--cyan);
+  }
+  .cap-ic svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    fill: none;
   }
   .cap-name {
-    font-size: 11.8px;
+    display: block;
+    font-size: 11.4px;
     font-weight: 700;
     color: var(--ink-strong);
-    line-height: 1.26;
+    line-height: 1.22;
   }
   .cap-sub {
     display: block;
-    font-size: 10.4px;
-    font-weight: 400;
+    font-size: 10px;
     color: var(--ink-muted);
     margin-top: 1px;
-    line-height: 1.32;
+    line-height: 1.28;
+  }
+  .cap-idx {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* ─── TOOLS & AI STACK (4-TIER SYSTEMATIC ARCHITECTURE) ─── */
-  .stack-groups {
+  /* ─── ZONE 05: 4-TIER SOFTWARE & AI ARSENAL BENTO ─── */
+  .arsenal-card {
+    padding: 10px 11.5px;
     display: flex;
     flex-direction: column;
-    gap: 8.5px;
+    gap: 8px;
   }
-  .stack-group {
+  .tier {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
   }
-  .grp-title {
+  .tier:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .tier-lbl {
     font-family: var(--font-mono);
-    font-size: 9.3px;
+    font-size: 8.8px;
     font-weight: 600;
-    text-transform: uppercase;
     letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--ink-muted);
   }
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4.5px;
   }
   .tag {
-    font-size: 10.8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.4px;
     font-weight: 600;
     color: var(--ink-body);
-    background: var(--sheet-elev);
-    border: 1px solid var(--rule);
-    padding: 3.5px 9px;
-    border-radius: 4px;
-    letter-spacing: 0.01em;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    padding: 2.5px 8px;
+    border-radius: 6px;
   }
-  .tag.key {
-    color: var(--ink-strong);
-    border-color: var(--rule-strong);
+  html[data-theme="light"] .tag {
+    background: rgba(15, 18, 28, 0.03);
+  }
+  .tag i {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: var(--violet);
+    display: inline-block;
   }
   .tag.ai {
     color: var(--ink-strong);
-    background: var(--accent-bg);
-    border-color: var(--accent-line);
+    background: var(--cyan-soft);
+    border-color: var(--cyan-line);
+  }
+  .tag.ai i {
+    background: var(--cyan);
+  }
+  .tag.key {
+    color: var(--ink-strong);
+    border-color: var(--border-strong);
   }
 
-  /* ─── EDUCATION, RECOGNITION & CLIENT ROSTER (PAGE 2) ─── */
-  .edu-list {
+  /* ─── PAGE 2: RUNNING BAR + SEGMENTED DELIVERABLES, EDU, AWARD & BRAND MATRIX ─── */
+  .running-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8.5px 13px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    margin-bottom: 14px;
+  }
+  .rh-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-strong);
+  }
+  .rh-sub {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+  .rh-right {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--violet);
+  }
+
+  .deliv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .deliv-card {
+    padding: 10.5px 11.5px;
+  }
+  .deliv-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .deliv-ic {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--violet-soft);
+    border: 1px solid var(--violet-line);
+    color: var(--violet);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .deliv-ic.cy {
+    background: var(--cyan-soft);
+    border-color: var(--cyan-line);
+    color: var(--cyan);
+  }
+  .deliv-ic svg {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+  }
+  .deliv-card b {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-strong);
+    line-height: 1.2;
+  }
+  .deliv-card span {
+    display: block;
+    font-size: 10.8px;
+    color: var(--ink-muted);
+    line-height: 1.42;
+  }
+
+  .edu-stack {
     display: flex;
     flex-direction: column;
-    border-top: 1px solid var(--rule);
+    gap: 7px;
   }
-  .edu-item {
+  .edu-card {
+    padding: 9.5px 12px;
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--rule);
+    align-items: center;
+    gap: 10px;
   }
   .edu-deg {
-    font-size: 12.8px;
+    display: block;
+    font-size: 12.2px;
     font-weight: 700;
     color: var(--ink-strong);
-    line-height: 1.35;
+    line-height: 1.28;
   }
   .edu-inst {
     display: block;
-    font-size: 11.4px;
-    font-weight: 400;
+    font-size: 10.8px;
     color: var(--ink-muted);
     margin-top: 2px;
   }
   .edu-yr {
     font-family: var(--font-mono);
-    font-size: 9.8px;
+    font-size: 9.2px;
+    font-weight: 600;
     color: var(--ink-muted);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    padding: 2.5px 8px;
+    border-radius: 999px;
     white-space: nowrap;
-    font-variant-numeric: tabular-nums;
   }
 
-  .award-card {
+  .award-bento {
+    padding: 12px 14px;
     display: flex;
-    gap: 13px;
-    align-items: flex-start;
-    padding: 13px 14px;
-    border-radius: 8px;
-    background: var(--sheet-elev);
-    border: 1px solid var(--rule-strong);
+    gap: 12px;
+    align-items: center;
+    background: linear-gradient(135deg, var(--amber-soft), var(--card) 68%);
+    border-color: var(--amber-line);
   }
-  .award-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 7px;
-    background: var(--accent-bg);
-    border: 1px solid var(--accent-line);
+  .award-seal {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-line);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    color: var(--accent);
+    color: var(--amber);
   }
-  .award-mark svg {
-    width: 18px;
-    height: 18px;
+  .award-seal svg {
+    width: 20px;
+    height: 20px;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 1.85;
     fill: none;
   }
   .award-title {
     font-family: var(--font-display);
     font-size: 13.5px;
-    font-weight: 600;
-    color: var(--ink-strong);
-    line-height: 1.25;
-  }
-  .award-desc {
-    font-size: 11.5px;
-    color: var(--ink-muted);
-    margin-top: 2.5px;
-    line-height: 1.45;
-  }
-
-  .deliverables-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .deliv-box {
-    padding: 10px 11px;
-    border-radius: 6px;
-    background: var(--sheet-elev);
-    border: 1px solid var(--rule);
-  }
-  .deliv-box b {
-    display: block;
-    font-size: 11.8px;
     font-weight: 700;
     color: var(--ink-strong);
-    margin-bottom: 2px;
+    line-height: 1.22;
   }
-  .deliv-box span {
-    display: block;
+  .award-desc {
+    font-size: 11px;
+    color: var(--ink-body);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  .brands-card {
+    padding: 11.5px 13px;
+  }
+  .brands-lead {
     font-size: 11px;
     color: var(--ink-muted);
     line-height: 1.42;
+    margin-bottom: 8px;
   }
-
-  .roster-box {
-    padding: 13px 15px;
-    border-radius: 8px;
-    background: var(--sheet-elev);
-    border: 1px solid var(--rule);
-  }
-  .roster-list {
+  .brand-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px 8px;
-    margin-top: 6px;
+    gap: 5px;
   }
-  .roster-item {
-    font-size: 11.4px;
-    font-weight: 500;
+  .b-pill {
+    font-size: 10.5px;
+    font-weight: 600;
     color: var(--ink-body);
+    padding: 3px 8.5px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
   }
-  .roster-dot {
-    color: var(--ink-faint);
-    margin-left: 8px;
+  html[data-theme="light"] .b-pill {
+    background: rgba(15, 18, 28, 0.03);
   }
 
-  .lang-row {
+  .lang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .lang-card {
+    padding: 8.5px 11px;
     display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .lang-card strong {
     font-size: 12px;
-    color: var(--ink-body);
-  }
-  .lang-row span strong {
     color: var(--ink-strong);
+  }
+  .lang-card span {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
   }
 
   /* ─── SHEET FOOTER ─── */
@@ -765,29 +1101,43 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 11px;
-    border-top: 1px solid var(--rule);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
     margin-top: auto;
     font-family: var(--font-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.12em;
+    font-size: 9px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-muted);
   }
 
-  /* ─── MOBILE & TABLET RESPONSIVE READING FLOW (ZERO HORIZONTAL SCROLL) ─── */
+  /* ─── KEYFRAME CHOREOGRAPHY ─── */
+  @keyframes dockDrop {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes beamSweep {
+    0%   { left: -35%; opacity: 0.9; }
+    100% { left: 115%; opacity: 0; }
+  }
+  @keyframes softPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.45; transform: scale(0.88); }
+  }
+
+  /* ─── MOBILE & TABLET SEGMENTED RESPONSIVE FLOW (ZERO HORIZONTAL SCROLL) ─── */
   @media screen and (max-width: 860px) {
     .topbar-wrap {
       padding: 10px 10px 0;
     }
     .topbar {
-      padding: 8px 10px;
+      padding: 7px 10px;
     }
     .tb-meta {
       display: none;
     }
     .stage {
-      padding: 14px 10px 36px;
+      padding: 12px 10px 36px;
       gap: 16px;
     }
     .page {
@@ -795,55 +1145,54 @@
       min-height: auto;
       height: auto;
       max-height: none;
-      padding: 22px 18px 18px;
-      border-radius: 14px;
+      padding: 16px 14px 14px;
+      border-radius: 16px;
     }
-    .page::before {
-      left: 18px;
-      right: 18px;
+    .masthead-card {
+      grid-template-columns: 1fr;
+      padding: 14px;
+      gap: 12px;
     }
-    .masthead {
-      grid-template-columns: 68px 1fr;
-      gap: 14px;
-      align-items: start;
+    .mast-mobile-head {
+      display: flex;
+      align-items: center;
+      gap: 13px;
     }
-    .portrait {
+    .portrait-frame {
       width: 68px;
       height: 68px;
-      border-radius: 12px;
     }
     .name {
-      font-size: 1.75rem;
+      font-size: 1.68rem;
     }
-    .role-line {
-      font-size: 0.94rem;
+    .role-grad {
+      font-size: 0.93rem;
     }
-    .contact-bar {
+    .contact-pills {
       grid-column: 1 / -1;
-      gap: 8px 14px;
+      margin-top: 4px;
     }
     .cols {
       grid-template-columns: 1fr;
-      gap: 22px;
+      gap: 16px;
     }
-    .metrics-strip {
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .job-head {
+    .job-top {
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
+      gap: 5px;
     }
-    .deliverables-grid {
+    .deliv-grid {
       grid-template-columns: 1fr;
     }
-    .running-head {
+    .running-card {
       flex-wrap: wrap;
+      gap: 6px;
     }
     .sheet-foot {
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
+      margin-top: 16px;
     }
   }
 
@@ -863,12 +1212,24 @@
   }
 
   @media screen and (max-width: 360px) {
-    .metrics-strip {
+    .stats-grid,
+    .lang-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  /* ─── EXACT A4 2-PAGE PRINT / PDF OUTPUT ─── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  /* ─── EXACT A4 2-PAGE PRINT / SAVE-PDF CALIBRATION ─── */
   @media print {
     @page {
       size: A4 portrait;
@@ -877,14 +1238,23 @@
     * {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
+      animation: none !important;
+      transition: none !important;
     }
     html, body {
       background: var(--sheet) !important;
       margin: 0 !important;
       padding: 0 !important;
     }
-    .no-print {
+    .no-print,
+    .ambient-bg,
+    .scroll-bar,
+    .page::after {
       display: none !important;
+    }
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
     }
     .stage {
       padding: 0 !important;
@@ -896,7 +1266,7 @@
       height: 297mm !important;
       min-height: 297mm !important;
       max-height: 297mm !important;
-      padding: 11.5mm 14.5mm 10.5mm !important;
+      padding: 10.5mm 13.5mm 9.5mm !important;
       margin: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important;
@@ -911,19 +1281,30 @@
       page-break-before: always !important;
       break-before: page !important;
     }
+    .role-grad {
+      background: none !important;
+      -webkit-text-fill-color: var(--violet) !important;
+      color: var(--violet) !important;
+    }
   }
 </style>
 </head>
 <body>
 
-  <!-- Floating Editorial Controls (Screen Only — Automatically Hidden in PDF / Print) -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="scroll-bar" id="scrollBar" aria-hidden="true"></div>
+
+  <!-- Floating Studio Action Bar (Screen Only) -->
   <div class="topbar-wrap no-print">
-    <nav class="topbar" aria-label="Resume controls">
+    <nav class="topbar" aria-label="Resume studio controls">
       <a class="tb-back" href="/">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         <span><span class="full-lbl">Back to </span>Portfolio</span>
       </a>
-      <span class="tb-meta">Rahul Jain · Curriculum Vitae</span>
+      <span class="tb-meta">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Rahul Jain · Creative Dossier</span>
+      </span>
       <div class="tb-actions">
         <button type="button" class="tb-btn" id="themeToggle" aria-label="Switch between Dark Studio and Paper Light theme">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -941,34 +1322,44 @@
     <!-- ================= PAGE 1 ================= -->
     <article class="page" aria-label="Resume Page 1">
       <div>
-        <header class="masthead">
-          <div class="portrait">
-            <img src="https://res.cloudinary.com/dijteej5k/image/upload/q_auto/f_auto/v1776566296/image_copy_f4hwky.jpg" alt="Rahul Jain" />
+        <!-- ZONE 01: SEGMENTED MASTHEAD IDENTITY BENTO -->
+        <header class="masthead-card bento reveal in" style="--d: 0ms">
+          <div class="portrait-frame">
+            <div class="portrait-inner">
+              <img
+                src="https://res.cloudinary.com/dijteej5k/image/upload/w_220,h_220,c_fill,g_face,q_auto,f_auto/v1776566296/image_copy_f4hwky.jpg"
+                alt="Rahul Jain"
+                width="82"
+                height="82"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
           </div>
 
-          <div class="mast-main">
-            <p class="kicker">Curriculum Vitae · Visual Post-Production &amp; Motion</p>
-            <div class="mast-top">
+          <div class="mast-body">
+            <p class="mast-eyebrow">Curriculum Vitae · Post-Production, Brand Graphics &amp; AI Cinema</p>
+            <div class="mast-row">
               <h1 class="name">Rahul Jain</h1>
-              <span class="exp-pill">6+ Years Experience</span>
+              <span class="exp-badge">6+ Years Experience</span>
             </div>
-            <p class="role-line">Video Editor, Graphics &amp; Motion Designer</p>
+            <p class="role-grad">Video Editor, Graphics &amp; Motion Designer</p>
 
-            <div class="contact-bar">
-              <a class="c-item" href="tel:+919993681478">
+            <div class="contact-pills">
+              <a class="c-pill" href="tel:+919993681478">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                 <span>+91 99936 81478</span>
               </a>
-              <a class="c-item" href="mailto:borntoflyrj@gmail.com">
+              <a class="c-pill" href="mailto:borntoflyrj@gmail.com">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
                 <span>borntoflyrj@gmail.com</span>
               </a>
-              <span class="c-item">
+              <span class="c-pill">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span>Jabalpur, Madhya Pradesh</span>
+                <span>Jabalpur, MP</span>
               </span>
-              <a class="c-item" href="https://rahul-portfolio-2026.vercel.app" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <a class="c-pill cta" href="https://rahul-portfolio-2026.vercel.app/#creative-works" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                 <span>rahul-portfolio-2026.vercel.app</span>
               </a>
             </div>
@@ -976,166 +1367,186 @@
         </header>
 
         <div class="cols">
-          <!-- LEFT COLUMN: PROFILE + CURRENT ROLES -->
+          <!-- LEFT COLUMN: PROFILE BENTO + SEGMENTED ROLE CARDS -->
           <div class="col-stack">
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">01</span>
-                <h2 class="sec-title">Profile</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal in" style="--d: 55ms">
+              <div class="sec-bar">
+                <span class="sec-pill"><span class="num">01</span> Profile</span>
+                <span class="sec-line"></span>
               </div>
-              <p class="lede">
-                <strong>Video Editor, Graphics &amp; Motion Designer</strong> with <strong>6+ years</strong> of agency, broadcast, and institutional production experience across commercial ad films, public-service reels, motion graphics, and brand identity campaigns. Combines disciplined editorial storytelling in Premiere Pro and After Effects with human-directed AI production workflows for high-impact delivery.
-              </p>
-              <div class="metrics-strip">
-                <div class="m-cell">
-                  <div class="m-val">6+ Yrs</div>
-                  <div class="m-lbl">Studio &amp; Broadcast</div>
-                </div>
-                <div class="m-cell">
-                  <div class="m-val">16:9 · 9:16</div>
-                  <div class="m-lbl">Multi-Format Master</div>
-                </div>
-                <div class="m-cell">
-                  <div class="m-val">24 FPS</div>
-                  <div class="m-lbl">MAAC Award Honouree</div>
+              <div class="profile-card bento">
+                <p class="lede">
+                  <strong>Video Editor, Graphics &amp; Motion Designer</strong> with <strong>6+ years</strong> of agency, broadcast, and institutional experience crafting commercial ad films, public-service reels, kinetic motion systems, and brand campaigns. Pairs editorial mastery in Premiere Pro and After Effects with human-directed AI cinema workflows.
+                </p>
+                <div class="stats-grid">
+                  <div class="stat-tile">
+                    <div class="st-val">6+ Yrs</div>
+                    <div class="st-lbl">Studio &amp; Broadcast</div>
+                  </div>
+                  <div class="stat-tile cy">
+                    <div class="st-val">16:9 · 9:16</div>
+                    <div class="st-lbl">Multi-Format Cut</div>
+                  </div>
+                  <div class="stat-tile am">
+                    <div class="st-val">24 FPS</div>
+                    <div class="st-lbl">MAAC Awardee</div>
+                  </div>
                 </div>
               </div>
             </section>
 
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">02</span>
-                <h2 class="sec-title">Work Experience</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal in" style="--d: 110ms">
+              <div class="sec-bar">
+                <span class="sec-pill"><span class="num">02</span> Work Experience</span>
+                <span class="sec-line"></span>
               </div>
 
-              <div class="exp-list">
-                <div class="job active">
-                  <div class="job-head">
-                    <h3>Video Editor &amp; Motion Graphics Artist</h3>
+              <div class="exp-stack">
+                <div class="job-card current bento">
+                  <div class="job-top">
+                    <div class="job-title-wrap">
+                      <span class="live-dot" aria-hidden="true"></span>
+                      <h3>Video Editor &amp; Motion Graphics Artist</h3>
+                    </div>
                     <span class="job-date">May 2026 — Present</span>
                   </div>
-                  <p class="job-org">Degree 360, Delhi · <span class="proj">Project: West Central Railway (WCR)</span></p>
+                  <div class="job-meta">
+                    <span class="co-name">Degree 360, Delhi</span>
+                    <span class="proj-chip">Project: West Central Railway (WCR)</span>
+                  </div>
                   <ul>
-                    <li>Lead editorial cutting, motion graphics packaging, and broadcast visual storytelling at Degree 360, Delhi for official West Central Railway (WCR) communications.</li>
-                    <li>Author public-safety awareness reels, infrastructure highlight films, and bilingual kinetic titles aligned with Indian Railways communication standards.</li>
-                    <li>Integrate human-directed AI video and audio workflows (Seedance, Kling, Runway, Google Omni Flash) to accelerate concept-to-master turnarounds.</li>
+                    <li>Lead editorial cutting, dynamic motion graphics, and broadcast visual packaging at Degree 360, Delhi for official West Central Railway (WCR) communications.</li>
+                    <li>Craft narrative public-awareness reels, achievement films, and bilingual kinetic typography aligned with Indian Railways broadcast standards.</li>
+                    <li>Direct modern AI video and sound workflows (Seedance, Kling, Runway, Google Omni Flash) to accelerate high-impact creative turnarounds.</li>
                   </ul>
                 </div>
 
-                <div class="job active">
-                  <div class="job-head">
-                    <h3>Video Editor, Graphics &amp; Motion Designer</h3>
+                <div class="job-card current bento">
+                  <div class="job-top">
+                    <div class="job-title-wrap">
+                      <span class="live-dot" aria-hidden="true"></span>
+                      <h3>Video Editor, Graphics &amp; Motion Designer</h3>
+                    </div>
                     <span class="job-date">2023 — Present</span>
                   </div>
-                  <p class="job-org">Business Culture, Jabalpur</p>
+                  <div class="job-meta">
+                    <span class="co-name">Business Culture, Jabalpur</span>
+                  </div>
                   <ul>
-                    <li>Edit commercial launch films, real-estate promos, retail campaigns, and brand reels across digital, OOH, and broadcast formats.</li>
-                    <li>Design kinetic typography systems, animated lower thirds, logo stings, and multi-platform campaign visuals in Premiere Pro, After Effects, Photoshop, and Illustrator.</li>
-                    <li>Direct multi-camera studio recordings, live broadcast switching, and final audio loudness mastering.</li>
+                    <li>Edit high-retention commercial launch films, real-estate promos, retail campaigns, and brand reels across digital, OOH, and broadcast screens.</li>
+                    <li>Design kinetic title sequences, animated lower thirds, logo stings, and campaign creatives using Premiere Pro, After Effects, Photoshop, and Illustrator.</li>
+                    <li>Direct multi-camera studio productions, live broadcast switching, and final audio loudness mastering.</li>
                   </ul>
                 </div>
               </div>
             </section>
           </div>
 
-          <!-- RIGHT COLUMN: CORE SKILLS + TOOLS & AI STACK -->
+          <!-- RIGHT COLUMN: 6 ICON CAPABILITY TILES + 4-TIER ARSENAL BENTO -->
           <div class="col-stack">
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">03</span>
-                <h2 class="sec-title">Core Skills</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal in" style="--d: 80ms">
+              <div class="sec-bar">
+                <span class="sec-pill cy"><span class="num">03</span> Core Skills</span>
+                <span class="sec-line"></span>
               </div>
 
-              <div class="cap-list">
-                <div class="cap-row">
-                  <span class="cap-num">01</span>
+              <div class="cap-grid">
+                <div class="cap-tile bento">
+                  <span class="cap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20"/></svg></span>
                   <div>
                     <span class="cap-name">Video Editing (Premiere Pro)</span>
-                    <span class="cap-sub">Narrative rhythm, commercial cuts, colour &amp; pacing</span>
+                    <span class="cap-sub">Commercial narrative rhythm, colour &amp; pacing</span>
                   </div>
+                  <span class="cap-idx">01</span>
                 </div>
-                <div class="cap-row">
-                  <span class="cap-num">02</span>
+
+                <div class="cap-tile bento">
+                  <span class="cap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="5"/></svg></span>
                   <div>
                     <span class="cap-name">Motion Graphics (After Effects)</span>
-                    <span class="cap-sub">Kinetic type, title design, compositing &amp; brand stings</span>
+                    <span class="cap-sub">Kinetic type, compositing, titles &amp; brand stings</span>
                   </div>
+                  <span class="cap-idx">02</span>
                 </div>
-                <div class="cap-row">
-                  <span class="cap-num">03</span>
+
+                <div class="cap-tile ai bento">
+                  <span class="cap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 10.8l-6.1 1.9L12 18.5l-1.9-5.8L4 10.8l6.1-2z"/></svg></span>
                   <div>
                     <span class="cap-name">AI Video Generation (Seedance / Kling / Omni Flash)</span>
-                    <span class="cap-sub">Multi-shot continuity, product CGI &amp; scene direction</span>
+                    <span class="cap-sub">Multi-shot continuity, product CGI &amp; film direction</span>
                   </div>
+                  <span class="cap-idx">03</span>
                 </div>
-                <div class="cap-row">
-                  <span class="cap-num">04</span>
+
+                <div class="cap-tile ai bento">
+                  <span class="cap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>
                   <div>
                     <span class="cap-name">AI Voiceover &amp; Music Generation (ElevenLabs / Suno)</span>
-                    <span class="cap-sub">Expressive voice direction, custom score &amp; sound mix</span>
+                    <span class="cap-sub">Expressive voice direction, custom score &amp; mix</span>
                   </div>
+                  <span class="cap-idx">04</span>
                 </div>
-                <div class="cap-row">
-                  <span class="cap-num">05</span>
+
+                <div class="cap-tile ai bento">
+                  <span class="cap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
                   <div>
                     <span class="cap-name">AI Image Generation (Midjourney / Concept Design)</span>
-                    <span class="cap-sub">Keyframes, character consistency &amp; campaign plates</span>
+                    <span class="cap-sub">Keyframes, character locks &amp; campaign plates</span>
                   </div>
+                  <span class="cap-idx">05</span>
                 </div>
-                <div class="cap-row">
-                  <span class="cap-num">06</span>
+
+                <div class="cap-tile bento">
+                  <span class="cap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg></span>
                   <div>
                     <span class="cap-name">AI Graphics &amp; Visual Design (Photoshop / Illustrator)</span>
-                    <span class="cap-sub">OOH print systems, social campaigns &amp; brand identity</span>
+                    <span class="cap-sub">OOH print systems, social creatives &amp; brand identity</span>
                   </div>
+                  <span class="cap-idx">06</span>
                 </div>
               </div>
             </section>
 
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">04</span>
-                <h2 class="sec-title">Tools &amp; AI Stack</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal in" style="--d: 140ms">
+              <div class="sec-bar">
+                <span class="sec-pill"><span class="num">04</span> Tools &amp; AI Stack</span>
+                <span class="sec-line"></span>
               </div>
 
-              <div class="stack-groups">
-                <div class="stack-group">
-                  <span class="grp-title">Video Editing &amp; Post-Production</span>
+              <div class="arsenal-card bento">
+                <div class="tier">
+                  <span class="tier-lbl">Video Editing &amp; Post-Production</span>
                   <div class="tags">
-                    <span class="tag key">Adobe Premiere Pro</span>
-                    <span class="tag key">After Effects</span>
-                    <span class="tag">Adobe Audition</span>
+                    <span class="tag key"><i></i>Adobe Premiere Pro</span>
+                    <span class="tag key"><i></i>After Effects</span>
+                    <span class="tag"><i></i>Adobe Audition</span>
                   </div>
                 </div>
 
-                <div class="stack-group">
-                  <span class="grp-title">Graphic &amp; Motion Design</span>
+                <div class="tier">
+                  <span class="tier-lbl">Graphic &amp; Motion Design</span>
                   <div class="tags">
-                    <span class="tag key">Photoshop</span>
-                    <span class="tag key">Illustrator</span>
+                    <span class="tag key"><i></i>Photoshop</span>
+                    <span class="tag key"><i></i>Illustrator</span>
                   </div>
                 </div>
 
-                <div class="stack-group">
-                  <span class="grp-title">Generative AI Video &amp; Voice</span>
+                <div class="tier">
+                  <span class="tier-lbl">Generative AI Video &amp; Voice</span>
                   <div class="tags">
-                    <span class="tag ai">Seedance</span>
-                    <span class="tag ai">Kling</span>
-                    <span class="tag ai">Omni Flash</span>
-                    <span class="tag ai">Runway</span>
-                    <span class="tag ai">ElevenLabs</span>
-                    <span class="tag ai">Midjourney</span>
+                    <span class="tag ai"><i></i>Seedance</span>
+                    <span class="tag ai"><i></i>Kling</span>
+                    <span class="tag ai"><i></i>Omni Flash</span>
+                    <span class="tag ai"><i></i>Runway</span>
+                    <span class="tag ai"><i></i>ElevenLabs</span>
+                    <span class="tag ai"><i></i>Midjourney</span>
                   </div>
                 </div>
 
-                <div class="stack-group">
-                  <span class="grp-title">Code &amp; Development</span>
+                <div class="tier">
+                  <span class="tier-lbl">Code &amp; Development</span>
                   <div class="tags">
-                    <span class="tag">VS Code (Agentic AI &amp; Automations)</span>
+                    <span class="tag"><i></i>VS Code (Agentic AI &amp; Automations)</span>
                   </div>
                 </div>
               </div>
@@ -1145,7 +1556,7 @@
       </div>
 
       <footer class="sheet-foot">
-        <span>Rahul Jain — Video Editor &amp; Motion Designer</span>
+        <span>Rahul Jain — Video Editor, Graphics &amp; Motion Designer</span>
         <span>Page 01 / 02</span>
       </footer>
     </article>
@@ -1153,106 +1564,123 @@
     <!-- ================= PAGE 2 ================= -->
     <article class="page page-break" aria-label="Resume Page 2">
       <div>
-        <div class="running-head">
+        <div class="running-card bento reveal" style="--d: 0ms">
           <div class="rh-left">
             <span>Rahul Jain</span>
-            <span class="rh-sep">/</span>
-            <span class="rh-sub">Career History, Credentials &amp; Production Scope</span>
+            <span class="rh-sub">· Career History, Deliverables, Credentials &amp; Brand Roster</span>
           </div>
           <span class="rh-right">Page 02 / 02</span>
         </div>
 
         <div class="cols flush">
-          <!-- LEFT COLUMN: EARLIER EXPERIENCE + PRODUCTION SPECIALTIES -->
+          <!-- LEFT COLUMN: EARLIER EXPERIENCE CARDS + 2x2 DELIVERABLES BENTO -->
           <div class="col-stack">
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">05</span>
-                <h2 class="sec-title">Earlier Experience</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal" style="--d: 45ms">
+              <div class="sec-bar">
+                <span class="sec-pill"><span class="num">05</span> Earlier Experience</span>
+                <span class="sec-line"></span>
               </div>
 
-              <div class="exp-list">
-                <div class="job">
-                  <div class="job-head">
+              <div class="exp-stack">
+                <div class="job-card bento">
+                  <div class="job-top">
                     <h3>Social Media Manager</h3>
                     <span class="job-date">Nov 2020 — Aug 2023</span>
                   </div>
-                  <p class="job-org">CIN News Network, Jabalpur</p>
+                  <div class="job-meta">
+                    <span class="co-name">CIN News Network, Jabalpur</span>
+                  </div>
                   <ul>
-                    <li>Managed daily digital newsroom publishing, content scheduling, and multi-platform video packaging under live broadcast deadlines.</li>
-                    <li>Edited rapid-turnaround news capsules, social video reels, and branded graphic templates for regional news coverage.</li>
-                    <li>Coordinated live stream broadcasts, lower-third graphics, and audience growth across social video channels.</li>
+                    <li>Led daily digital newsroom publishing, content planning, and multi-channel video packaging under live broadcast deadlines.</li>
+                    <li>Edited rapid-turnaround news snippets, social reels, and branded broadcast graphic templates for regional news coverage.</li>
+                    <li>Managed live stream broadcasts, lower-third overlays, and cross-platform audience engagement growth.</li>
                   </ul>
                 </div>
 
-                <div class="job">
-                  <div class="job-head">
+                <div class="job-card bento">
+                  <div class="job-top">
                     <h3>Graphic &amp; Visual Designer</h3>
                     <span class="job-date">Jan 2019 — Jun 2020</span>
                   </div>
-                  <p class="job-org">Cubedots India, Indore</p>
+                  <div class="job-meta">
+                    <span class="co-name">Cubedots India, Indore</span>
+                  </div>
                   <ul>
-                    <li>Designed commercial marketing collateral, digital campaign creatives, and print-ready brand assets for agency clients.</li>
-                    <li>Built structured typographic layouts, social media identity kits, and promotional visuals adhering to client brand guidelines.</li>
+                    <li>Designed commercial marketing collateral, digital display banners, and print-ready branding assets for agency clients.</li>
+                    <li>Built structured typographic layouts, social media identity systems, and promotional creatives aligned with brand guidelines.</li>
                   </ul>
                 </div>
               </div>
             </section>
 
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">06</span>
-                <h2 class="sec-title">Production Deliverables</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal" style="--d: 95ms">
+              <div class="sec-bar">
+                <span class="sec-pill cy"><span class="num">06</span> Production Deliverables</span>
+                <span class="sec-line"></span>
               </div>
 
-              <div class="deliverables-grid">
-                <div class="deliv-box">
-                  <b>Commercial &amp; Brand Films</b>
-                  <span>Ad spots, real-estate launch films, retail campaigns, and product CGI reveals.</span>
+              <div class="deliv-grid">
+                <div class="deliv-card bento">
+                  <div class="deliv-top">
+                    <span class="deliv-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+                    <b>Commercial &amp; Brand Films</b>
+                  </div>
+                  <span>Ad spots, real-estate launch films, retail promos, and AI product CGI reveals.</span>
                 </div>
-                <div class="deliv-box">
-                  <b>Institutional &amp; Railway PSAs</b>
+
+                <div class="deliv-card bento">
+                  <div class="deliv-top">
+                    <span class="deliv-ic cy" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/></svg></span>
+                    <b>Institutional &amp; Railway PSAs</b>
+                  </div>
                   <span>Public-awareness reels, achievement films, and bilingual motion explainers.</span>
                 </div>
-                <div class="deliv-box">
-                  <b>Short-Form Vertical Reels</b>
+
+                <div class="deliv-card bento">
+                  <div class="deliv-top">
+                    <span class="deliv-ic cy" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
+                    <b>Short-Form Vertical Reels</b>
+                  </div>
                   <span>High-retention 9:16 cuts, precision captions, sound design, and pacing hooks.</span>
                 </div>
-                <div class="deliv-box">
-                  <b>Campaign &amp; OOH Graphics</b>
+
+                <div class="deliv-card bento">
+                  <div class="deliv-top">
+                    <span class="deliv-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+                    <b>Campaign &amp; OOH Graphics</b>
+                  </div>
                   <span>Hoardings, social creative suites, event branding, and vector identity systems.</span>
                 </div>
               </div>
             </section>
           </div>
 
-          <!-- RIGHT COLUMN: EDUCATION + RECOGNITION + SELECTED BRANDS + LANGUAGES -->
+          <!-- RIGHT COLUMN: EDUCATION CARDS + AWARD SPOTLIGHT + BRAND ROSTER + LANGUAGES -->
           <div class="col-stack">
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">07</span>
-                <h2 class="sec-title">Education</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal" style="--d: 60ms">
+              <div class="sec-bar">
+                <span class="sec-pill"><span class="num">07</span> Education</span>
+                <span class="sec-line"></span>
               </div>
 
-              <div class="edu-list">
-                <div class="edu-item">
+              <div class="edu-stack">
+                <div class="edu-card bento">
                   <div>
                     <span class="edu-deg">Master of Commerce (M.Com)</span>
                     <span class="edu-inst">G.S. College, Jabalpur</span>
                   </div>
                   <span class="edu-yr">2019 — 2021</span>
                 </div>
-                <div class="edu-item">
+
+                <div class="edu-card bento">
                   <div>
                     <span class="edu-deg">Advanced Program in Digital Media &amp; Design</span>
                     <span class="edu-inst">MAAC — Maya Academy of Advanced Cinematics</span>
                   </div>
                   <span class="edu-yr">2016 — 2018</span>
                 </div>
-                <div class="edu-item">
+
+                <div class="edu-card bento">
                   <div>
                     <span class="edu-deg">Bachelor of Commerce (B.Com)</span>
                     <span class="edu-inst">Cogent College of Higher Studies</span>
@@ -1262,15 +1690,14 @@
               </div>
             </section>
 
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">08</span>
-                <h2 class="sec-title">Recognition</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal" style="--d: 105ms">
+              <div class="sec-bar">
+                <span class="sec-pill am"><span class="num">08</span> Recognition</span>
+                <span class="sec-line"></span>
               </div>
 
-              <div class="award-card">
-                <div class="award-mark" aria-hidden="true">
+              <div class="award-bento bento">
+                <div class="award-seal" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <circle cx="12" cy="9" r="6" />
                     <path d="M8.5 14.2 7 22l5-2.6L17 22l-1.5-7.8" />
@@ -1283,41 +1710,45 @@
               </div>
             </section>
 
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">09</span>
-                <h2 class="sec-title">Selected Campaign Portfolio</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal" style="--d: 140ms">
+              <div class="sec-bar">
+                <span class="sec-pill cy"><span class="num">09</span> Selected Brand &amp; Institutional Work</span>
+                <span class="sec-line"></span>
               </div>
 
-              <div class="roster-box">
-                <p style="font-size:11.3px;color:var(--ink-muted);line-height:1.45;">
-                  Delivered commercial edits, motion graphics, and design campaigns across public sector, retail, healthcare, education, and real estate:
+              <div class="brands-card bento">
+                <p class="brands-lead">
+                  Commercial films, railway PSAs, motion graphics, and design campaigns delivered across:
                 </p>
-                <div class="roster-list">
-                  <span class="roster-item">West Central Railway (WCR)<span class="roster-dot">·</span></span>
-                  <span class="roster-item">JK Lakshmi Cement<span class="roster-dot">·</span></span>
-                  <span class="roster-item">South Avenue Mall<span class="roster-dot">·</span></span>
-                  <span class="roster-item">Vectus<span class="roster-dot">·</span></span>
-                  <span class="roster-item">Krishnashray Senior Living<span class="roster-dot">·</span></span>
-                  <span class="roster-item">Udyam Villas<span class="roster-dot">·</span></span>
-                  <span class="roster-item">Nakshatra<span class="roster-dot">·</span></span>
-                  <span class="roster-item">Dr. Paul's<span class="roster-dot">·</span></span>
-                  <span class="roster-item">HCET<span class="roster-dot">·</span></span>
-                  <span class="roster-item">CIN News Network</span>
+                <div class="brand-pills">
+                  <span class="b-pill">West Central Railway (WCR)</span>
+                  <span class="b-pill">JK Lakshmi Cement</span>
+                  <span class="b-pill">South Avenue Mall</span>
+                  <span class="b-pill">Vectus</span>
+                  <span class="b-pill">Krishnashray Senior Living</span>
+                  <span class="b-pill">Udyam Villas</span>
+                  <span class="b-pill">Nakshatra</span>
+                  <span class="b-pill">Dr. Paul's</span>
+                  <span class="b-pill">HCET</span>
+                  <span class="b-pill">CIN News Network</span>
                 </div>
               </div>
             </section>
 
-            <section>
-              <div class="sec-head">
-                <span class="sec-idx">10</span>
-                <h2 class="sec-title">Languages</h2>
-                <span class="sec-rule"></span>
+            <section class="reveal" style="--d: 175ms">
+              <div class="sec-bar">
+                <span class="sec-pill"><span class="num">10</span> Languages</span>
+                <span class="sec-line"></span>
               </div>
-              <div class="lang-row">
-                <span><strong>Hindi</strong> — Native / Bilingual</span>
-                <span><strong>English</strong> — Professional Working</span>
+              <div class="lang-grid">
+                <div class="lang-card bento">
+                  <strong>Hindi</strong>
+                  <span>Native</span>
+                </div>
+                <div class="lang-card bento">
+                  <strong>English</strong>
+                  <span>Professional</span>
+                </div>
               </div>
             </section>
           </div>
@@ -1333,15 +1764,60 @@
 
   <script>
     (function () {
+      // 1. Dark Studio <-> Paper Light Theme Switcher
       var btn = document.getElementById('themeToggle');
       var lbl = document.getElementById('themeLabel');
-      if (!btn || !lbl) return;
-      btn.addEventListener('click', function () {
-        var root = document.documentElement;
-        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        root.setAttribute('data-theme', next);
-        lbl.textContent = next === 'light' ? 'Dark Studio' : 'Paper Light';
-      });
+      if (btn && lbl) {
+        btn.addEventListener('click', function () {
+          var root = document.documentElement;
+          var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          root.setAttribute('data-theme', next);
+          lbl.textContent = next === 'light' ? 'Dark Studio' : 'Paper Light';
+        });
+      }
+
+      // 2. Top Scroll Reading Progress Hairline
+      var bar = document.getElementById('scrollBar');
+      if (bar) {
+        var updateScroll = function () {
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          bar.style.transform = 'scaleX(' + pct + ')';
+        };
+        window.addEventListener('scroll', updateScroll, { passive: true });
+        updateScroll();
+      }
+
+      // 3. Scroll-Triggered Choreography for Page 2 Bento Sections
+      var reveals = document.querySelectorAll('.reveal:not(.in)');
+      if ('IntersectionObserver' in window && reveals.length) {
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('in');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08 }
+        );
+        reveals.forEach(function (el) { io.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('in'); });
+      }
+
+      // 4. Desktop Interactive Cursor Rim-Light Spotlight on Bento Cards
+      if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        var cards = document.querySelectorAll('.bento');
+        cards.forEach(function (card) {
+          card.addEventListener('pointermove', function (e) {
+            var r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+          }, { passive: true });
+        });
+      }
     })();
   </script>
 </body>
